@@ -1,0 +1,291 @@
+import React, { useState } from 'react'
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  FolderKanban,
+  BarChart3,
+  Wallet,
+  Receipt,
+  Settings,
+  HelpCircle,
+  ChevronRight,
+  ChevronDown,
+  Sparkles,
+  X,
+  Globe,
+  LayoutTemplate,
+  Info,
+  Award,
+  Briefcase,
+  Building2,
+} from 'lucide-react'
+
+const menuItems = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    icon: Users,
+  },
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    icon: FolderKanban,
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    icon: Calendar,
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    icon: BarChart3,
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    icon: Wallet,
+  },
+  {
+    id: 'invoice',
+    label: 'Invoice',
+    icon: Receipt,
+  },
+]
+
+const websiteSubItems = [
+  { id: 'content-hero', label: 'Hero Banner', icon: LayoutTemplate },
+  { id: 'content-about', label: 'About Us', icon: Info },
+  { id: 'content-excellence', label: 'Excellence', icon: Award },
+  { id: 'content-project', label: 'Project', icon: Briefcase },
+  { id: 'content-client-brand', label: 'Client & Brand', icon: Building2 },
+  { id: 'content-faq', label: 'FAQ', icon: HelpCircle },
+]
+
+export default function Sidebar({
+  activeMenu = 'dashboard',
+  onSelectMenu = () => {},
+  isOpen = false,
+  onClose = () => {},
+  isCollapsed = false,
+}) {
+  const [isWebsiteContentOpen, setIsWebsiteContentOpen] = useState(true)
+
+  const isWebsiteContentActive = activeMenu.startsWith('content-')
+
+  return (
+    <>
+      {/* Mobile Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs transition-opacity lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar Container */}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-white dark:bg-zinc-900 border-r border-zinc-200/80 dark:border-zinc-800/80 transition-all duration-300 ease-in-out lg:static ${
+          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } ${isCollapsed ? 'lg:w-20' : 'w-72 lg:w-64'}`}
+      >
+        {/* Brand / Logo Header */}
+        <div className="flex items-center justify-between h-16 px-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 text-white shadow-md shadow-emerald-500/20 shrink-0">
+              <Sparkles className="w-5 h-5 animate-pulse" />
+            </div>
+            {!isCollapsed && (
+              <div className="flex flex-col min-w-0">
+                <span className="font-semibold text-base tracking-tight text-zinc-900 dark:text-white truncate">
+                  Grove Admin
+                </span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                  Workspace Studio
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile close button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-zinc-800 lg:hidden transition-colors"
+            aria-label="Close sidebar"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Navigation Menus */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+          {/* Main Navigation Section */}
+          <div>
+            {!isCollapsed && (
+              <p className="px-3 mb-2 text-xs font-semibold tracking-wider text-zinc-400 dark:text-zinc-500 uppercase">
+                Main Menu
+              </p>
+            )}
+            <nav className="space-y-1">
+              {menuItems.map((item) => {
+                const Icon = item.icon
+                const isActive =
+                  activeMenu === item.id ||
+                  (item.id === 'workspace' && activeMenu.startsWith('workspace'))
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectMenu(item.id)
+                      if (window.innerWidth < 1024) onClose()
+                    }}
+                    title={isCollapsed ? item.label : undefined}
+                    className={`group relative flex items-center w-full gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
+                      isActive
+                        ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                    } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                  >
+                    <Icon
+                      className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                        isActive
+                          ? 'text-emerald-400 dark:text-emerald-600'
+                          : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
+                      }`}
+                    />
+
+                    {!isCollapsed && (
+                      <>
+                        <span className="truncate flex-1 text-left">{item.label}</span>
+                        {isActive && (
+                          <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                        )}
+                      </>
+                    )}
+                  </button>
+                )
+              })}
+
+              {/* Website Content Accordion Group */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isCollapsed) {
+                      onSelectMenu('content-hero')
+                    } else {
+                      setIsWebsiteContentOpen(!isWebsiteContentOpen)
+                    }
+                  }}
+                  title={isCollapsed ? 'Website Content' : undefined}
+                  className={`group relative flex items-center w-full gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
+                    isWebsiteContentActive && !isWebsiteContentOpen
+                      ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                  } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                >
+                  <Globe
+                    className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                      isWebsiteContentActive
+                        ? 'text-blue-500 dark:text-blue-400'
+                        : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
+                    }`}
+                  />
+                  {!isCollapsed && (
+                    <>
+                      <span className="truncate flex-1 text-left">Website Content</span>
+                      <span className="p-0.5 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-transform">
+                        {isWebsiteContentOpen ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {/* Submenu Items */}
+                {!isCollapsed && isWebsiteContentOpen && (
+                  <div className="mt-1 ml-4 pl-3 border-l border-zinc-200 dark:border-zinc-800 space-y-1">
+                    {websiteSubItems.map((sub) => {
+                      const SubIcon = sub.icon
+                      const isSubActive = activeMenu === sub.id
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectMenu(sub.id)
+                            if (window.innerWidth < 1024) onClose()
+                          }}
+                          className={`group flex items-center w-full gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
+                            isSubActive
+                              ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 font-semibold shadow-2xs'
+                              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'
+                          }`}
+                        >
+                          <SubIcon
+                            className={`w-4 h-4 shrink-0 transition-colors ${
+                              isSubActive
+                                ? 'text-blue-600 dark:text-blue-400'
+                                : 'text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300'
+                            }`}
+                          />
+                          <span className="truncate">{sub.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </nav>
+          </div>
+
+          {/* Preferences / System Section */}
+          <div>
+            {!isCollapsed && (
+              <p className="px-3 mb-2 text-xs font-semibold tracking-wider text-zinc-400 dark:text-zinc-500 uppercase">
+                System
+              </p>
+            )}
+            <nav className="space-y-1">
+              <button
+                type="button"
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors ${
+                  isCollapsed ? 'justify-center px-0' : ''
+                }`}
+                title={isCollapsed ? 'Settings' : undefined}
+              >
+                <Settings className="w-5 h-5 shrink-0 transition-transform group-hover:rotate-45" />
+                {!isCollapsed && <span className="truncate">Settings</span>}
+              </button>
+
+              <button
+                type="button"
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors ${
+                  isCollapsed ? 'justify-center px-0' : ''
+                }`}
+                title={isCollapsed ? 'Support & Help' : undefined}
+              >
+                <HelpCircle className="w-5 h-5 shrink-0" />
+                {!isCollapsed && <span className="truncate">Support & Help</span>}
+              </button>
+            </nav>
+          </div>
+        </div>
+      </aside>
+    </>
+  )
+}
+
