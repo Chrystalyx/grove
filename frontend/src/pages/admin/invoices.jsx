@@ -9,8 +9,10 @@ import {
   Printer,
   X,
 } from 'lucide-react'
+import { useToast } from '@/context/toastContext'
 
 export default function InvoicesPage() {
+  const toast = useToast()
   const [invoices, setInvoices] = useState([
     {
       id: 'INV-2026-088',
@@ -131,6 +133,10 @@ export default function InvoicesPage() {
 
     setInvoices([newInv, ...invoices])
     setIsCreateModalOpen(false)
+    toast.success(
+      'Invoice Berhasil Dibuat',
+      `Invoice #${newInv.id} untuk ${newInv.client} sebesar Rp ${newInv.amount.toLocaleString('id-ID')} telah diterbitkan.`
+    )
     setNewClient('')
     setNewEmail('')
     setNewService('')

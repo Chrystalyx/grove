@@ -17,6 +17,8 @@ import {
   UserX,
 } from 'lucide-react'
 import CustomDropdown from '@/components/ui/customDropdown'
+import { useToast } from '@/context/toastContext'
+import ConfirmDialog from '@/components/ui/confirmDialog'
 
 // Initial mock users data matching Grove ecosystem
 export const initialUsers = [
@@ -146,6 +148,7 @@ const ROLE_CONFIG = {
 }
 
 export default function UsersPage() {
+  const toast = useToast()
   const [users, setUsers] = useState(initialUsers)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedRole, setSelectedRole] = useState('all')
@@ -237,6 +240,7 @@ export default function UsersPage() {
             : u,
         ),
       )
+      toast.success('User berhasil diperbarui', `Data ${formName.trim()} telah berhasil disimpan.`)
     } else {
       // Create new user
       const newUser = {
@@ -256,6 +260,7 @@ export default function UsersPage() {
       }
       setUsers((prev) => [newUser, ...prev])
       setCurrentPage(1)
+      toast.success('User berhasil ditambahkan', `${formName.trim()} kini terdaftar sebagai ${formRole}.`)
     }
 
     setIsModalOpen(false)
@@ -263,8 +268,10 @@ export default function UsersPage() {
 
   const handleDeleteUser = () => {
     if (!deletingUser) return
+    const deletedName = deletingUser.name
     setUsers((prev) => prev.filter((u) => u.id !== deletingUser.id))
     setDeletingUser(null)
+    toast.error('User berhasil dihapus', `${deletedName} telah dihapus dari sistem.`)
     // Adjust page if current page becomes empty
     if (paginatedUsers.length === 1 && currentPage > 1) {
       setCurrentPage((p) => p - 1)
@@ -798,46 +805,17 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deletingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-
-            <div className="text-center space-y-1">
-              <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
-                Delete Team Member?
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Are you sure you want to delete{' '}
-                <strong className="text-zinc-800 dark:text-zinc-200">
-                  {deletingUser.name}
-                </strong>
-                ? This action cannot be undone.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeletingUser(null)}
-                className="flex-1 px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteUser}
-                className="flex-1 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-xs transition-colors cursor-pointer"
-              >
-                Delete Member
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Reusable ConfirmDialog Component */}
+      <ConfirmDialog
+        isOpen={!!deletingUser}
+        title="Hapus Anggota Tim?"
+        description={`Apakah Anda yakin ingin menghapus ${deletingUser?.name}? Tindakan ini bersifat permanen dan tidak dapat dibatalkan.`}
+        confirmText="Ya, Hapus Member"
+        cancelText="Batal"
+        variant="destructive"
+        onConfirm={handleDeleteUser}
+        onClose={() => setDeletingUser(null)}
+      />
     </div>
   )
 }

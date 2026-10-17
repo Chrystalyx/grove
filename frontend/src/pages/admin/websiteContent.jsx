@@ -8,6 +8,7 @@ import {
   Eye,
   FileText,
 } from 'lucide-react'
+import { useToast } from '@/context/toastContext'
 
 const CONTENT_CONFIG = {
   'content-hero': {
@@ -200,6 +201,7 @@ const CONTENT_CONFIG = {
 }
 
 export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
+  const toast = useToast()
   const config = CONTENT_CONFIG[contentKey] || CONTENT_CONFIG['content-hero']
 
   const [formData, setFormData] = useState(() => {
@@ -220,6 +222,10 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
   const handleSave = (e) => {
     e.preventDefault()
     setIsSaved(true)
+    toast.success(
+      'Konten Berhasil Disimpan',
+      `Bagian "${config.title}" telah dipublikasikan dan live di website.`
+    )
     setTimeout(() => setIsSaved(false), 3000)
   }
 
