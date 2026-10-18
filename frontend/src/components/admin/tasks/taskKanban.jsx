@@ -12,18 +12,28 @@ import {
   FolderKanban,
 } from 'lucide-react'
 import gsap from 'gsap'
+import { PRIORITY_THEMES } from './taskData'
 
 export default function TaskKanban({
   tasks = [],
   onMoveTask = () => {},
   onOpenNewTask = () => {},
+  onSelectTask = () => {},
 }) {
   const [draggedTaskId, setDraggedTaskId] = useState(null)
+  const [dragEnabledTaskId, setDragEnabledTaskId] = useState(null)
   const [dragOverColumn, setDragOverColumn] = useState(null)
   const [dragOverIndex, setDragOverIndex] = useState(null)
   const [justDroppedId, setJustDroppedId] = useState(null)
 
   const cardRefs = useRef({})
+
+  // Reset drag enabled on mouseup anywhere
+  useEffect(() => {
+    const handleMouseUp = () => setDragEnabledTaskId(null)
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => window.removeEventListener('mouseup', handleMouseUp)
+  }, [])
 
   const columns = [
     {
@@ -99,6 +109,7 @@ export default function TaskKanban({
 
   const handleDragEnd = (e, taskId) => {
     setDraggedTaskId(null)
+    setDragEnabledTaskId(null)
     setDragOverColumn(null)
     setDragOverIndex(null)
 
@@ -246,14 +257,17 @@ export default function TaskKanban({
 
                       <div
                         ref={(el) => (cardRefs.current[task.id] = el)}
-                        draggable
+                        draggable={dragEnabledTaskId === task.id}
                         onDragStart={(e) => handleDragStart(e, task)}
                         onDragEnd={(e) => handleDragEnd(e, task.id)}
                         onDragOver={(e) => handleCardDragOver(e, col.id, idx)}
-                        className={`kanban-card group relative bg-white dark:bg-zinc-900 rounded-2xl p-4 border shadow-xs transition-all duration-150 select-none cursor-grab active:cursor-grabbing ${
+                        onClick={() => {
+                          if (!draggedTaskId) onSelectTask(task)
+                        }}
+                        className={`kanban-card group relative bg-white dark:bg-zinc-900 rounded-2xl p-4 border shadow-xs transition-all duration-150 select-none cursor-pointer ${
                           isDraggingThis
                             ? 'opacity-40 scale-[0.98] ring-2 ring-blue-500/50 border-blue-400 dark:border-blue-600'
-                            : 'border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-md'
+                            : 'border-zinc-200/80 dark:border-zinc-800/80 hover:border-blue-400 dark:hover:border-blue-500/50 hover:shadow-md'
                         }`}
                       >
                         {/* Title & Grip Handle Header */}
@@ -262,9 +276,22 @@ export default function TaskKanban({
                             {task.title}
                           </h4>
 
-                          <div className="flex items-center gap-1 shrink-0 text-zinc-300 dark:text-zinc-600 group-hover:text-zinc-500 dark:group-hover:text-zinc-400 transition-colors">
-                            <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing" />
-                          </div>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.stopPropagation()
+                              setDragEnabledTaskId(task.id)
+                            }}
+                            onTouchStart={(e) => {
+                              e.stopPropagation()
+                              setDragEnabledTaskId(task.id)
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            title="Drag to move card"
+                            className="flex items-center justify-center p-1 -mr-1 -mt-0.5 rounded-lg text-zinc-300 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-grab active:cursor-grabbing transition-colors"
+                          >
+                            <GripVertical className="w-4 h-4 pointer-events-none" />
+                          </button>
                         </div>
 
                         {/* Optional Description */}
@@ -296,14 +323,6 @@ export default function TaskKanban({
                               </div>
                             )}
 
-                            {/* Comments */}
-                            {task.commentsCount > 0 && (
-                              <div className="flex items-center gap-1">
-                                <MessageSquare className="w-3.5 h-3.5 text-zinc-400" />
-                                <span>{task.commentsCount}</span>
-                              </div>
-                            )}
-
                             {/* Attachments */}
                             {task.attachmentsCount > 0 && (
                               <div className="flex items-center gap-1">
@@ -313,18 +332,23 @@ export default function TaskKanban({
                             )}
                           </div>
 
-                          {/* Tag badge */}
-                          {task.tag && (
-                            <span
-                              className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${task.tagColor}`}
-                            >
-                              {task.tag}
-                            </span>
-                          )}
+                          {/* Priority Level Badge (Low, Medium, High) */}
+                          {task.priority && (() => {
+                            const pTheme =
+                              PRIORITY_THEMES[task.priority] || PRIORITY_THEMES.medium
+                            return (
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${pTheme.badge}`}
+                              >
+                                <span className={`w-1.5 h-1.5 rounded-full ${pTheme.dot}`} />
+                                <span>{pTheme.label}</span>
+                              </span>
+                            )
+                          })()}
                         </div>
 
-                        {/* Quick status cycle button on hover (Accessible one-click option) */}
-                        <div className="mt-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity text-[11px]">
+                        {/* Quick status cycle button (Stay visible, not hover) */}
+                        <div className="mt-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px]">
                           <span className="text-zinc-400">Quick move:</span>
                           <div className="flex items-center gap-1">
                             {columns

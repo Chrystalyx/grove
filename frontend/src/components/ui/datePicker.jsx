@@ -3,8 +3,8 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
 } from 'lucide-react'
+import CustomDropdown from './customDropdown'
 
 const MONTH_NAMES = [
   'January',
@@ -41,6 +41,7 @@ export default function DatePicker({
   placeholder = 'Pick a date',
   label,
   className = '',
+  buttonClassName = '',
   popoverPlacement = 'top', // 'top' | 'bottom' | 'auto'
 }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -105,11 +106,17 @@ export default function DatePicker({
     }
   }
 
-  // Generate Year options (e.g. 2020 - 2035)
+  // Generate Year options for CustomDropdown (e.g. 2020 - 2035)
   const yearOptions = []
   for (let y = 2020; y <= 2035; y++) {
-    yearOptions.push(y)
+    yearOptions.push({ value: y, label: String(y) })
   }
+
+  // Generate Month options for CustomDropdown
+  const monthOptions = MONTH_NAMES.map((name, idx) => ({
+    value: idx,
+    label: name,
+  }))
 
   // Calculate calendar days
   const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay() // 0 = Sun
@@ -179,56 +186,43 @@ export default function DatePicker({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm bg-white hover:bg-zinc-50 dark:bg-[#141b24] dark:hover:bg-[#18212c] border border-zinc-200/90 dark:border-[#222e40] focus:border-blue-500 dark:focus:border-[#3b82f6] rounded-2xl text-left text-zinc-900 dark:text-zinc-100 transition-colors shadow-2xs cursor-pointer outline-hidden"
+        className={
+          buttonClassName ||
+          'w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-750 border border-zinc-200/90 dark:border-zinc-700 focus:border-blue-500 rounded-2xl text-left text-zinc-900 dark:text-zinc-100 transition-colors shadow-2xs cursor-pointer outline-hidden'
+        }
       >
-        <span className={displayText ? 'text-zinc-900 dark:text-zinc-100 font-medium' : 'text-zinc-400 dark:text-[#64748b]'}>
+        <span className={displayText ? 'text-zinc-900 dark:text-zinc-100 font-medium' : 'text-zinc-400 dark:text-zinc-500'}>
           {displayText || placeholder}
         </span>
-        <CalendarIcon className="w-4 h-4 text-zinc-400 dark:text-zinc-300 shrink-0 ml-2" />
+        <CalendarIcon className="w-4 h-4 text-zinc-400 dark:text-zinc-400 shrink-0 ml-2" />
       </button>
 
       {/* Floating Popover Calendar Modal */}
       {isOpen && (
         <div
-          className={`absolute left-0 z-50 p-4 sm:p-5 bg-white dark:bg-[#0e141e] border border-zinc-200 dark:border-[#222e40] rounded-2xl shadow-xl shadow-zinc-200/60 dark:shadow-2xl dark:shadow-black/80 w-[290px] sm:w-[300px] select-none animate-in fade-in zoom-in-95 duration-150 ${
+          className={`absolute left-0 z-50 p-4 sm:p-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl shadow-zinc-200/60 dark:shadow-2xl dark:shadow-black/80 w-[290px] sm:w-[300px] select-none animate-in fade-in zoom-in-95 duration-150 ${
             popoverPlacement === 'top'
               ? 'bottom-full mb-2'
               : 'top-full mt-2'
           }`}
         >
-          {/* Top Row: Year Select & Month Select */}
+          {/* Top Row: Month Select & Year Select */}
           <div className="grid grid-cols-2 gap-2 mb-3">
-            {/* Year Select Dropdown */}
-            <div className="relative">
-              <select
-                value={viewYear}
-                onChange={(e) => setViewYear(Number(e.target.value))}
-                className="w-full appearance-none px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-800 dark:text-white bg-zinc-50 dark:bg-[#151f2c] border border-zinc-200 dark:border-[#263345] rounded-xl focus:border-blue-500 dark:focus:border-[#3b82f6] outline-hidden cursor-pointer pr-7 transition-colors"
-              >
-                {yearOptions.map((y) => (
-                  <option key={y} value={y} className="bg-white dark:bg-[#151f2c] text-zinc-900 dark:text-white">
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
-            </div>
-
-            {/* Month Select Dropdown */}
-            <div className="relative">
-              <select
-                value={viewMonth}
-                onChange={(e) => setViewMonth(Number(e.target.value))}
-                className="w-full appearance-none px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-800 dark:text-white bg-zinc-50 dark:bg-[#151f2c] border border-zinc-200 dark:border-[#263345] rounded-xl focus:border-blue-500 dark:focus:border-[#3b82f6] outline-hidden cursor-pointer pr-7 truncate transition-colors"
-              >
-                {MONTH_NAMES.map((name, idx) => (
-                  <option key={name} value={idx} className="bg-white dark:bg-[#151f2c] text-zinc-900 dark:text-white">
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
-            </div>
+            <CustomDropdown
+              value={viewMonth}
+              onChange={(m) => setViewMonth(Number(m))}
+              options={monthOptions}
+              className="w-full py-1.5"
+              popoverWidth="w-full"
+            />
+            <CustomDropdown
+              value={viewYear}
+              onChange={(y) => setViewYear(Number(y))}
+              options={yearOptions}
+              align="right"
+              className="w-full py-1.5"
+              popoverWidth="w-full"
+            />
           </div>
 
           {/* Navigation Bar: <  Month Year  > */}

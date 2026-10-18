@@ -12,144 +12,104 @@ import {
 import worldMapRaw from '@/assets/world-map.svg?raw'
 
 const COUNTRY_DATA = {
+  id: {
+    name: 'Indonesia',
+    flag: '🇮🇩',
+    share: 64.0,
+    visitors: '30,880',
+    users: 312,
+    inquiries: '245 emails',
+    topCities: 'Jakarta, Bandung, Surabaya',
+    type: 'Domestic',
+    color: '#2563eb',
+  },
   us: {
     name: 'United States',
     flag: '🇺🇸',
-    share: 42.8,
-    requests: '1,248,500',
-    users: 542,
-    latency: '38ms',
-    bandwidth: '64.2 GB',
-    status: 'Optimal',
-    color: '#2243d3',
-  },
-  ca: {
-    name: 'Canada',
-    flag: '🇨🇦',
-    share: 18.2,
-    requests: '479,200',
-    users: 218,
-    latency: '44ms',
-    bandwidth: '26.8 GB',
-    status: 'Optimal',
-    color: '#7094ee',
-  },
-  cn: {
-    name: 'China',
-    flag: '🇨🇳',
     share: 14.5,
-    requests: '381,600',
-    users: 164,
-    latency: '112ms',
-    bandwidth: '21.4 GB',
-    status: 'Good',
-    color: '#7094ee',
+    visitors: '6,950',
+    users: 64,
+    inquiries: '58 emails',
+    topCities: 'California, New York',
+    type: 'International',
+    color: '#3b82f6',
   },
-  ru: {
-    name: 'Russia',
-    flag: '🇷🇺',
-    share: 8.4,
-    requests: '221,000',
-    users: 98,
-    latency: '135ms',
-    bandwidth: '12.8 GB',
-    status: 'Moderate',
-    color: '#98b6f7',
+  sg: {
+    name: 'Singapore',
+    flag: '🇸🇬',
+    share: 8.2,
+    visitors: '3,950',
+    users: 38,
+    inquiries: '32 emails',
+    topCities: 'Central Region',
+    type: 'International',
+    color: '#60a5fa',
   },
-  br: {
-    name: 'Brazil',
-    flag: '🇧🇷',
-    share: 6.1,
-    requests: '160,500',
-    users: 72,
-    latency: '158ms',
-    bandwidth: '9.2 GB',
-    status: 'Moderate',
-    color: '#98b6f7',
+  my: {
+    name: 'Malaysia',
+    flag: '🇲🇾',
+    share: 4.1,
+    visitors: '1,980',
+    users: 22,
+    inquiries: '19 emails',
+    topCities: 'Kuala Lumpur, Penang',
+    type: 'International',
+    color: '#93c5fd',
   },
   au: {
     name: 'Australia',
     flag: '🇦🇺',
-    share: 5.2,
-    requests: '136,800',
-    users: 65,
-    latency: '89ms',
-    bandwidth: '7.8 GB',
-    status: 'Good',
-    color: '#98b6f7',
-  },
-  fr: {
-    name: 'France',
-    flag: '🇫🇷',
-    share: 4.8,
-    requests: '126,300',
-    users: 58,
-    latency: '48ms',
-    bandwidth: '6.9 GB',
-    status: 'Optimal',
-    color: '#5b83f0',
-  },
-  id: {
-    name: 'Indonesia',
-    flag: '🇮🇩',
-    share: 12.4,
-    requests: '326,000',
-    users: 312,
-    latency: '14ms',
-    bandwidth: '18.5 GB',
-    status: 'HQ Node',
-    color: '#3b82f6',
-  },
-  de: {
-    name: 'Germany',
-    flag: '🇩🇪',
-    share: 3.6,
-    requests: '94,200',
-    users: 46,
-    latency: '45ms',
-    bandwidth: '5.1 GB',
-    status: 'Optimal',
-  },
-  gb: {
-    name: 'United Kingdom',
-    flag: '🇬🇧',
-    share: 3.8,
-    requests: '99,800',
-    users: 49,
-    latency: '42ms',
-    bandwidth: '5.4 GB',
-    status: 'Optimal',
+    share: 3.2,
+    visitors: '1,540',
+    users: 18,
+    inquiries: '14 emails',
+    topCities: 'Sydney, Melbourne',
+    type: 'International',
+    color: '#93c5fd',
   },
   jp: {
     name: 'Japan',
     flag: '🇯🇵',
-    share: 3.1,
-    requests: '81,500',
-    users: 38,
-    latency: '74ms',
-    bandwidth: '4.3 GB',
-    status: 'Good',
+    share: 2.5,
+    visitors: '1,210',
+    users: 14,
+    inquiries: '8 emails',
+    topCities: 'Tokyo, Osaka',
+    type: 'International',
+    color: '#bfdbfe',
   },
-  in: {
-    name: 'India',
-    flag: '🇮🇳',
-    share: 3.9,
-    requests: '102,400',
-    users: 54,
-    latency: '98ms',
-    bandwidth: '5.6 GB',
-    status: 'Good',
+  de: {
+    name: 'Germany',
+    flag: '🇩🇪',
+    share: 1.8,
+    visitors: '870',
+    users: 9,
+    inquiries: '5 emails',
+    topCities: 'Berlin, Munich',
+    type: 'International',
+    color: '#dbeafe',
+  },
+  gb: {
+    name: 'United Kingdom',
+    flag: '🇬🇧',
+    share: 1.7,
+    visitors: '830',
+    users: 8,
+    inquiries: '3 emails',
+    topCities: 'London, Manchester',
+    type: 'International',
+    color: '#dbeafe',
   },
 }
 
 const TOP_COUNTRIES = [
-  { id: 'us', name: 'United States', flag: '🇺🇸', share: 42.8, color: '#2243d3' },
-  { id: 'ca', name: 'Canada', flag: '🇨🇦', share: 18.2, color: '#7094ee' },
-  { id: 'cn', name: 'China', flag: '🇨🇳', share: 14.5, color: '#7094ee' },
-  { id: 'ru', name: 'Russia', flag: '🇷🇺', share: 8.4, color: '#98b6f7' },
-  { id: 'br', name: 'Brazil', flag: '🇧🇷', share: 6.1, color: '#98b6f7' },
-  { id: 'au', name: 'Australia', flag: '🇦🇺', share: 5.2, color: '#98b6f7' },
-  { id: 'fr', name: 'France', flag: '🇫🇷', share: 4.8, color: '#5b83f0' },
+  { id: 'id', name: 'Indonesia', flag: '🇮🇩', share: 64.0, color: '#2563eb' },
+  { id: 'us', name: 'United States', flag: '🇺🇸', share: 14.5, color: '#3b82f6' },
+  { id: 'sg', name: 'Singapore', flag: '🇸🇬', share: 8.2, color: '#60a5fa' },
+  { id: 'my', name: 'Malaysia', flag: '🇲🇾', share: 4.1, color: '#93c5fd' },
+  { id: 'au', name: 'Australia', flag: '🇦🇺', share: 3.2, color: '#93c5fd' },
+  { id: 'jp', name: 'Japan', flag: '🇯🇵', share: 2.5, color: '#bfdbfe' },
+  { id: 'de', name: 'Germany', flag: '🇩🇪', share: 1.8, color: '#dbeafe' },
 ]
 
 export default function MapView({ logs = [], onSelectLog = () => {} }) {
@@ -247,6 +207,16 @@ export default function MapView({ logs = [], onSelectLog = () => {} }) {
           stroke: #18181b;
         }
 
+        /* Indonesia (#1 Domestic Hub - 64.0%) - Deep Royal Sapphire Blue */
+        .world-choropleth-svg #id path,
+        .world-choropleth-svg #id {
+          fill: #1d4ed8 !important;
+        }
+        .dark .world-choropleth-svg #id path,
+        .dark .world-choropleth-svg #id {
+          fill: #3b82f6 !important;
+        }
+
         /* United States (Alaska + Mainland) - Deep Royal Blue */
         .world-choropleth-svg #us path,
         .world-choropleth-svg #us {
@@ -307,14 +277,32 @@ export default function MapView({ logs = [], onSelectLog = () => {} }) {
           fill: #93c5fd !important;
         }
 
-        /* France - Medium Vibrant Blue */
+        /* France & Germany - Medium Vibrant Blue */
         .world-choropleth-svg #fr path,
-        .world-choropleth-svg #fr {
+        .world-choropleth-svg #fr,
+        .world-choropleth-svg #de path,
+        .world-choropleth-svg #de {
           fill: #5b83f0 !important;
         }
         .dark .world-choropleth-svg #fr path,
-        .dark .world-choropleth-svg #fr {
+        .dark .world-choropleth-svg #fr,
+        .dark .world-choropleth-svg #de path,
+        .dark .world-choropleth-svg #de {
           fill: #3b82f6 !important;
+        }
+
+        /* Japan & Malaysia - Vibrant Blue */
+        .world-choropleth-svg #jp path,
+        .world-choropleth-svg #jp,
+        .world-choropleth-svg #my path,
+        .world-choropleth-svg #my {
+          fill: #7094ee !important;
+        }
+        .dark .world-choropleth-svg #jp path,
+        .dark .world-choropleth-svg #jp,
+        .dark .world-choropleth-svg #my path,
+        .dark .world-choropleth-svg #my {
+          fill: #60a5fa !important;
         }
 
         /* Hover effect */
@@ -400,21 +388,21 @@ export default function MapView({ logs = [], onSelectLog = () => {} }) {
             </div>
             <div className="space-y-0.5 text-[11px] text-zinc-300 dark:text-zinc-600">
               <div className="flex items-center justify-between gap-3">
-                <span>Traffic Volume:</span>
+                <span>Visitors:</span>
                 <span className="font-semibold text-white dark:text-zinc-900">
-                  {hoveredCountry.requests} ({hoveredCountry.share}%)
+                  {hoveredCountry.visitors || hoveredCountry.requests} ({hoveredCountry.share}%)
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span>Active Users:</span>
+                <span>Contact Emails:</span>
                 <span className="font-semibold text-emerald-400 dark:text-emerald-600">
-                  {hoveredCountry.users} online
+                  {hoveredCountry.inquiries || 'N/A'}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span>Avg Latency:</span>
-                <span className="font-mono text-white dark:text-zinc-900">
-                  {hoveredCountry.latency}
+                <span>Top Regions:</span>
+                <span className="font-medium text-white dark:text-zinc-900">
+                  {hoveredCountry.topCities || hoveredCountry.status}
                 </span>
               </div>
             </div>
@@ -496,8 +484,8 @@ export default function MapView({ logs = [], onSelectLog = () => {} }) {
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     {item.share}%
                   </span>
-                  <span className="text-[10px] text-zinc-400 font-mono">
-                    {data.latency}
+                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+                    {data.visitors}
                   </span>
                 </div>
 

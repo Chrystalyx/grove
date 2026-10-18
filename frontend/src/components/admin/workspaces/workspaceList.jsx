@@ -117,9 +117,6 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Workspaces
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Select a workspace to manage its tasks, sprint backlog, and Kanban board.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">

@@ -3,7 +3,6 @@ import {
   SlidersHorizontal,
   Plus,
   X,
-  Calendar,
   List as ListIcon,
   Kanban as KanbanIcon,
   ArrowLeft,
@@ -12,6 +11,18 @@ import TaskList from './taskList'
 import TaskKanban from './taskKanban'
 import { initialTasks } from './taskData'
 import CustomDropdown from '@/components/ui/customDropdown'
+import DatePicker from '@/components/ui/datePicker'
+import TaskDetailModal from './taskDetailModal'
+import { useToast } from '@/context/toastContext'
+
+const getDefaultDueDate = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
 
 export default function TaskView({
   workspace = null,
@@ -19,13 +30,21 @@ export default function TaskView({
   viewMode = 'kanban',
   onChangeViewMode = () => {},
 }) {
+  const toast = useToast()
   const [tasks, setTasks] = useState(initialTasks)
+  const [selectedTask, setSelectedTask] = useState(null)
+  const [internalViewMode, setInternalViewMode] = useState(viewMode || 'kanban')
+  const currentViewMode = viewMode !== undefined ? viewMode : internalViewMode
+  const handleViewModeChange = (mode) => {
+    setInternalViewMode(mode)
+    if (onChangeViewMode) onChangeViewMode(mode)
+  }
   const [activeFilter, setActiveFilter] = useState('all') // 'all' | 'todo' | 'in-progress' | 'completed'
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [newTaskStatus, setNewTaskStatus] = useState('todo')
-  const [newTaskTag, setNewTaskTag] = useState('Marketing')
-  const [newTaskDueDate, setNewTaskDueDate] = useState('Tomorrow')
+  const [newTaskPriority, setNewTaskPriority] = useState('medium')
+  const [newTaskDueDate, setNewTaskDueDate] = useState(getDefaultDueDate())
 
   // Calculate counts
   const totalCount = tasks.length
@@ -58,6 +77,17 @@ export default function TaskView({
 
   // Move task to different column or reorder in Kanban
   const handleMoveTask = (id, newStatus, targetIndex = null) => {
+    setSelectedTask((prev) => {
+      if (prev && prev.id === id) {
+        return {
+          ...prev,
+          status: newStatus,
+          completed: newStatus === 'completed',
+        }
+      }
+      return prev
+    })
+
     setTasks((prev) => {
       const taskToMove = prev.find((t) => t.id === id)
       if (!taskToMove) return prev
@@ -92,28 +122,74 @@ export default function TaskView({
     })
   }
 
+  // Update task attributes (e.g. coverImage, title, description, etc.)
+  const handleUpdateTask = (id, updates) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === id) {
+          return { ...t, ...updates }
+        }
+        return t
+      }),
+    )
+    setSelectedTask((prev) => {
+      if (prev && prev.id === id) {
+        return { ...prev, ...updates }
+      }
+      return prev
+    })
+    if (toast?.success && updates.coverImage !== undefined) {
+      toast.success(updates.coverImage ? 'Cover image updated' : 'Cover image removed')
+    }
+  }
+
+  // Delete task
+  const handleDeleteTask = (id) => {
+    setTasks((prev) => prev.filter((t) => t.id !== id))
+    setSelectedTask((prev) => (prev?.id === id ? null : prev))
+    if (toast?.success) {
+      toast.success('Task deleted successfully')
+    }
+  }
+
   // Add new task
   const handleAddTask = (e) => {
     e.preventDefault()
     if (!newTaskTitle.trim()) return
 
-    const tagColors = {
-      Marketing:
-        'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/50',
-      Template:
-        'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50',
-      Dev: 'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
-      Development:
-        'bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-950/40 dark:text-orange-400 dark:border-orange-800/50',
+    const formatDueDate = (dateStr) => {
+      if (!dateStr) return 'Tomorrow'
+      const d = new Date(dateStr + 'T00:00:00')
+      if (isNaN(d.getTime())) return dateStr
+
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+
+      const targetDate = new Date(d)
+      targetDate.setHours(0, 0, 0, 0)
+
+      if (targetDate.getTime() === tomorrow.getTime()) {
+        return 'Tomorrow'
+      }
+      if (targetDate.getTime() === today.getTime()) {
+        return 'Today'
+      }
+
+      return d.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
     }
 
     const newTask = {
       id: `task-${Date.now()}`,
       title: newTaskTitle.trim(),
       status: newTaskStatus,
-      tag: newTaskTag || null,
-      tagColor: tagColors[newTaskTag] || tagColors.Marketing,
-      dueDate: newTaskDueDate || 'Tomorrow',
+      priority: newTaskPriority,
+      dueDate: formatDueDate(newTaskDueDate),
       commentsCount: 0,
       attachmentsCount: 0,
       assignee: {
@@ -127,7 +203,12 @@ export default function TaskView({
 
     setTasks([newTask, ...tasks])
     setNewTaskTitle('')
+    setNewTaskPriority('medium')
+    setNewTaskDueDate(getDefaultDueDate())
     setIsModalOpen(false)
+    if (toast?.success) {
+      toast.success('Task created successfully')
+    }
   }
 
   const filterTabs = [
@@ -156,13 +237,6 @@ export default function TaskView({
               <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
                 {workspace.name}
               </h2>
-              {workspace.category && (
-                <span
-                  className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium border ${workspace.categoryColor}`}
-                >
-                  {workspace.category}
-                </span>
-              )}
             </div>
           </div>
 
@@ -170,9 +244,9 @@ export default function TaskView({
           <div className="flex items-center p-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-zinc-500 self-start sm:self-auto shadow-2xs">
             <button
               type="button"
-              onClick={() => onChangeViewMode('kanban')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all ${
-                viewMode === 'kanban'
+              onClick={() => handleViewModeChange('kanban')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                currentViewMode === 'kanban'
                   ? 'bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 font-semibold shadow-2xs'
                   : 'hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
@@ -182,9 +256,9 @@ export default function TaskView({
             </button>
             <button
               type="button"
-              onClick={() => onChangeViewMode('list')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all ${
-                viewMode === 'list'
+              onClick={() => handleViewModeChange('list')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                currentViewMode === 'list'
                   ? 'bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 font-semibold shadow-2xs'
                   : 'hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
@@ -253,12 +327,18 @@ export default function TaskView({
       </div>
 
       {/* Main Content Area: List View vs Kanban View */}
-      {viewMode === 'list' ? (
-        <TaskList tasks={filteredTasks} onToggleTask={handleToggleTask} />
+      {currentViewMode === 'list' ? (
+        <TaskList
+          tasks={filteredTasks}
+          onToggleTask={handleToggleTask}
+          onMoveTask={handleMoveTask}
+          onSelectTask={(task) => setSelectedTask(task)}
+        />
       ) : (
         <TaskKanban
           tasks={filteredTasks}
           onMoveTask={handleMoveTask}
+          onSelectTask={(task) => setSelectedTask(task)}
           onOpenNewTask={(status) => {
             setNewTaskStatus(status)
             setIsModalOpen(true)
@@ -318,18 +398,17 @@ export default function TaskView({
 
                 <div>
                   <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Category Tag
+                    Priority Level
                   </label>
                   <CustomDropdown
-                    value={newTaskTag}
-                    onChange={setNewTaskTag}
+                    value={newTaskPriority}
+                    onChange={setNewTaskPriority}
                     className="w-full py-2"
                     popoverWidth="w-full"
                     options={[
-                      { value: 'Marketing', label: 'Marketing' },
-                      { value: 'Template', label: 'Template' },
-                      { value: 'Dev', label: 'Dev' },
-                      { value: 'Development', label: 'Development' },
+                      { value: 'low', label: 'Low', dotColor: 'bg-emerald-500' },
+                      { value: 'medium', label: 'Medium', dotColor: 'bg-amber-500' },
+                      { value: 'high', label: 'High', dotColor: 'bg-rose-500' },
                     ]}
                   />
                 </div>
@@ -339,16 +418,12 @@ export default function TaskView({
                 <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
                   Due Date
                 </label>
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                  <input
-                    type="text"
-                    value={newTaskDueDate}
-                    onChange={(e) => setNewTaskDueDate(e.target.value)}
-                    placeholder="e.g. Tomorrow or Jan 10, 2027"
-                    className="w-full pl-9 pr-3.5 py-2 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
-                  />
-                </div>
+                <DatePicker
+                  value={newTaskDueDate}
+                  onChange={(date) => setNewTaskDueDate(date)}
+                  placeholder="Select due date"
+                  popoverPlacement="top"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
@@ -370,6 +445,16 @@ export default function TaskView({
           </div>
         </div>
       )}
+
+      {/* Task Detail Modal */}
+      <TaskDetailModal
+        task={selectedTask}
+        isOpen={!!selectedTask}
+        onClose={() => setSelectedTask(null)}
+        onMoveTask={handleMoveTask}
+        onDeleteTask={handleDeleteTask}
+        onUpdateTask={handleUpdateTask}
+      />
     </div>
   )
 }

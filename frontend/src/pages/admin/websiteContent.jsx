@@ -234,23 +234,10 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-1">
-            <span className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
-              Website Content
-            </span>
-            <span>&gt;</span>
-            <span className="text-zinc-700 dark:text-zinc-300 font-semibold">
-              {config.title}
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
-            <span>{config.title} Content</span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-              {config.badge}
-            </span>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            {config.title} Content
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
             {config.description}
           </p>
         </div>
