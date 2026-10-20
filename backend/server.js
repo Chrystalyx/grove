@@ -14,6 +14,8 @@ const taskRoutes = require("./routes/taskRoutes");
 const financeRoutes = require("./routes/financeRoutes");
 const userRoutes = require("./routes/userRoutes");
 const calendarRoutes = require("./routes/calendarRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
+const websiteContentRoutes = require("./routes/websiteContentRoutes");
 
 const app = express();
 
@@ -34,6 +36,8 @@ app.use("/api/admin/tasks", taskRoutes);
 app.use("/api/admin/finance", financeRoutes);
 app.use("/api/admin/users", userRoutes);
 app.use("/api/admin/calendar", calendarRoutes);
+app.use("/api/admin/analytics", analyticsRoutes);
+app.use("/api/admin/website-content", websiteContentRoutes);
 
 // Database Authentication & Server Startup
 const PORT = process.env.PORT || 5000;

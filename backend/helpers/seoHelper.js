@@ -75,7 +75,7 @@ const seoHelper = {
 
   "build-RobotsTxt": (baseUrl = "https://grove.dev", isProduction = true) => {
     if (!isProduction) {
-      return "User-agent: *\nDisallow: /";
+      return `User-agent: *\nDisallow: /\n\nSitemap: ${baseUrl}/sitemap.xml`;
     }
     return `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml`;
   },
