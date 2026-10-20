@@ -1,17 +1,28 @@
-import React from 'react'
-import InteractiveWorkspace3D from '@/components/admin/dashboard/interactiveWorkspace3D'
+import React, { useState } from 'react'
 import {
   TrendingUp,
+  FolderKanban,
   Users,
-  CheckCircle2,
   Clock,
   Plus,
   ArrowUpRight,
 } from 'lucide-react'
+import { initialWorkspaces } from '@/components/admin/workspaces/workspaceData'
+import {
+  initialKpis,
+  initialTrendData,
+} from '@/components/admin/analytics/analyticsData'
+import AnalyticsTrendsChart from '@/components/admin/analytics/analyticsTrendsChart'
+import MapView from '@/components/admin/analytics/mapView'
 
 export default function DashboardPage({ onNavigate = () => {} }) {
+  const [chartMetric, setChartMetric] = useState('traffic')
+
+  const totalProjects = initialWorkspaces.length
+  const totalVisitorsFormatted = initialKpis.totalVisitors.toLocaleString('id-ID')
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
       {/* Top Banner / Welcome */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -31,21 +42,6 @@ export default function DashboardPage({ onNavigate = () => {} }) {
         </div>
       </div>
 
-      {/* Interactive 3D Tycoon Workspace View */}
-      {/* <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>Virtual Headquarters</span>
-            </h3>
-          </div>
-        </div>
-
-        <InteractiveWorkspace3D
-          onNavigate={(target) => onNavigate(target)}
-        />
-      </div> */}
-
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
@@ -57,18 +53,20 @@ export default function DashboardPage({ onNavigate = () => {} }) {
             color: 'text-emerald-500 bg-emerald-500/10',
           },
           {
-            title: 'Active Members',
-            value: '1,248',
-            change: '+8.1%',
-            icon: Users,
+            title: 'Total Project',
+            value: totalProjects.toString(),
+            change: `${totalProjects} active`,
+            icon: FolderKanban,
             color: 'text-blue-500 bg-blue-500/10',
+            action: () => onNavigate('workspace'),
           },
           {
-            title: 'Tasks Finished',
-            value: '94.6%',
-            change: '+5.4%',
-            icon: CheckCircle2,
+            title: 'Total Visitors',
+            value: totalVisitorsFormatted,
+            change: '+18.4%',
+            icon: Users,
             color: 'text-violet-500 bg-violet-500/10',
+            action: () => onNavigate('analytics'),
           },
           {
             title: 'Avg. Resolution',
@@ -82,7 +80,10 @@ export default function DashboardPage({ onNavigate = () => {} }) {
           return (
             <div
               key={i}
-              className="p-5 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all"
+              onClick={kpi.action}
+              className={`p-5 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all ${
+                kpi.action ? 'cursor-pointer hover:shadow-sm' : ''
+              }`}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
@@ -201,6 +202,18 @@ export default function DashboardPage({ onNavigate = () => {} }) {
           </div>
         </div>
       </div>
+
+      {/* Traffic & Conversion Trends Chart */}
+      <AnalyticsTrendsChart
+        className="w-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between"
+        chartMetric={chartMetric}
+        setChartMetric={setChartMetric}
+        trendData={initialTrendData}
+        kpis={initialKpis}
+      />
+
+      {/* Country Traffic Analytics (World Map) */}
+      <MapView />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import logoGrove from '@/assets/Logo_Grove.png'
 import {
   LayoutDashboard,
   Users,
@@ -11,7 +12,6 @@ import {
   HelpCircle,
   ChevronRight,
   ChevronDown,
-  Sparkles,
   X,
   Globe,
   LayoutTemplate,
@@ -97,18 +97,23 @@ export default function Sidebar({
         } ${isCollapsed ? 'lg:w-20' : 'w-72 lg:w-64'}`}
       >
         {/* Brand / Logo Header */}
-        <div className="flex items-center justify-between h-16 px-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div
+          className={`flex items-center ${
+            isCollapsed ? 'justify-center px-0' : 'justify-between px-4'
+          } h-16 border-b border-zinc-200/80 dark:border-zinc-800/80`}
+        >
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 text-white shadow-md shadow-emerald-500/20 shrink-0">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-white border border-zinc-200/80 dark:border-zinc-700/60 p-1.5 shrink-0 shadow-xs">
+              <img
+                src={logoGrove}
+                alt="Grove Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             {!isCollapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-base tracking-tight text-zinc-900 dark:text-white truncate">
                   Grove Admin
-                </span>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                  Workspace Studio
                 </span>
               </div>
             )}

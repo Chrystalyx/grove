@@ -1,11 +1,16 @@
 import React, { useState, useMemo } from 'react'
 
 export default function AnalyticsTrendsChart({
-  chartMetric = 'traffic',
-  setChartMetric,
+  chartMetric: controlledMetric,
+  setChartMetric: controlledSetMetric,
   trendData = [],
   kpis = {},
+  className = 'lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-3xl p-5 shadow-xs flex flex-col justify-between',
 }) {
+  const [internalMetric, setInternalMetric] = useState('traffic')
+  const chartMetric =
+    controlledMetric !== undefined ? controlledMetric : internalMetric
+  const setChartMetric = controlledSetMetric || setInternalMetric
   const [hoveredChartPoint, setHoveredChartPoint] = useState(null)
 
   const maxVisitors = Math.max(...trendData.map((d) => d.visitors)) * 1.15
@@ -48,7 +53,7 @@ export default function AnalyticsTrendsChart({
   }, [svgPathD, points, svgHeight, paddingY])
 
   return (
-    <div className="lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-3xl p-5 shadow-xs flex flex-col justify-between">
+    <div className={className}>
       <div className="flex-1 flex flex-col justify-between">
         {/* Header with Switcher */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
