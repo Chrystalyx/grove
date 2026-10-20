@@ -9,53 +9,9 @@ const {
 } = require("../models");
 const { queryHelper } = require("../helpers");
 
-const DEFAULT_CASH_FLOWS_2026 = [
-  { month: "Jan", year: 2026, revenue: 325000000, expenses: 215000000, net: 110000000 },
-  { month: "Feb", year: 2026, revenue: 350000000, expenses: 210000000, net: 140000000 },
-  { month: "Mar", year: 2026, revenue: 375000000, expenses: 235000000, net: 140000000 },
-  { month: "Apr", year: 2026, revenue: 395000000, expenses: 225000000, net: 170000000 },
-  { month: "May", year: 2026, revenue: 415000000, expenses: 245000000, net: 170000000 },
-  { month: "Jun", year: 2026, revenue: 435500000, expenses: 240000000, net: 195500000 },
-];
-
-const DEFAULT_EXPENSE_CATEGORIES = [
-  {
-    category: "Cloud Infrastructure & Hosting",
-    amount: 65500000,
-    share: 36,
-    details: "AWS AP-Southeast-3, Vercel Enterprise, Supabase DB, Cloudflare",
-    icon: "Server",
-    color: "bg-blue-500",
-  },
-  {
-    category: "Developer & Team Payroll",
-    amount: 99800000,
-    share: 45,
-    details: "Core engineering team & infrastructure contractors",
-    icon: "Users",
-    color: "bg-emerald-500",
-  },
-  {
-    category: "SaaS Software & Tooling",
-    amount: 28400000,
-    share: 13,
-    details: "GitHub Copilot, OpenAI API keys, Figma, Linear, Slack",
-    icon: "Layers",
-    color: "bg-violet-500",
-  },
-  {
-    category: "Legal, Accounting & Admin",
-    amount: 13000000,
-    share: 6,
-    details: "Entity maintenance, Stripe processing fees, bank wire",
-    icon: "Shield",
-    color: "bg-amber-500",
-  },
-];
-
 const financeService = {
   "read-FinanceKpi": async () => {
-    // Calculate total settled income and expenses
+    // Calculate total settled income and expenses from database transactions
     const transactions = await Transaction.findAll({
       where: { status: "settled" },
       attributes: ["type", "amount"],
@@ -77,22 +33,24 @@ const financeService = {
       attributes: ["billingAmount"],
     });
 
-    const mrr = activeWorkspaces.reduce((sum, ws) => sum + (Number(ws.billingAmount) || 0), 0);
-    const effectiveMrr = mrr > 0 ? mrr : 435500000;
-    const arr = effectiveMrr * 12;
+    const mrr = activeWorkspaces.reduce(
+      (sum, ws) => sum + (Number(ws.billingAmount) || 0),
+      0
+    );
+    const arr = mrr * 12;
 
-    // Base reserve: 5.890.000.000
-    const baseReserve = 5890000000;
-    const totalCashBalance = baseReserve + (totalIncome - totalExpense);
+    // Real dynamic cash balance strictly computed from database transactions
+    const totalCashBalance = totalIncome - totalExpense;
 
-    // Compute monthly average burn rate
-    const netBurnRate = totalExpense > 0 ? totalExpense : 172500000;
-    const grossMargin = totalIncome > 0
-      ? (((totalIncome - totalExpense) / totalIncome) * 100).toFixed(1)
-      : "84.2";
+    // Real dynamic monthly burn rate from actual settled expenses
+    const netBurnRate = totalExpense;
+    const grossMargin =
+      totalIncome > 0
+        ? (((totalIncome - totalExpense) / totalIncome) * 100).toFixed(1)
+        : "0.0";
 
     return {
-      mrr: effectiveMrr,
+      mrr,
       arr,
       totalCashBalance,
       netBurnRate,
@@ -158,28 +116,32 @@ const financeService = {
         {
           model: Invoice,
           as: "invoice",
-          attributes: ["id", "client", "service", "status", "dueDate"],
+          attributes: ["id", "client", "service", "status", "amount"],
         },
       ],
     });
 
-    const data = transactions.map((t) => ({
-      id: t.id,
-      title: t.title,
-      category: t.category,
-      type: t.type,
-      amount: Number(t.amount),
-      paymentMethod: t.paymentMethod,
-      status: t.status,
-      transactionDate: t.transactionDate,
-      invoiceId: t.invoiceId,
-      invoice: t.invoice,
-      createdAt: t.createdAt,
-      updatedAt: t.updatedAt,
-    }));
-
     return {
-      data,
+      data: transactions.map((tx) => ({
+        id: tx.id,
+        title: tx.title,
+        category: tx.category,
+        type: tx.type,
+        amount: Number(tx.amount),
+        paymentMethod: tx.paymentMethod,
+        status: tx.status,
+        transactionDate: tx.transactionDate,
+        invoiceId: tx.invoiceId,
+        invoice: tx.invoice
+          ? {
+              id: tx.invoice.id,
+              client: tx.invoice.client,
+              service: tx.invoice.service,
+              status: tx.invoice.status,
+            }
+          : null,
+        createdAt: tx.createdAt,
+      })),
       pagination: {
         page: pagination.page,
         limit: pagination.limit,
@@ -196,62 +158,81 @@ const financeService = {
     amount,
     paymentMethod = "Bank Transfer",
     status = "settled",
-    transactionDate = new Date(),
+    transactionDate = null,
     invoiceId = null,
   }) => {
-    if (!title || !category || !type || !amount) {
+    if (!title || !category || !type || amount === undefined) {
       const error = new Error("Title, category, type, and amount are required");
       error.statusCode = 400;
       throw error;
     }
 
-    const validTypes = ["income", "expense"];
-    if (!validTypes.includes(type)) {
-      const error = new Error(`Invalid type '${type}'. Must be 'income' or 'expense'`);
+    if (!["income", "expense"].includes(type)) {
+      const error = new Error("Transaction type must be 'income' or 'expense'");
       error.statusCode = 400;
       throw error;
     }
 
-    const validStatuses = ["settled", "pending", "failed"];
-    if (!validStatuses.includes(status)) {
-      const error = new Error(`Invalid status '${status}'. Must be one of: ${validStatuses.join(", ")}`);
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (invoiceId) {
-      const invoice = await Invoice.findByPk(invoiceId);
-      if (!invoice) {
-        const error = new Error(`Invoice '${invoiceId}' not found`);
-        error.statusCode = 404;
-        throw error;
+    const t = await db.transaction();
+    try {
+      if (invoiceId) {
+        const inv = await Invoice.findByPk(invoiceId, { transaction: t });
+        if (!inv) {
+          const error = new Error(`Associated Invoice '${invoiceId}' not found`);
+          error.statusCode = 404;
+          throw error;
+        }
       }
-    }
 
-    const txId = `TX-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const parsedDate = new Date(transactionDate);
+      const txDate = transactionDate || new Date().toISOString().slice(0, 10);
+      const generatedId = `TX-${Date.now().toString().slice(-6)}`;
 
-    const transaction = await Transaction.create({
-      id: txId,
-      title: title.trim(),
-      category: category.trim(),
-      type,
-      amount: Number(amount),
-      paymentMethod: paymentMethod.trim(),
-      status,
-      transactionDate: parsedDate.toISOString().slice(0, 10),
-      invoiceId,
-    });
-
-    return await Transaction.findByPk(transaction.id, {
-      include: [
+      const newTx = await Transaction.create(
         {
-          model: Invoice,
-          as: "invoice",
-          attributes: ["id", "client", "service", "status"],
+          id: generatedId,
+          title: title.trim(),
+          category: category.trim(),
+          type,
+          amount: Math.round(Number(amount)),
+          paymentMethod: paymentMethod.trim(),
+          status: status || "settled",
+          transactionDate: txDate,
+          invoiceId,
         },
-      ],
-    });
+        { transaction: t }
+      );
+
+      // Reconcile monthly cash flow aggregate for the corresponding month and year
+      const dateObj = new Date(txDate);
+      const year = dateObj.getFullYear();
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const month = monthNames[dateObj.getMonth()];
+
+      const [cashFlowRecord] = await MonthlyCashFlow.findOrCreate({
+        where: { year, month },
+        defaults: {
+          id: `cf-${year}-${month.toLowerCase()}`,
+          revenue: 0,
+          expenses: 0,
+          net: 0,
+        },
+        transaction: t,
+      });
+
+      if (type === "income" && status === "settled") {
+        await cashFlowRecord.increment("revenue", { by: Number(amount), transaction: t });
+        await cashFlowRecord.increment("net", { by: Number(amount), transaction: t });
+      } else if (type === "expense" && status === "settled") {
+        await cashFlowRecord.increment("expenses", { by: Number(amount), transaction: t });
+        await cashFlowRecord.decrement("net", { by: Number(amount), transaction: t });
+      }
+
+      await t.commit();
+      return newTx;
+    } catch (err) {
+      await t.rollback();
+      throw err;
+    }
   },
 
   "read-TransactionDetail": async (transactionId) => {
@@ -260,13 +241,12 @@ const financeService = {
         {
           model: Invoice,
           as: "invoice",
-          attributes: ["id", "client", "service", "status", "dueDate", "amount"],
         },
       ],
     });
 
     if (!transaction) {
-      const error = new Error(`Transaction '${transactionId}' not found`);
+      const error = new Error(`Transaction with ID '${transactionId}' not found`);
       error.statusCode = 404;
       throw error;
     }
@@ -288,19 +268,10 @@ const financeService = {
 
   "read-CashFlow": async (year = 2026) => {
     const targetYear = parseInt(year, 10) || 2026;
-    let cashFlows = await MonthlyCashFlow.findAll({
+    const cashFlows = await MonthlyCashFlow.findAll({
       where: { year: targetYear },
       order: [["created_at", "ASC"]],
     });
-
-    // Lazy initialization if records are absent for target year
-    if (cashFlows.length === 0 && targetYear === 2026) {
-      await MonthlyCashFlow.bulkCreate(DEFAULT_CASH_FLOWS_2026);
-      cashFlows = await MonthlyCashFlow.findAll({
-        where: { year: targetYear },
-        order: [["created_at", "ASC"]],
-      });
-    }
 
     return cashFlows.map((cf) => ({
       month: cf.month,
@@ -312,17 +283,9 @@ const financeService = {
   },
 
   "read-ExpenseBreakdown": async () => {
-    let categories = await ExpenseCategory.findAll({
+    const categories = await ExpenseCategory.findAll({
       order: [["share", "DESC"]],
     });
-
-    // Lazy initialization if categories are unpopulated
-    if (categories.length === 0) {
-      await ExpenseCategory.bulkCreate(DEFAULT_EXPENSE_CATEGORIES);
-      categories = await ExpenseCategory.findAll({
-        order: [["share", "DESC"]],
-      });
-    }
 
     return categories.map((cat) => ({
       id: cat.id,

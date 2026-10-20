@@ -2,87 +2,8 @@ const { Op } = require("sequelize");
 const { db, WebsiteContent, SeoMetadata } = require("../models");
 const { seoHelper } = require("../helpers");
 
-const DEFAULT_WEBSITE_CONTENTS = [
-  {
-    sectionKey: "hero",
-    fieldKey: "headline",
-    fieldLabel: "Hero Headline",
-    fieldType: "text",
-    fieldValue: "Architecting High-Throughput Digital Products & Enterprise Solutions",
-  },
-  {
-    sectionKey: "hero",
-    fieldKey: "subheadline",
-    fieldLabel: "Hero Subheadline",
-    fieldType: "textarea",
-    fieldValue: "Grove is an elite engineering and design studio crafting bespoke web platforms, telemetry pipelines, and scalable cloud infrastructure.",
-  },
-  {
-    sectionKey: "hero",
-    fieldKey: "cta_text",
-    fieldLabel: "Primary CTA Label",
-    fieldType: "text",
-    fieldValue: "Schedule Consultation",
-  },
-  {
-    sectionKey: "hero",
-    fieldKey: "cta_url",
-    fieldLabel: "Primary CTA Destination",
-    fieldType: "text",
-    fieldValue: "/contact",
-  },
-  {
-    sectionKey: "about",
-    fieldKey: "company_name",
-    fieldLabel: "Studio Name",
-    fieldType: "text",
-    fieldValue: "Grove Studio ID",
-  },
-  {
-    sectionKey: "about",
-    fieldKey: "tagline",
-    fieldLabel: "Studio Tagline",
-    fieldType: "text",
-    fieldValue: "Precision Engineering & Design",
-  },
-  {
-    sectionKey: "about",
-    fieldKey: "mission",
-    fieldLabel: "Studio Mission & Philosophy",
-    fieldType: "textarea",
-    fieldValue: "Founded by senior engineers and designers passionate about crafting resilient, high-speed applications.",
-  },
-  {
-    sectionKey: "contact",
-    fieldKey: "email",
-    fieldLabel: "Inquiry Email",
-    fieldType: "text",
-    fieldValue: "hello@grove.dev",
-  },
-  {
-    sectionKey: "contact",
-    fieldKey: "phone",
-    fieldLabel: "WhatsApp / Support Phone",
-    fieldType: "text",
-    fieldValue: "+62 812-3456-7890",
-  },
-  {
-    sectionKey: "contact",
-    fieldKey: "address",
-    fieldLabel: "Physical Office Location",
-    fieldType: "text",
-    fieldValue: "Jakarta, Indonesia",
-  },
-];
-
 const websiteContentService = {
   "read-WebsiteContent": async (sectionKey = null) => {
-    // Populate defaults on first query if table is empty
-    const totalCount = await WebsiteContent.count();
-    if (totalCount === 0) {
-      await WebsiteContent.bulkCreate(DEFAULT_WEBSITE_CONTENTS);
-    }
-
     const where = {};
     if (sectionKey) {
       where.sectionKey = sectionKey;
@@ -138,9 +59,9 @@ const websiteContentService = {
 
         await record.update(
           {
+            fieldLabel: item.fieldLabel || record.fieldLabel,
+            fieldType: item.fieldType || record.fieldType,
             fieldValue: String(item.fieldValue),
-            ...(item.fieldLabel ? { fieldLabel: item.fieldLabel } : {}),
-            ...(item.fieldType ? { fieldType: item.fieldType } : {}),
           },
           { transaction: t }
         );
@@ -155,87 +76,67 @@ const websiteContentService = {
   },
 
   "read-SeoMetadata": async (pagePath = null) => {
+    const where = {};
     if (pagePath) {
-      const formattedPath = pagePath.startsWith("/") ? pagePath : `/${pagePath}`;
-      const seo = await SeoMetadata.findOne({
-        where: { pagePath: formattedPath },
-      });
-
-      if (!seo) {
-        const error = new Error(`SEO metadata for path '${formattedPath}' not found`);
-        error.statusCode = 404;
-        throw error;
-      }
-
-      return {
-        seo,
-        formattedTags: seoHelper["format-MetaTags"](seo),
-      };
+      where.pagePath = pagePath;
     }
 
-    const allSeo = await SeoMetadata.findAll({
-      order: [["page_path", "ASC"]],
+    return await SeoMetadata.findAll({
+      where,
+      order: [["priority", "DESC"]],
     });
-
-    return allSeo.map((rec) => ({
-      ...rec.toJSON(),
-      formattedTags: seoHelper["format-MetaTags"](rec),
-    }));
   },
 
-  "update-SeoMetadata": async (pagePath, updateData) => {
-    const formattedPath = pagePath.startsWith("/") ? pagePath : `/${pagePath}`;
-    const seo = await SeoMetadata.findOne({
-      where: { pagePath: formattedPath },
+  "update-SeoMetadata": async (pagePath, payload) => {
+    const decodedPath = decodeURIComponent(pagePath);
+    const [seo, created] = await SeoMetadata.findOrCreate({
+      where: { pagePath: decodedPath },
+      defaults: {
+        pageName: payload.pageName || decodedPath,
+        metaTitle: payload.metaTitle || "Grove Workspace",
+        metaDescription: payload.metaDescription || "Grove Digital Workspace Studio",
+        canonicalUrl: payload.canonicalUrl,
+        ogTitle: payload.ogTitle || payload.metaTitle,
+        ogDescription: payload.ogDescription || payload.metaDescription,
+        ogImage: payload.ogImage,
+        structuredData: payload.structuredData,
+        isIndexed: payload.isIndexed !== undefined ? payload.isIndexed : true,
+        changeFrequency: payload.changeFrequency || "weekly",
+        priority: payload.priority || 0.8,
+      },
     });
 
-    if (!seo) {
-      const error = new Error(`SEO metadata for path '${formattedPath}' not found`);
-      error.statusCode = 404;
-      throw error;
+    if (!created) {
+      await seo.update(payload);
     }
 
-    const allowedFields = [
-      "pageName",
-      "metaTitle",
-      "metaDescription",
-      "metaKeywords",
-      "canonicalUrl",
-      "ogTitle",
-      "ogDescription",
-      "ogImage",
-      "structuredData",
-      "isIndexed",
-      "changeFrequency",
-      "priority",
-    ];
-
-    const fieldsToUpdate = {};
-    for (const field of allowedFields) {
-      if (updateData[field] !== undefined) {
-        fieldsToUpdate[field] = updateData[field];
-      }
-    }
-
-    await seo.update(fieldsToUpdate);
-    return {
-      seo,
-      formattedTags: seoHelper["format-MetaTags"](seo),
-    };
+    return seo;
   },
 
-  "read-SitemapXml": async (baseUrl = "https://grove.dev") => {
-    const seoRecords = await SeoMetadata.findAll({
+  "generate-SitemapXml": async (baseUrl) => {
+    const pages = await SeoMetadata.findAll({
       where: { isIndexed: true },
-      order: [["priority", "DESC"], ["page_path", "ASC"]],
+      order: [["priority", "DESC"]],
     });
 
-    return seoHelper["generate-SitemapXml"](seoRecords, baseUrl);
+    return seoHelper["build-SitemapXml"](pages, baseUrl);
   },
 
-  "read-RobotsTxt": async (baseUrl = "https://grove.dev") => {
-    const isProduction = process.env.NODE_ENV === "production";
-    return seoHelper["build-RobotsTxt"](baseUrl, isProduction);
+  "read-SitemapXml": async (baseUrl) => {
+    const pages = await SeoMetadata.findAll({
+      where: { isIndexed: true },
+      order: [["priority", "DESC"]],
+    });
+
+    return seoHelper["build-SitemapXml"](pages, baseUrl);
+  },
+
+  "generate-RobotsTxt": async (baseUrl) => {
+    return seoHelper["build-RobotsTxt"](baseUrl);
+  },
+
+  "read-RobotsTxt": async (baseUrl) => {
+    return seoHelper["build-RobotsTxt"](baseUrl);
   },
 };
 

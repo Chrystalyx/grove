@@ -1,25 +1,61 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import {
   Plus,
   Search,
   FolderKanban,
   ArrowRight,
   MoreVertical,
-  CheckCircle2,
-  Clock,
   Edit2,
   Trash2,
   X,
   Sparkles,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react'
-import { initialWorkspaces } from './workspaceData'
+import { workspaceService } from '@/services/index'
+import useApi from '@/hooks/useApi'
+import { useToast } from '@/context/toastContext'
 
 export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
-  const [workspaces, setWorkspaces] = useState(initialWorkspaces)
+  const toast = useToast()
+  const { data: apiData, loading, error, refetch } = useApi(() =>
+    workspaceService.getWorkspaces({ limit: 100 })
+  )
+
+  const workspaces = useMemo(() => {
+    if (!apiData) return []
+    const rows = Array.isArray(apiData) ? apiData : apiData.data || []
+    return rows.map((w) => {
+      const updatedAtStr = w.updatedAt || w.updated_at
+      const dateFormatted = updatedAtStr
+        ? `Updated ${new Date(updatedAtStr).toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })}`
+        : 'Recently updated'
+
+      return {
+        id: w.id,
+        name: w.name,
+        description: w.description || 'No description provided.',
+        category: w.category || 'Engineering',
+        categoryColor: w.categoryColor || '',
+        iconColor: w.iconColor || 'from-blue-600 to-indigo-600 text-white',
+        tasksCount: Number(w.tasksCount) || 0,
+        inProgressCount: Number(w.inProgressCount) || 0,
+        completedCount: Number(w.completedCount) || 0,
+        updatedAt: dateFormatted,
+        members: w.members || [],
+      }
+    })
+  }, [apiData])
+
   const [searchQuery, setSearchQuery] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingWorkspace, setEditingWorkspace] = useState(null)
   const [menuOpenId, setMenuOpenId] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const menuRef = useRef(null)
 
   useEffect(() => {
@@ -45,17 +81,21 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
   // Form State
   const [formName, setFormName] = useState('')
   const [formDesc, setFormDesc] = useState('')
+  const [formCategory, setFormCategory] = useState('Engineering')
+  const [formBillingAmount, setFormBillingAmount] = useState('')
 
   const filteredWorkspaces = workspaces.filter(
     (w) =>
       w.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      w.description.toLowerCase().includes(searchQuery.toLowerCase()),
+      w.description.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   const handleOpenCreateModal = () => {
     setEditingWorkspace(null)
     setFormName('')
     setFormDesc('')
+    setFormCategory('Engineering')
+    setFormBillingAmount('')
     setIsModalOpen(true)
   }
 
@@ -63,50 +103,55 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
     setEditingWorkspace(ws)
     setFormName(ws.name)
     setFormDesc(ws.description)
+    setFormCategory(ws.category || 'Engineering')
+    setFormBillingAmount(ws.billingAmount ? String(ws.billingAmount) : '')
     setIsModalOpen(true)
     setMenuOpenId(null)
   }
 
-  const handleDeleteWorkspace = (id) => {
-    setWorkspaces((prev) => prev.filter((w) => w.id !== id))
+  const handleDeleteWorkspace = async (id) => {
     setMenuOpenId(null)
+    try {
+      await workspaceService.deleteWorkspace(id)
+      toast.success?.('Workspace deleted successfully')
+      await refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to delete workspace')
+    }
   }
 
-  const handleSaveWorkspace = (e) => {
+  const handleSaveWorkspace = async (e) => {
     e.preventDefault()
     if (!formName.trim()) return
 
-    if (editingWorkspace) {
-      // Edit existing
-      setWorkspaces((prev) =>
-        prev.map((w) => {
-          if (w.id === editingWorkspace.id) {
-            return {
-              ...w,
-              name: formName.trim(),
-              description: formDesc.trim(),
-              updatedAt: 'Just updated',
-            }
-          }
-          return w
-        }),
-      )
-    } else {
-      // Create new
-      const newWs = {
-        id: `ws-${Date.now()}`,
-        name: formName.trim(),
-        description: formDesc.trim() || 'No description provided.',
-        iconColor: 'from-blue-600 to-indigo-600 text-white',
-        tasksCount: 0,
-        inProgressCount: 0,
-        completedCount: 0,
-        updatedAt: 'Created just now',
-      }
-      setWorkspaces([newWs, ...workspaces])
-    }
+    const parsedBilling = formBillingAmount ? Math.max(0, Math.round(Number(formBillingAmount))) : 0
 
-    setIsModalOpen(false)
+    setIsSubmitting(true)
+    try {
+      if (editingWorkspace) {
+        await workspaceService.updateWorkspace(editingWorkspace.id, {
+          name: formName.trim(),
+          description: formDesc.trim(),
+          category: formCategory,
+          billingAmount: parsedBilling,
+        })
+        toast.success?.('Workspace updated successfully')
+      } else {
+        await workspaceService.createWorkspace({
+          name: formName.trim(),
+          description: formDesc.trim() || 'No description provided.',
+          category: formCategory,
+          billingAmount: parsedBilling,
+        })
+        toast.success?.('Workspace created successfully')
+      }
+      setIsModalOpen(false)
+      await refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to save workspace')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -117,6 +162,9 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Workspaces
           </h2>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Manage your collaborative project studios and sprint backlogs
+          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -136,13 +184,65 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs shadow-blue-600/20 transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs shadow-blue-600/20 transition-colors shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>New Workspace</span>
           </button>
         </div>
       </div>
+
+      {/* Loading state */}
+      {loading && workspaces.length === 0 && (
+        <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
+          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Loading workspaces...</p>
+        </div>
+      )}
+
+      {/* Error state */}
+      {error && (
+        <div className="flex items-center justify-between p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl text-rose-700 dark:text-rose-400 text-sm">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="text-xs font-semibold underline hover:no-underline cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!loading && filteredWorkspaces.length === 0 && (
+        <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl text-center">
+          <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 mb-3">
+            <FolderKanban className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            {searchQuery ? 'No matching workspaces' : 'No workspaces yet'}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-sm mt-1 mb-4">
+            {searchQuery
+              ? 'Try modifying your search query to find workspaces.'
+              : 'Create your first workspace to start managing sprints, kanban boards, and project tasks.'}
+          </p>
+          {!searchQuery && (
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create First Workspace</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Grid of Workspaces */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -166,7 +266,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
                       <FolderKanban className="w-5 h-5 text-zinc-900 dark:text-white" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate">
                         {ws.name}
                       </h3>
                       <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
@@ -185,7 +285,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
                       onClick={() =>
                         setMenuOpenId(menuOpenId === ws.id ? null : ws.id)
                       }
-                      className={`p-1.5 rounded-lg transition-colors ${
+                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                         menuOpenId === ws.id
                           ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
                           : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -203,7 +303,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
                         <button
                           type="button"
                           onClick={() => handleOpenEditModal(ws)}
-                          className="flex items-center w-full gap-2 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                          className="flex items-center w-full gap-2 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5 text-zinc-400" />
                           <span>Edit</span>
@@ -211,7 +311,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
                         <button
                           type="button"
                           onClick={() => handleDeleteWorkspace(ws.id)}
-                          className="flex items-center w-full gap-2 px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                          className="flex items-center w-full gap-2 px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete</span>
@@ -294,7 +394,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -317,6 +417,19 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Category
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Engineering, Marketing, Design"
+                  value={formCategory}
+                  onChange={(e) => setFormCategory(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -328,19 +441,37 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  Billing Amount (Optional IDR)
+                </label>
+                <input
+                  type="number"
+                  placeholder="Leave empty or 0 for no billing invoice"
+                  value={formBillingAmount}
+                  onChange={(e) => setFormBillingAmount(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden"
+                />
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  Only generate an invoice if an amount greater than 0 is specified.
+                </p>
+              </div>
+
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+                  className="px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
-                  {editingWorkspace ? 'Save Changes' : 'Create Workspace'}
+                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{editingWorkspace ? 'Save Changes' : 'Create Workspace'}</span>
                 </button>
               </div>
             </form>

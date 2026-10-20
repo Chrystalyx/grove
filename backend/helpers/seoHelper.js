@@ -22,7 +22,7 @@ const seoHelper = {
       baseSchema.operatingSystem = "Web, Cloud";
       baseSchema.offers = {
         "@type": "Offer",
-        price: payload.price || "52000000",
+        price: payload.price || "0",
         priceCurrency: "IDR",
       };
     }
@@ -52,6 +52,10 @@ const seoHelper = {
       ],
       structuredData: seoRecord.structuredData || seoRecord.structured_data || null,
     };
+  },
+
+  "build-SitemapXml": (seoRecords = [], baseUrl = "https://grove.dev") => {
+    return seoHelper["generate-SitemapXml"](seoRecords, baseUrl);
   },
 
   "generate-SitemapXml": (seoRecords = [], baseUrl = "https://grove.dev") => {

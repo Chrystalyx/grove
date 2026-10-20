@@ -5,11 +5,23 @@ import {
   Mail,
   Send,
   TrendingUp,
-  ArrowUpRight,
 } from 'lucide-react'
 
-export default function AnalyticsKpiCards({ kpis }) {
-  if (!kpis) return null
+export default function AnalyticsKpiCards({ kpis = {} }) {
+  const totalVisitors = Number(kpis.totalVisitors) || 0
+  const totalPageViews = Number(kpis.totalPageViews) || 0
+  const totalInquiries = Number(kpis.totalInquiries) || 0
+  const domesticVisitors = Number(kpis.domesticVisitors) || 0
+  const internationalVisitors = Number(kpis.internationalVisitors) || 0
+
+  const domesticShare =
+    totalVisitors > 0
+      ? Math.round((domesticVisitors / totalVisitors) * 100)
+      : 0
+  const internationalShare =
+    totalVisitors > 0
+      ? Math.round((internationalVisitors / totalVisitors) * 100)
+      : 0
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -26,15 +38,12 @@ export default function AnalyticsKpiCards({ kpis }) {
         <div className="mt-2.5">
           <div className="flex items-baseline gap-2">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
-              {kpis.totalVisitors.toLocaleString()}
+              {totalVisitors.toLocaleString()}
             </h3>
-            <span className="inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <ArrowUpRight className="w-3.5 h-3.5" /> +18.4%
-            </span>
           </div>
           <div className="mt-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>Domestic (ID): 64%</span>
-            <span>Overseas: 36%</span>
+            <span>Domestic: {domesticShare}%</span>
+            <span>Overseas: {internationalShare}%</span>
           </div>
         </div>
       </div>
@@ -52,15 +61,12 @@ export default function AnalyticsKpiCards({ kpis }) {
         <div className="mt-2.5">
           <div className="flex items-baseline gap-2">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
-              {kpis.totalPageViews.toLocaleString()}
+              {totalPageViews.toLocaleString()}
             </h3>
-            <span className="inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <ArrowUpRight className="w-3.5 h-3.5" /> +24.1%
-            </span>
           </div>
           <div className="mt-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>{kpis.viewsPerSession} pages / session</span>
-            <span>Avg {kpis.avgDuration}</span>
+            <span>{kpis.viewsPerSession || 0} views / session</span>
+            <span>Avg {kpis.avgDuration || '0m'}</span>
           </div>
         </div>
       </div>
@@ -79,15 +85,12 @@ export default function AnalyticsKpiCards({ kpis }) {
         <div className="mt-2.5">
           <div className="flex items-baseline gap-2">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
-              {kpis.totalInquiries.toLocaleString()}
+              {totalInquiries.toLocaleString()}
             </h3>
-            <span className="inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <ArrowUpRight className="w-3.5 h-3.5" /> +28.6%
-            </span>
           </div>
           <div className="mt-2 pt-2 border-t border-emerald-100 dark:border-emerald-900/40 flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400">
-            <span className="font-semibold">{kpis.conversionRate}% Conversion Rate</span>
-            <span>~24m response time</span>
+            <span className="font-semibold">{kpis.conversionRate || '0%'} Conversion Rate</span>
+            <span>{totalInquiries} total leads</span>
           </div>
         </div>
       </div>
@@ -105,15 +108,17 @@ export default function AnalyticsKpiCards({ kpis }) {
         <div className="mt-2.5">
           <div className="flex items-baseline gap-2">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
-              {kpis.topChannel}
+              {kpis.topChannel || 'None'}
             </h3>
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
-              {kpis.topChannelShare}
-            </span>
+            {kpis.topChannelShare && (
+              <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                {kpis.topChannelShare}
+              </span>
+            )}
           </div>
           <div className="mt-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>{kpis.topChannelInquiries} emails from IG</span>
-            <span>Bounce: {kpis.bounceRate}</span>
+            <span>Primary acquisition</span>
+            <span>Bounce: {kpis.bounceRate || '0%'}</span>
           </div>
         </div>
       </div>

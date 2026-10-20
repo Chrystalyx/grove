@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { TrendingUp, BarChart2 } from 'lucide-react'
 
 export default function AnalyticsTrendsChart({
   chartMetric: controlledMetric,
@@ -13,23 +14,29 @@ export default function AnalyticsTrendsChart({
   const setChartMetric = controlledSetMetric || setInternalMetric
   const [hoveredChartPoint, setHoveredChartPoint] = useState(null)
 
-  const maxVisitors = Math.max(...trendData.map((d) => d.visitors)) * 1.15
-  const maxEmails = Math.max(...trendData.map((d) => d.emailsSent)) * 1.2
+  const hasData = Array.isArray(trendData) && trendData.length > 0
+
+  const maxVisitors = hasData
+    ? Math.max(...trendData.map((d) => d.visitors || 0)) * 1.15 || 100
+    : 100
+  const maxEmails = hasData
+    ? Math.max(...trendData.map((d) => d.emailsSent || 0)) * 1.2 || 10
+    : 10
   const svgWidth = 640
   const svgHeight = 310
   const paddingX = 40
   const paddingY = 28
 
   const points = useMemo(() => {
-    if (!trendData.length) return []
+    if (!hasData || trendData.length < 2) return []
     return trendData.map((d, i) => {
       const x = paddingX + (i / (trendData.length - 1)) * (svgWidth - paddingX * 2)
-      const val = chartMetric === 'traffic' ? d.visitors : d.emailsSent
+      const val = chartMetric === 'traffic' ? (d.visitors || 0) : (d.emailsSent || 0)
       const maxVal = chartMetric === 'traffic' ? maxVisitors : maxEmails
       const y = svgHeight - paddingY - (val / maxVal) * (svgHeight - paddingY * 2)
       return { x, y, ...d }
     })
-  }, [trendData, chartMetric, maxVisitors, maxEmails])
+  }, [trendData, chartMetric, maxVisitors, maxEmails, hasData])
 
   const svgPathD = useMemo(() => {
     if (points.length === 0) return ''
@@ -57,188 +64,133 @@ export default function AnalyticsTrendsChart({
       <div className="flex-1 flex flex-col justify-between">
         {/* Header with Switcher */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-            Traffic & Conversion Trends
+          <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-blue-600" />
+            Trends & Conversions
           </h2>
 
-          <div className="flex items-center p-1 bg-zinc-100 dark:bg-zinc-800/80 rounded-xl text-xs font-semibold">
+          <div className="flex items-center p-0.5 bg-zinc-100 dark:bg-zinc-800 rounded-xl text-xs font-semibold">
             <button
               type="button"
               onClick={() => setChartMetric('traffic')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 chartMetric === 'traffic'
-                  ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
-              Visitors
+              Traffic
             </button>
             <button
               type="button"
               onClick={() => setChartMetric('inquiries')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 chartMetric === 'inquiries'
-                  ? 'bg-emerald-600 text-white shadow-2xs font-bold'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
-              Email Inquiries ({kpis.totalInquiries})
+              Inquiries
             </button>
           </div>
         </div>
 
-        {/* SVG Chart */}
-        <div className="relative flex-1 flex flex-col justify-center mt-3 pt-1">
-          <svg
-            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-            className="w-full h-72 sm:h-80 lg:h-[335px] overflow-visible select-none"
-          >
-            <defs>
-              <linearGradient id="trafficGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
-              </linearGradient>
-              <linearGradient id="emailGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
+        {/* Content Area */}
+        {!hasData ? (
+          <div className="py-20 flex flex-col items-center justify-center text-center">
+            <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400 mb-3">
+              <BarChart2 className="w-6 h-6" />
+            </div>
+            <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              No trend telemetry recorded yet
+            </p>
+            <p className="text-xs text-zinc-400 max-w-xs mt-1">
+              Traffic and visitor charts will automatically render here as activity occurs.
+            </p>
+          </div>
+        ) : (
+          <div className="relative pt-4">
+            <svg
+              viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+              className="w-full h-auto overflow-visible select-none"
+            >
+              <defs>
+                <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
 
-            {/* Y-Axis Gridlines & Value Labels */}
-            {[0.25, 0.5, 0.75, 1.0].map((ratio) => {
-              const y = svgHeight - paddingY - ratio * (svgHeight - paddingY * 2)
-              const rawVal = (chartMetric === 'traffic' ? maxVisitors : maxEmails) * ratio
-              const label =
-                chartMetric === 'traffic'
-                  ? `${(rawVal / 1000).toFixed(1)}k`
-                  : `${Math.round(rawVal)}`
+              {/* Grid Lines */}
+              <line
+                x1={paddingX}
+                y1={paddingY}
+                x2={svgWidth - paddingX}
+                y2={paddingY}
+                stroke="currentColor"
+                strokeDasharray="4 4"
+                className="text-zinc-200/80 dark:text-zinc-800"
+              />
+              <line
+                x1={paddingX}
+                y1={svgHeight / 2}
+                x2={svgWidth - paddingX}
+                y2={svgHeight / 2}
+                stroke="currentColor"
+                strokeDasharray="4 4"
+                className="text-zinc-200/80 dark:text-zinc-800"
+              />
+              <line
+                x1={paddingX}
+                y1={svgHeight - paddingY}
+                x2={svgWidth - paddingX}
+                y2={svgHeight - paddingY}
+                stroke="currentColor"
+                className="text-zinc-200 dark:text-zinc-800"
+              />
 
-              return (
-                <g key={ratio}>
-                  <line
-                    x1={paddingX}
-                    y1={y}
-                    x2={svgWidth - paddingX}
-                    y2={y}
-                    stroke="currentColor"
-                    className="text-zinc-100 dark:text-zinc-800/80 stroke-1"
-                    strokeDasharray="4 4"
-                  />
-                  <text
-                    x={paddingX - 8}
-                    y={y + 3}
-                    textAnchor="end"
-                    className="text-[9px] font-mono font-medium fill-zinc-400 dark:fill-zinc-500 select-none"
-                  >
-                    {label}
-                  </text>
-                </g>
-              )
-            })}
+              {/* Area & Line */}
+              {svgAreaD && (
+                <path d={svgAreaD} fill="url(#trendGradient)" />
+              )}
+              {svgPathD && (
+                <path
+                  d={svgPathD}
+                  fill="none"
+                  stroke="#2563eb"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
 
-            {/* Area Fill */}
-            <path
-              d={svgAreaD}
-              fill={`url(#${chartMetric === 'traffic' ? 'trafficGradient' : 'emailGradient'})`}
-              className="transition-all duration-300"
-            />
-
-            {/* Stroke Line */}
-            <path
-              d={svgPathD}
-              fill="none"
-              stroke={chartMetric === 'traffic' ? '#2563eb' : '#059669'}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="transition-all duration-300"
-            />
-
-            {/* Data Points */}
-            {points.map((pt, i) => {
-              const isHovered = hoveredChartPoint === i
-              const activeColor = chartMetric === 'traffic' ? '#2563eb' : '#059669'
-
-              return (
-                <g key={i}>
+              {/* Data points */}
+              {points.map((p, idx) => (
+                <g key={idx}>
                   <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r="16"
-                    fill="transparent"
-                    className="cursor-pointer"
-                    onMouseEnter={() => setHoveredChartPoint(i)}
+                    cx={p.x}
+                    cy={p.y}
+                    r={hoveredChartPoint === idx ? 6 : 4}
+                    fill="#ffffff"
+                    stroke="#2563eb"
+                    strokeWidth="2.5"
+                    className="cursor-pointer transition-all"
+                    onMouseEnter={() => setHoveredChartPoint(idx)}
                     onMouseLeave={() => setHoveredChartPoint(null)}
                   />
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={isHovered ? '6' : '3.5'}
-                    fill="white"
-                    stroke={activeColor}
-                    strokeWidth={isHovered ? '3' : '2'}
-                    className="transition-all duration-150 pointer-events-none"
-                  />
+                  {/* Period label */}
                   <text
-                    x={pt.x}
-                    y={svgHeight - 8}
+                    x={p.x}
+                    y={svgHeight - 10}
                     textAnchor="middle"
-                    className="text-[10px] font-medium fill-zinc-400 dark:fill-zinc-500 select-none"
+                    className="text-[10px] fill-zinc-400 font-medium"
                   >
-                    {pt.label}
+                    {p.day || p.period}
                   </text>
                 </g>
-              )
-            })}
-          </svg>
-
-          {/* Floating Tooltip */}
-          {hoveredChartPoint !== null && (
-            <div
-              className="absolute pointer-events-none z-20 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 p-2.5 rounded-xl shadow-xl text-xs min-w-[140px] transition-all duration-75"
-              style={{
-                left: `${(points[hoveredChartPoint].x / svgWidth) * 100}%`,
-                top: `${(points[hoveredChartPoint].y / svgHeight) * 100}%`,
-                transform: 'translate(-50%, -125%)',
-              }}
-            >
-              <div className="font-bold text-xs pb-1 border-b border-zinc-700 dark:border-zinc-200 mb-1">
-                {points[hoveredChartPoint].label}
-              </div>
-              <div className="space-y-0.5 text-[11px]">
-                <div className="flex justify-between gap-3">
-                  <span className="text-zinc-400 dark:text-zinc-500">Visitors:</span>
-                  <span className="font-bold">{points[hoveredChartPoint].visitors.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between gap-3 text-emerald-400 dark:text-emerald-600 font-bold">
-                  <span>Inquiries:</span>
-                  <span>{points[hoveredChartPoint].emailsSent} emails</span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Footnote stats - Balanced 4 metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 mt-3 border-t border-zinc-100 dark:border-zinc-800 text-center">
-        <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800/80">
-          <span className="block text-[11px] text-zinc-400">Peak Traffic</span>
-          <span className="font-bold text-xs text-zinc-800 dark:text-zinc-200">2,420 / day</span>
-        </div>
-        <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800/80">
-          <span className="block text-[11px] text-zinc-400">Daily Average</span>
-          <span className="font-bold text-xs text-zinc-800 dark:text-zinc-200">1,935 / day</span>
-        </div>
-        <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800/80">
-          <span className="block text-[11px] text-zinc-400">Peak Inquiries</span>
-          <span className="font-bold text-xs text-emerald-600 dark:text-emerald-400">26 / day</span>
-        </div>
-        <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-100 dark:border-zinc-800/80">
-          <span className="block text-[11px] text-zinc-400">Conversion Rate</span>
-          <span className="font-bold text-xs text-blue-600 dark:text-blue-400">
-            {kpis.conversionRate}% ({kpis.totalInquiries})
-          </span>
-        </div>
+              ))}
+            </svg>
+          </div>
+        )}
       </div>
     </div>
   )

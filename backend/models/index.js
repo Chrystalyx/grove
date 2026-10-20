@@ -162,9 +162,14 @@ Transaction.belongsTo(Invoice, {
 });
 
 
-// Automatic Invoice Generation on Workspace Creation
+// Automatic Invoice Generation on Workspace Creation (Only if billingAmount > 0)
 Workspace.addHook("afterCreate", async (workspace, options) => {
   if (options && options.skipInvoice) return;
+
+  const rawAmount = Number(workspace.billingAmount);
+  if (!rawAmount || rawAmount <= 0) {
+    return; // No invoice generated if billingAmount is 0, empty, or negative
+  }
 
   const invoiceHelper = require("../helpers/invoiceHelper");
   const transaction = options ? options.transaction : undefined;
@@ -183,7 +188,7 @@ Workspace.addHook("afterCreate", async (workspace, options) => {
     }
   }
 
-  const amount = workspace.billingAmount || 52000000;
+  const amount = rawAmount;
   const serviceName = `Grove ${workspace.plan || "Pro"} Workspace Studio License - ${workspace.name}`;
 
   const invoice = await Invoice.create(

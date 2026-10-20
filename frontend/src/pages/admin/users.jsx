@@ -7,57 +7,68 @@ import UserFilters from '@/components/admin/users/userFilters'
 import UserTable from '@/components/admin/users/userTable'
 import UserPagination from '@/components/admin/users/userPagination'
 import UserModal from '@/components/admin/users/userModal'
-import { initialUsers } from '@/components/admin/users/userConstants'
+import { ROLE_CONFIG } from '@/components/admin/users/userConstants'
+import { userService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 
-export { initialUsers }
+export { ROLE_CONFIG }
 
 export default function UsersPage() {
   const toast = useToast()
-  const [users, setUsers] = useState(initialUsers)
+  const { data: apiUsers, loading, error, refetch } = useApi(() => userService.getUsers({ limit: 100 }))
+
+  const users = useMemo(() => {
+    if (!apiUsers) return []
+    const rows = Array.isArray(apiUsers) ? apiUsers : apiUsers.data || []
+    return rows.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      avatar: u.avatar || '',
+      role: u.role || 'Frontend Developer',
+      department: u.department || 'General',
+      status: u.status || 'active',
+      joinedDate: u.createdAt
+        ? new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+        : '',
+      lastActive: u.lastActive || 'N/A',
+    }))
+  }, [apiUsers])
+
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedRole, setSelectedRole] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 5
 
-  // Modal CRUD State
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
   const [deletingUser, setDeletingUser] = useState(null)
 
-  // Form Fields State
   const [formName, setFormName] = useState('')
   const [formEmail, setFormEmail] = useState('')
   const [formRole, setFormRole] = useState('Frontend Developer')
   const [formDepartment, setFormDepartment] = useState('Frontend Engineering')
   const [formStatus, setFormStatus] = useState('active')
 
-  // Filtering users
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
       const matchesSearch =
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.department.toLowerCase().includes(searchQuery.toLowerCase())
-
-      const matchesRole =
-        selectedRole === 'all' || user.role === selectedRole
-
-      const matchesStatus =
-        selectedStatus === 'all' || user.status === selectedStatus
-
+      const matchesRole = selectedRole === 'all' || user.role === selectedRole
+      const matchesStatus = selectedStatus === 'all' || user.status === selectedStatus
       return matchesSearch && matchesRole && matchesStatus
     })
   }, [users, searchQuery, selectedRole, selectedStatus])
 
-  // Pagination calculations
   const totalPages = Math.ceil(filteredUsers.length / pageSize) || 1
   const paginatedUsers = useMemo(() => {
     const start = (currentPage - 1) * pageSize
     return filteredUsers.slice(start, start + pageSize)
   }, [filteredUsers, currentPage, pageSize])
 
-  // Handlers
   const handleOpenAddModal = () => {
     setEditingUser(null)
     setFormName('')
@@ -78,71 +89,66 @@ export default function UsersPage() {
     setIsModalOpen(true)
   }
 
-  const handleSaveUser = (e) => {
+  const handleSaveUser = async (e) => {
     e.preventDefault()
     if (!formName.trim() || !formEmail.trim()) return
 
-    if (editingUser) {
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === editingUser.id
-            ? {
-                ...u,
-                name: formName.trim(),
-                email: formEmail.trim(),
-                role: formRole,
-                department: formDepartment.trim() || 'General Workspace',
-                status: formStatus,
-              }
-            : u,
-        ),
-      )
-      toast.success('User updated successfully', `Profile for ${formName.trim()} has been saved.`)
-    } else {
-      const newUser = {
-        id: `usr-${Date.now()}`,
-        name: formName.trim(),
-        email: formEmail.trim(),
-        avatar: `https://images.unsplash.com/photo-${1534528741775 + Math.floor(Math.random() * 10000)}?w=100&auto=format&fit=crop&q=80`,
-        role: formRole,
-        department: formDepartment.trim() || 'General Workspace',
-        status: formStatus,
-        joinedDate: new Date().toLocaleDateString('en-US', {
-          month: 'short',
-          day: '2-digit',
-          year: 'numeric',
-        }),
-        lastActive: 'Just now',
+    try {
+      if (editingUser) {
+        await userService.updateUser(editingUser.id, {
+          name: formName.trim(),
+          email: formEmail.trim(),
+          role: formRole,
+          department: formDepartment.trim() || 'General Workspace',
+          status: formStatus,
+        })
+        toast.success('User updated successfully', `Profile for ${formName.trim()} has been saved.`)
+      } else {
+        await userService.createUser({
+          username: formEmail.split('@')[0],
+          name: formName.trim(),
+          email: formEmail.trim(),
+          password: 'ChangeMe123!',
+          role: formRole,
+          department: formDepartment.trim() || 'General Workspace',
+          status: formStatus,
+        })
+        setCurrentPage(1)
+        toast.success('User added successfully', `${formName.trim()} is now registered as ${formRole}.`)
       }
-      setUsers((prev) => [newUser, ...prev])
-      setCurrentPage(1)
-      toast.success('User added successfully', `${formName.trim()} is now registered as ${formRole}.`)
+      setIsModalOpen(false)
+      refetch()
+    } catch (err) {
+      toast.error('Operation failed', err?.response?.data?.message || err.message)
     }
-
-    setIsModalOpen(false)
   }
 
-  const handleDeleteUser = () => {
+  const handleDeleteUser = async () => {
     if (!deletingUser) return
-    const deletedName = deletingUser.name
-    setUsers((prev) => prev.filter((u) => u.id !== deletingUser.id))
-    setDeletingUser(null)
-    toast.error('User deleted successfully', `${deletedName} has been removed from the system.`)
-    if (paginatedUsers.length === 1 && currentPage > 1) {
-      setCurrentPage((p) => p - 1)
+    try {
+      const deletedName = deletingUser.name
+      await userService.deleteUser(deletingUser.id)
+      setDeletingUser(null)
+      toast.error('User deleted successfully', `${deletedName} has been removed from the system.`)
+      if (paginatedUsers.length === 1 && currentPage > 1) {
+        setCurrentPage((p) => p - 1)
+      }
+      refetch()
+    } catch (err) {
+      toast.error('Delete failed', err?.response?.data?.message || err.message)
     }
   }
 
-  const handleToggleStatus = (userId) => {
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id === userId) {
-          const nextStatus = u.status === 'active' ? 'inactive' : 'active'
-          return { ...u, status: nextStatus }
-        }
-        return u
-      }),
-    )
+  const handleToggleStatus = async (userId) => {
+    const user = users.find((u) => u.id === userId)
+    if (!user) return
+    const nextStatus = user.status === 'active' ? 'inactive' : 'active'
+    try {
+      await userService.updateUser(userId, { status: nextStatus })
+      refetch()
+    } catch (err) {
+      toast.error('Status update failed', err?.response?.data?.message || err.message)
+    }
   }
 
   const handleResetFilters = () => {
@@ -152,9 +158,27 @@ export default function UsersPage() {
     setCurrentPage(1)
   }
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-16 text-sm text-zinc-500">
+        <p>Failed to load users: {error}</p>
+        <button type="button" onClick={refetch} className="mt-3 text-blue-600 hover:underline text-xs font-medium">
+          Retry
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Page Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
@@ -174,7 +198,6 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* KPI Overview Metric Cards */}
       <UserKpiCards
         totalUsersCount={users.length}
         activeCount={users.filter((u) => u.status === 'active').length}
@@ -182,29 +205,17 @@ export default function UsersPage() {
         suspendedCount={users.filter((u) => u.status === 'suspended').length}
       />
 
-      {/* Main Table Card */}
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-3xl shadow-xs overflow-hidden">
-        {/* Table Toolbar & Filters */}
         <UserFilters
           searchQuery={searchQuery}
-          setSearchQuery={(q) => {
-            setSearchQuery(q)
-            setCurrentPage(1)
-          }}
+          setSearchQuery={(q) => { setSearchQuery(q); setCurrentPage(1) }}
           selectedRole={selectedRole}
-          setSelectedRole={(r) => {
-            setSelectedRole(r)
-            setCurrentPage(1)
-          }}
+          setSelectedRole={(r) => { setSelectedRole(r); setCurrentPage(1) }}
           selectedStatus={selectedStatus}
-          setSelectedStatus={(s) => {
-            setSelectedStatus(s)
-            setCurrentPage(1)
-          }}
+          setSelectedStatus={(s) => { setSelectedStatus(s); setCurrentPage(1) }}
           onReset={handleResetFilters}
         />
 
-        {/* Responsive Table */}
         <UserTable
           paginatedUsers={paginatedUsers}
           onToggleStatus={handleToggleStatus}
@@ -213,7 +224,6 @@ export default function UsersPage() {
           onResetFilters={handleResetFilters}
         />
 
-        {/* Pagination Bar */}
         <UserPagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -223,7 +233,6 @@ export default function UsersPage() {
         />
       </div>
 
-      {/* CRUD Modal: Add / Edit User */}
       <UserModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -241,7 +250,6 @@ export default function UsersPage() {
         onSaveUser={handleSaveUser}
       />
 
-      {/* Reusable ConfirmDialog Component */}
       <ConfirmDialog
         isOpen={!!deletingUser}
         title="Remove Team Member?"

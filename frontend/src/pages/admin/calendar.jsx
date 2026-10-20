@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,68 +8,14 @@ import {
   Trash2,
   X,
   Sparkles,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react'
 import CustomDropdown from '@/components/ui/customDropdown'
 import DatePicker from '@/components/ui/datePicker'
-
-// Sample initial events matching modern workspace schedules
-const initialEvents = [
-  {
-    id: 'ev-1',
-    title: 'Sprint Planning & Kickoff',
-    date: '2026-05-04',
-    time: '09:30 AM',
-    endTime: '11:00 AM',
-    category: 'Engineering',
-    color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30',
-    dotColor: 'bg-blue-500',
-    description: 'Review product backlog items and commit to sprint scope.',
-  },
-  {
-    id: 'ev-2',
-    title: 'Client Roadmap Demo',
-    date: '2026-05-07',
-    time: '02:00 PM',
-    endTime: '03:00 PM',
-    category: 'Marketing',
-    color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-    dotColor: 'bg-amber-500',
-    description: 'Demonstrate Q2 milestones to key stakeholders.',
-  },
-  {
-    id: 'ev-3',
-    title: 'Design Critique Session',
-    date: '2026-05-12',
-    time: '11:00 AM',
-    endTime: '12:30 PM',
-    category: 'Design',
-    color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-    dotColor: 'bg-emerald-500',
-    description: 'Walkthrough mobile onboarding wireframes and micro-interactions.',
-  },
-  {
-    id: 'ev-4',
-    title: 'Architecture & Tech Debt',
-    date: '2026-05-15',
-    time: '03:30 PM',
-    endTime: '04:30 PM',
-    category: 'Engineering',
-    color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30',
-    dotColor: 'bg-purple-500',
-    description: 'Database index tuning and API latency audit.',
-  },
-  {
-    id: 'ev-5',
-    title: 'Grove Release v2.4 Deployment',
-    date: '2026-05-22',
-    time: '05:00 PM',
-    endTime: '06:00 PM',
-    category: 'Release',
-    color: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-    dotColor: 'bg-rose-500',
-    description: 'Deploy new Vite + Tailwind v4 release to staging and production.',
-  },
-]
+import { calendarService } from '@/services/index'
+import useApi from '@/hooks/useApi'
+import { useToast } from '@/context/toastContext'
 
 const DAYS_OF_WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
@@ -108,9 +54,32 @@ const CATEGORY_COLORS = {
 }
 
 export default function CalendarPage() {
-  // Calendar state starting at May 2026 (matching the user's screenshot)
+  const toast = useToast()
   const [currentDate, setCurrentDate] = useState(new Date(2026, 4, 1))
-  const [events, setEvents] = useState(initialEvents)
+
+  const { data: apiData, loading, error, refetch } = useApi(() =>
+    calendarService.getEvents()
+  )
+
+  const events = useMemo(() => {
+    if (!apiData) return []
+    const rows = Array.isArray(apiData) ? apiData : apiData.data || []
+    return rows.map((ev) => {
+      const categoryTheme =
+        CATEGORY_COLORS[ev.category] || CATEGORY_COLORS.Engineering
+      return {
+        id: ev.id,
+        title: ev.title,
+        date: ev.date ? String(ev.date).slice(0, 10) : '',
+        time: ev.time,
+        endTime: ev.endTime || ev.end_time || '',
+        category: ev.category || 'Engineering',
+        color: ev.color || categoryTheme.color,
+        dotColor: ev.dotColor || ev.dot_color || categoryTheme.dot,
+        description: ev.description || '',
+      }
+    })
+  }, [apiData])
 
   // Modal CRUD State
   const [viewMode, setViewMode] = useState('Month')
@@ -122,6 +91,7 @@ export default function CalendarPage() {
   const [formTime, setFormTime] = useState('10:00 AM')
   const [formEndTime, setFormEndTime] = useState('11:00 AM')
   const [formDesc, setFormDesc] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -161,71 +131,80 @@ export default function CalendarPage() {
   }
 
   // Save (Create or Update) Event
-  const handleSaveEvent = (e) => {
+  const handleSaveEvent = async (e) => {
     e.preventDefault()
     if (!formTitle.trim()) return
 
     const categoryTheme =
       CATEGORY_COLORS[formCategory] || CATEGORY_COLORS.Engineering
 
-    if (editingEvent) {
-      // Update
-      setEvents((prev) =>
-        prev.map((item) =>
-          item.id === editingEvent.id
-            ? {
-                ...item,
-                title: formTitle.trim(),
-                date: formDate,
-                category: formCategory,
-                time: formTime,
-                endTime: formEndTime,
-                color: categoryTheme.color,
-                dotColor: categoryTheme.dot,
-                description: formDesc.trim(),
-              }
-            : item,
-        ),
-      )
-    } else {
-      // Create
-      const newEvent = {
-        id: `ev-${Date.now()}`,
-        title: formTitle.trim(),
-        date: formDate,
-        category: formCategory,
-        time: formTime,
-        endTime: formEndTime,
-        color: categoryTheme.color,
-        dotColor: categoryTheme.dot,
-        description: formDesc.trim(),
+    setIsSubmitting(true)
+    try {
+      if (editingEvent) {
+        await calendarService.updateEvent(editingEvent.id, {
+          title: formTitle.trim(),
+          date: formDate,
+          category: formCategory,
+          time: formTime,
+          endTime: formEndTime,
+          color: categoryTheme.color,
+          dotColor: categoryTheme.dot,
+          description: formDesc.trim(),
+        })
+        toast.success?.('Event updated successfully')
+      } else {
+        await calendarService.createEvent({
+          title: formTitle.trim(),
+          date: formDate,
+          category: formCategory,
+          time: formTime,
+          endTime: formEndTime,
+          color: categoryTheme.color,
+          dotColor: categoryTheme.dot,
+          description: formDesc.trim(),
+        })
+        toast.success?.('Event scheduled successfully')
       }
-      setEvents((prev) => [...prev, newEvent])
+      setIsModalOpen(false)
+      await refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to save event')
+    } finally {
+      setIsSubmitting(false)
     }
-
-    setIsModalOpen(false)
   }
 
   // Delete Event
-  const handleDeleteEvent = () => {
+  const handleDeleteEvent = async () => {
     if (!editingEvent) return
-    setEvents((prev) => prev.filter((item) => item.id !== editingEvent.id))
-    setIsModalOpen(false)
+    setIsSubmitting(true)
+    try {
+      await calendarService.deleteEvent(editingEvent.id)
+      toast.success?.('Event deleted successfully')
+      setIsModalOpen(false)
+      await refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to delete event')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   // Calendar math calculation
-  const firstDayIndex = new Date(year, month, 1).getDay() // 0 for Sunday
+  const firstDayIndex = new Date(year, month, 1).getDay()
   const totalDaysInMonth = new Date(year, month + 1, 0).getDate()
   const prevMonthTotalDays = new Date(year, month, 0).getDate()
 
-  // Generate calendar grid cells (42 cells = 6 weeks)
   const calendarCells = []
 
   // 1. Previous month trailing days
   for (let i = firstDayIndex - 1; i >= 0; i--) {
     const dayNumber = prevMonthTotalDays - i
     const d = new Date(year, month - 1, dayNumber)
-    const dateStr = d.toISOString().split('T')[0]
+    const yStr = d.getFullYear()
+    const mStr = String(d.getMonth() + 1).padStart(2, '0')
+    const dStr = String(dayNumber).padStart(2, '0')
+    const dateStr = `${yStr}-${mStr}-${dStr}`
     calendarCells.push({
       dateStr,
       dayNumber,
@@ -245,10 +224,17 @@ export default function CalendarPage() {
     })
   }
 
-  // 3. Next month leading days (fill up to 35 or 42 cells)
-  const remainingCells = 35 - calendarCells.length >= 0 ? 35 - calendarCells.length : 42 - calendarCells.length
+  // 3. Next month leading days
+  const remainingCells =
+    35 - calendarCells.length >= 0
+      ? 35 - calendarCells.length
+      : 42 - calendarCells.length
   for (let d = 1; d <= remainingCells; d++) {
-    const dateStr = new Date(year, month + 1, d).toISOString().split('T')[0]
+    const nextDate = new Date(year, month + 1, d)
+    const yStr = nextDate.getFullYear()
+    const mStr = String(nextDate.getMonth() + 1).padStart(2, '0')
+    const dStr = String(d).padStart(2, '0')
+    const dateStr = `${yStr}-${mStr}-${dStr}`
     calendarCells.push({
       dateStr,
       dayNumber: d,
@@ -256,96 +242,134 @@ export default function CalendarPage() {
     })
   }
 
+  const categoryOptions = [
+    { value: 'Engineering', label: 'Engineering', dotColor: 'bg-blue-500' },
+    { value: 'Marketing', label: 'Marketing', dotColor: 'bg-amber-500' },
+    { value: 'Design', label: 'Design', dotColor: 'bg-emerald-500' },
+    { value: 'Release', label: 'Release', dotColor: 'bg-rose-500' },
+  ]
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Header Bar (Matching Screenshot: "Calendar" on left, "Home > Calendar" on right) */}
-      <div className="flex items-center justify-between pb-1">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          Calendar
-        </h1>
-        <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 dark:text-zinc-500">
-          <span className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors cursor-pointer">
-            Home
-          </span>
-          <span>&gt;</span>
-          <span className="text-zinc-700 dark:text-zinc-300 font-semibold">
-            Calendar
-          </span>
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* Top Banner & Calendar Action Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Calendar & Schedule
+          </h2>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Plan sprints, team critiques, and deployment releases
+          </p>
+        </div>
+
+        {/* View mode toggle + Quick Add button */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center p-1 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 rounded-xl text-xs font-semibold shadow-2xs">
+            {['Month', 'Week', 'Day'].map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === mode
+                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleDateClick(`${year}-${String(month + 1).padStart(2, '0')}-15`)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs shadow-blue-600/20 transition-colors shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Event</span>
+          </button>
         </div>
       </div>
 
-      {/* Main Calendar Card Container */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-3xl shadow-xs overflow-hidden">
-        {/* Controls Toolbar (Navigation, Month Title, Add Event, View Switcher) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:px-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
-          {/* Left Buttons: Arrows & Add Event */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handlePrevMonth}
-                className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors shadow-2xs cursor-pointer"
-                title="Previous Month"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextMonth}
-                className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors shadow-2xs cursor-pointer"
-                title="Next Month"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+      {/* Loading bar */}
+      {loading && events.length === 0 && (
+        <div className="flex items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <Loader2 className="w-6 h-6 text-blue-500 animate-spin mr-2" />
+          <span className="text-sm text-zinc-500">Loading events...</span>
+        </div>
+      )}
 
+      {error && (
+        <div className="flex items-center justify-between p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl text-rose-700 dark:text-rose-400 text-sm">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="text-xs font-semibold underline hover:no-underline cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Calendar Card Frame */}
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs overflow-hidden">
+        {/* Calendar Nav Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-zinc-800/80">
+          <div className="flex items-center gap-3">
+            <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              {MONTH_NAMES[month]} {year}
+            </h3>
+            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+              {events.length} Events Total
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => handleDateClick(`${year}-${String(month + 1).padStart(2, '0')}-01`)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs shadow-blue-600/20 transition-colors cursor-pointer"
+              onClick={handlePrevMonth}
+              className="p-2 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              title="Previous month"
             >
-              <span>Add Event</span>
-              <Plus className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
-          </div>
-
-          {/* Center: Month & Year Label */}
-          <div className="text-center sm:text-left">
-            <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
-              {MONTH_NAMES[month]} {year}
-            </h2>
-          </div>
-
-          {/* Right: View Mode Dropdown */}
-          <div className="flex items-center self-end sm:self-auto">
-            <CustomDropdown
-              value={viewMode}
-              onChange={setViewMode}
-              align="right"
-              popoverWidth="w-36"
-              options={[
-                { value: 'Month', label: 'Month View' },
-                { value: 'Week', label: 'Week View' },
-                { value: 'Day', label: 'Day View' },
-              ]}
-            />
+            <button
+              type="button"
+              onClick={() => setCurrentDate(new Date())}
+              className="px-3 py-1 text-xs font-semibold rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={handleNextMonth}
+              className="p-2 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              title="Next month"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
         {/* Days of Week Header */}
-        <div className="grid grid-cols-7 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
-          {DAYS_OF_WEEK.map((day) => (
+        <div className="grid grid-cols-7 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-850/30">
+          {DAYS_OF_WEEK.map((dayName, idx) => (
             <div
-              key={day}
-              className="py-3 text-center text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider"
+              key={idx}
+              className="py-3 text-center text-xs font-semibold text-zinc-400 dark:text-zinc-500 tracking-wider"
             >
-              {day}
+              {dayName}
             </div>
           ))}
         </div>
 
-        {/* Calendar Grid Matrix */}
-        <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+        {/* 7 Columns Grid */}
+        <div className="grid grid-cols-7 divide-x divide-y divide-zinc-100 dark:divide-zinc-800/60 border-b border-zinc-100 dark:border-zinc-800/80">
           {calendarCells.map((cell, idx) => {
             const cellEvents = events.filter((ev) => ev.date === cell.dateStr)
 
@@ -353,43 +377,47 @@ export default function CalendarPage() {
               <div
                 key={idx}
                 onClick={() => handleDateClick(cell.dateStr)}
-                className={`group min-h-[105px] sm:min-h-[120px] p-2 flex flex-col justify-between transition-colors cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 ${
+                className={`min-h-[110px] p-2 flex flex-col justify-between transition-colors cursor-pointer group hover:bg-blue-50/20 dark:hover:bg-blue-950/10 ${
                   cell.isCurrentMonth
                     ? 'bg-white dark:bg-zinc-900'
-                    : 'bg-zinc-50/40 dark:bg-zinc-900/30'
+                    : 'bg-zinc-50/40 dark:bg-zinc-950/40 text-zinc-300 dark:text-zinc-600'
                 }`}
               >
-                {/* Date Number in Top Right */}
-                <div className="flex justify-end">
+                {/* Date Header */}
+                <div className="flex items-center justify-between">
                   <span
-                    className={`text-xs font-semibold px-1.5 py-0.5 rounded-md ${
+                    className={`inline-flex items-center justify-center text-xs font-medium w-6 h-6 rounded-lg ${
                       cell.isCurrentMonth
-                        ? 'text-zinc-700 dark:text-zinc-300 group-hover:text-blue-600 dark:group-hover:text-blue-400'
-                        : 'text-zinc-300 dark:text-zinc-600'
+                        ? 'text-zinc-700 dark:text-zinc-300 font-semibold group-hover:text-blue-600'
+                        : 'text-zinc-400 dark:text-zinc-600'
                     }`}
                   >
                     {cell.dayNumber}
                   </span>
+                  {cellEvents.length > 0 && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                  )}
                 </div>
 
-                {/* Event Chips Stack inside Cell */}
-                <div className="space-y-1.5 mt-1 flex-1">
-                  {cellEvents.map((ev) => (
+                {/* Event Tags List in Cell */}
+                <div className="space-y-1 mt-1">
+                  {cellEvents.slice(0, 2).map((ev) => (
                     <div
                       key={ev.id}
                       onClick={(e) => handleEventClick(e, ev)}
-                      className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium border truncate transition-all shadow-2xs hover:scale-[1.02] ${ev.color}`}
-                      title={`${ev.title} (${ev.time})`}
+                      className={`px-2 py-1 rounded-md text-[11px] font-medium border truncate cursor-pointer transition-transform hover:scale-[1.02] ${ev.color}`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${ev.dotColor} shrink-0`} />
-                      <span className="truncate flex-1">{ev.title}</span>
+                      <div className="flex items-center gap-1 truncate">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ev.dotColor}`} />
+                        <span className="truncate">{ev.title}</span>
+                      </div>
                     </div>
                   ))}
-                </div>
-
-                {/* Subtle '+' indicator on hover */}
-                <div className="opacity-0 group-hover:opacity-100 text-[10px] text-zinc-400 font-medium text-center pt-1 transition-opacity">
-                  + Add
+                  {cellEvents.length > 2 && (
+                    <div className="text-[10px] font-semibold text-zinc-400 pl-1">
+                      +{cellEvents.length - 2} more
+                    </div>
+                  )}
                 </div>
               </div>
             )
@@ -397,16 +425,15 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {/* CRUD Event Modal (View, Create, Edit, Delete) */}
+      {/* Event Details / Scheduling Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150">
-            {/* Modal Header */}
+          <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-blue-500" />
                 <h3 className="font-semibold text-base text-zinc-900 dark:text-zinc-100">
-                  {editingEvent ? 'Edit Calendar Event' : 'Add Calendar Event'}
+                  {editingEvent ? 'Edit Event' : 'Schedule Event'}
                 </h3>
               </div>
               <button
@@ -418,113 +445,97 @@ export default function CalendarPage() {
               </button>
             </div>
 
-            {/* Event Form */}
-            <form onSubmit={handleSaveEvent} className="space-y-4">
-              {/* Event Title */}
+            <form onSubmit={handleSaveEvent} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                   Event Title
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Sprint Demo or Design Review"
+                  placeholder="e.g. Sprint Backlog Grooming"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden"
                 />
               </div>
 
-              {/* Date & Category in Grid */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Select Date
+                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                    Date
                   </label>
                   <DatePicker
                     value={formDate}
-                    onChange={(date) => setFormDate(date)}
-                    placeholder="Pick a date"
-                    popoverPlacement="bottom"
+                    onChange={(d) => setFormDate(d)}
+                    placeholder="Select Date"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
-                    Category Tag
+                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                    Category
                   </label>
                   <CustomDropdown
                     value={formCategory}
                     onChange={setFormCategory}
-                    icon={Tag}
-                    className="w-full justify-between py-2"
-                    options={[
-                      { value: 'Engineering', label: 'Engineering', dotColor: 'bg-blue-500' },
-                      { value: 'Marketing', label: 'Marketing', dotColor: 'bg-amber-500' },
-                      { value: 'Design', label: 'Design', dotColor: 'bg-purple-500' },
-                      { value: 'Release', label: 'Release', dotColor: 'bg-emerald-500' },
-                    ]}
+                    className="w-full"
+                    popoverWidth="w-full"
+                    options={categoryOptions}
                   />
                 </div>
               </div>
 
-              {/* Time Range */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                     Start Time
                   </label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                    <input
-                      type="text"
-                      placeholder="e.g. 10:00 AM"
-                      value={formTime}
-                      onChange={(e) => setFormTime(e.target.value)}
-                      className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={formTime}
+                    onChange={(e) => setFormTime(e.target.value)}
+                    placeholder="09:30 AM"
+                    className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
+                  />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                     End Time
                   </label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                    <input
-                      type="text"
-                      placeholder="e.g. 11:30 AM"
-                      value={formEndTime}
-                      onChange={(e) => setFormEndTime(e.target.value)}
-                      className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={formEndTime}
+                    onChange={(e) => setFormEndTime(e.target.value)}
+                    placeholder="11:00 AM"
+                    className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
+                  />
                 </div>
               </div>
 
-              {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                   Description
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Notes, agenda, or video call link..."
                   value={formDesc}
                   onChange={(e) => setFormDesc(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden resize-none"
+                  placeholder="Review sprint backlog deliverables..."
+                  className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden resize-none"
                 />
               </div>
 
-              {/* Modal Actions */}
               <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800">
                 {editingEvent ? (
                   <button
                     type="button"
                     onClick={handleDeleteEvent}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete</span>
                   </button>
                 ) : (
@@ -535,15 +546,17 @@ export default function CalendarPage() {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+                    className="px-3.5 py-2 font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    {editingEvent ? 'Update Event' : 'Save Event'}
+                    {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{editingEvent ? 'Save Changes' : 'Schedule Event'}</span>
                   </button>
                 </div>
               </div>

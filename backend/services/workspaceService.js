@@ -11,7 +11,7 @@ const workspaceService = {
     iconColor = null,
     ownerId = null,
     plan = "Pro",
-    billingAmount = 52000000,
+    billingAmount = 0,
     members = [],
   }) => {
     if (!name || !name.trim()) {

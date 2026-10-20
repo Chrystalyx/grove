@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Globe,
   Save,
@@ -7,8 +7,12 @@ import {
   Upload,
   Eye,
   FileText,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react'
 import { useToast } from '@/context/toastContext'
+import { websiteContentService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 
 const CONTENT_CONFIG = {
   'content-hero': {
@@ -21,26 +25,29 @@ const CONTENT_CONFIG = {
         id: 'headline',
         label: 'Main Headline',
         type: 'text',
-        defaultValue: 'Next-Generation Engineering Workspace Studio',
+        placeholder: 'e.g. Next-Generation Engineering Workspace Studio',
+        defaultValue: '',
       },
       {
         id: 'subtext',
         label: 'Sub-headline',
         type: 'textarea',
-        defaultValue:
-          'Collaborate in realtime 3D offices, automate sprints, and monitor cloud telemetry in one unified cockpit.',
+        placeholder: 'e.g. Collaborate in realtime, automate sprints, and monitor cloud telemetry.',
+        defaultValue: '',
       },
       {
         id: 'cta_primary',
         label: 'Primary CTA Button Text',
         type: 'text',
-        defaultValue: 'Get Started Free',
+        placeholder: 'e.g. Get Started Free',
+        defaultValue: '',
       },
       {
         id: 'cta_url',
         label: 'Primary CTA URL',
         type: 'text',
-        defaultValue: '/register',
+        placeholder: 'e.g. /register',
+        defaultValue: '',
       },
     ],
   },
@@ -54,26 +61,29 @@ const CONTENT_CONFIG = {
         id: 'about_title',
         label: 'Section Heading',
         type: 'text',
-        defaultValue: 'Pioneering Collaborative Developer Workspaces',
+        placeholder: 'e.g. Pioneering Collaborative Developer Workspaces',
+        defaultValue: '',
       },
       {
         id: 'about_story',
         label: 'Company Story & Mission',
         type: 'textarea',
-        defaultValue:
-          'Grove was founded with a singular mission: to make distributed engineering feel localized and hyper-productive.',
+        placeholder: 'e.g. Grove was founded with a singular mission...',
+        defaultValue: '',
       },
       {
         id: 'stat_1',
         label: 'Years of Experience',
         type: 'text',
-        defaultValue: '8+ Years',
+        placeholder: 'e.g. 8+ Years',
+        defaultValue: '',
       },
       {
         id: 'stat_2',
         label: 'Engineers Supported',
         type: 'text',
-        defaultValue: '45,000+ Worldwide',
+        placeholder: 'e.g. 45,000+ Worldwide',
+        defaultValue: '',
       },
     ],
   },
@@ -87,20 +97,22 @@ const CONTENT_CONFIG = {
         id: 'excellence_title',
         label: 'Section Heading',
         type: 'text',
-        defaultValue: 'Engineered for Flawless Performance & Security',
+        placeholder: 'e.g. Engineered for Flawless Performance & Security',
+        defaultValue: '',
       },
       {
         id: 'excellence_desc',
         label: 'Pillars of Excellence',
         type: 'textarea',
-        defaultValue:
-          'Zero Latency Sync, SOC2 Type II Certified, and 99.99% Guaranteed Enterprise Uptime SLA.',
+        placeholder: 'e.g. Zero Latency Sync, SOC2 Type II Certified, and 99.99% Uptime.',
+        defaultValue: '',
       },
       {
         id: 'certifications',
         label: 'Compliance Badges',
         type: 'text',
-        defaultValue: 'SOC2 Type II, ISO 27001, 256-Bit TLS Encryption',
+        placeholder: 'e.g. SOC2 Type II, ISO 27001, TLS Encryption',
+        defaultValue: '',
       },
     ],
   },
@@ -114,19 +126,22 @@ const CONTENT_CONFIG = {
         id: 'project_heading',
         label: 'Portfolio Header',
         type: 'text',
-        defaultValue: 'Featured Enterprise Case Studies',
+        placeholder: 'e.g. Featured Enterprise Case Studies',
+        defaultValue: '',
       },
       {
         id: 'featured_client',
         label: 'Featured Client Project',
         type: 'text',
-        defaultValue: 'Nexus Cloud High-Throughput Gateway',
+        placeholder: 'e.g. Nexus Cloud High-Throughput Gateway',
+        defaultValue: '',
       },
       {
         id: 'project_result',
         label: 'Key Metric Outcome',
         type: 'text',
-        defaultValue: '+42% Sprint Velocity, -68% Incident Resolution Time',
+        placeholder: 'e.g. +42% Sprint Velocity',
+        defaultValue: '',
       },
     ],
   },
@@ -140,21 +155,22 @@ const CONTENT_CONFIG = {
         id: 'brand_heading',
         label: 'Section Heading',
         type: 'text',
-        defaultValue: 'Trusted by Leading Global Engineering Teams',
+        placeholder: 'e.g. Trusted by Leading Global Engineering Teams',
+        defaultValue: '',
       },
       {
         id: 'partners_list',
         label: 'Partner Brand Names',
         type: 'text',
-        defaultValue:
-          'Nexus Cloud Corp, Fintech Global Asia, Aura Design Studios',
+        placeholder: 'e.g. Nexus Cloud Corp, Fintech Global Asia',
+        defaultValue: '',
       },
       {
         id: 'testimonial_quote',
         label: 'Featured Testimonial Quote',
         type: 'textarea',
-        defaultValue:
-          'Grove replaced four separate tools for our teams, accelerating our delivery cycles by over 35%.',
+        placeholder: 'e.g. Grove replaced four separate tools for our teams...',
+        defaultValue: '',
       },
     ],
   },
@@ -168,33 +184,36 @@ const CONTENT_CONFIG = {
         id: 'faq_heading',
         label: 'Section Heading',
         type: 'text',
-        defaultValue: 'Frequently Asked Questions',
+        placeholder: 'e.g. Frequently Asked Questions',
+        defaultValue: '',
       },
       {
         id: 'q1',
         label: 'Question 1',
         type: 'text',
-        defaultValue: 'How does Grove connect with our existing tools?',
+        placeholder: 'Enter question 1...',
+        defaultValue: '',
       },
       {
         id: 'a1',
         label: 'Answer 1',
         type: 'textarea',
-        defaultValue:
-          'Grove integrates via GitHub, Slack, and webhook endpoints with 1-click authentication.',
+        placeholder: 'Enter answer 1...',
+        defaultValue: '',
       },
       {
         id: 'q2',
         label: 'Question 2',
         type: 'text',
-        defaultValue: 'Can we deploy on our private cloud or Kubernetes?',
+        placeholder: 'Enter question 2...',
+        defaultValue: '',
       },
       {
         id: 'a2',
         label: 'Answer 2',
         type: 'textarea',
-        defaultValue:
-          'Yes, Grove Enterprise supports self-hosted AWS, GCP, and on-premise clusters.',
+        placeholder: 'Enter answer 2...',
+        defaultValue: '',
       },
     ],
   },
@@ -207,26 +226,69 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
   const [formData, setFormData] = useState(() => {
     const initial = {}
     config.fields.forEach((f) => {
-      initial[f.id] = f.defaultValue
+      initial[f.id] = ''
     })
     return initial
   })
 
   const [isSaved, setIsSaved] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Fetch live CMS content from database
+  const { data: apiData, loading, error, refetch } = useApi(
+    () => websiteContentService.getContent({ section: contentKey }),
+    { deps: [contentKey] }
+  )
+
+  useEffect(() => {
+    const next = {}
+    config.fields.forEach((f) => {
+      next[f.id] = ''
+    })
+
+    if (apiData) {
+      const sections = apiData?.data?.sections || apiData?.sections || {}
+      const sectionFields = sections[contentKey] || {}
+
+      config.fields.forEach((f) => {
+        if (sectionFields[f.id]?.value !== undefined) {
+          next[f.id] = sectionFields[f.id].value
+        }
+      })
+    }
+    setFormData(next)
+  }, [apiData, contentKey])
 
   const handleFieldChange = (id, val) => {
     setFormData((prev) => ({ ...prev, [id]: val }))
     setIsSaved(false)
   }
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault()
-    setIsSaved(true)
-    toast.success(
-      'Content Saved Successfully',
-      `The "${config.title}" section has been published live on the website.`
-    )
-    setTimeout(() => setIsSaved(false), 3000)
+    setIsSubmitting(true)
+    try {
+      const items = config.fields.map((f) => ({
+        sectionKey: contentKey,
+        fieldKey: f.id,
+        fieldLabel: f.label,
+        fieldType: f.type,
+        fieldValue: formData[f.id] || '',
+      }))
+
+      await websiteContentService.updateContent(items)
+      setIsSaved(true)
+      toast.success(
+        'Content Published',
+        `The "${config.title}" section has been updated and persisted to the database.`
+      )
+      setTimeout(() => setIsSaved(false), 3000)
+      refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to update website content')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -234,6 +296,11 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
         <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+              {config.badge}
+            </span>
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             {config.title} Content
           </h1>
@@ -246,91 +313,90 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
           >
-            {isSaved ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                <span>Saved Live!</span>
-              </>
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : isSaved ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
             ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Save Changes</span>
-              </>
+              <Save className="w-4 h-4" />
             )}
+            <span>{isSubmitting ? 'Publishing...' : isSaved ? 'Published!' : 'Publish Changes'}</span>
           </button>
         </div>
       </div>
 
-      {/* Editor Card Container */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-500" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Section Editor & Fields
-            </span>
-          </div>
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Published Live on Website
-          </span>
+      {loading && (
+        <div className="flex items-center justify-center p-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <Loader2 className="w-5 h-5 text-blue-500 animate-spin mr-2" />
+          <span className="text-sm text-zinc-500">Loading CMS contents from database...</span>
         </div>
+      )}
 
-        {/* Content Form */}
+      {error && (
+        <div className="flex items-center justify-between p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl text-rose-700 dark:text-rose-400 text-sm">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="text-xs font-semibold underline hover:no-underline cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Main Form Fields Card */}
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-6">
         <form onSubmit={handleSave} className="space-y-5">
           {config.fields.map((field) => (
             <div key={field.id} className="space-y-1.5">
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              <label
+                htmlFor={field.id}
+                className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider"
+              >
                 {field.label}
               </label>
 
               {field.type === 'textarea' ? (
                 <textarea
-                  rows={3}
+                  id={field.id}
+                  rows={4}
                   value={formData[field.id] || ''}
                   onChange={(e) => handleFieldChange(field.id, e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden transition-all resize-none shadow-2xs"
+                  placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}...`}
+                  className="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden transition-all resize-y leading-relaxed"
                 />
               ) : (
                 <input
+                  id={field.id}
                   type="text"
                   value={formData[field.id] || ''}
                   onChange={(e) => handleFieldChange(field.id, e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden transition-all shadow-2xs"
+                  placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}...`}
+                  className="w-full px-3.5 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden transition-all"
                 />
               )}
             </div>
           ))}
 
-          {/* Media Asset Preview Zone */}
-          <div className="pt-2">
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              Section Media & Visual Banner
-            </label>
-            <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 text-center hover:border-blue-500/50 transition-colors cursor-pointer bg-zinc-50/50 dark:bg-zinc-900/50">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto mb-2">
-                <Upload className="w-5 h-5" />
-              </div>
-              <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                Click to upload or drag & drop media asset
-              </p>
-              <p className="text-[11px] text-zinc-400 mt-1">
-                Supports SVG, PNG, JPG or WebP (Max 10MB)
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-            <span className="text-xs text-zinc-400">
-              Last synchronized: Just now
-            </span>
+          <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-end">
             <button
               type="submit"
-              className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
             >
-              Save Changes
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <span>{isSubmitting ? 'Publishing...' : 'Save & Publish Section'}</span>
             </button>
           </div>
         </form>

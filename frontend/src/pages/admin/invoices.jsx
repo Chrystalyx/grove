@@ -1,75 +1,125 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Plus } from 'lucide-react'
 import { useToast } from '@/context/toastContext'
 import InvoiceKpiCards from '@/components/admin/invoices/invoiceKpiCards'
 import InvoiceTable from '@/components/admin/invoices/invoiceTable'
 import InvoicePreviewModal from '@/components/admin/invoices/invoicePreviewModal'
 import CreateInvoiceModal from '@/components/admin/invoices/createInvoiceModal'
-import { initialInvoices } from '@/components/admin/invoices/invoiceConstants'
+import { invoiceService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 
 export default function InvoicesPage() {
   const toast = useToast()
-  const [invoices, setInvoices] = useState(initialInvoices)
+  const { data: apiData, loading, error, refetch } = useApi(() => invoiceService.getInvoices({ limit: 100 }))
+
+  const invoices = useMemo(() => {
+    if (!apiData) return []
+    const rows = Array.isArray(apiData) ? apiData : apiData.data || []
+    return rows.map((inv) => ({
+      id: inv.id,
+      client: inv.client,
+      contact: inv.contact,
+      service: inv.service,
+      amount: Number(inv.amount) || 0,
+      issueDate: inv.issueDate
+        ? new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+        : '',
+      dueDate: inv.dueDate
+        ? new Date(inv.dueDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+        : '',
+      status: inv.status || 'pending',
+      items: inv.items
+        ? inv.items.map((it) => ({
+            desc: it.description || it.desc,
+            qty: it.quantity || it.qty || 1,
+            price: Number(it.price) || Number(it.amount) || 0,
+          }))
+        : [],
+    }))
+  }, [apiData])
+
   const [activeTab, setActiveTab] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedInvoice, setSelectedInvoice] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
-  // Form states for new invoice
   const [newClient, setNewClient] = useState('')
   const [newEmail, setNewEmail] = useState('')
   const [newService, setNewService] = useState('')
   const [newAmount, setNewAmount] = useState('')
   const [newDueDate, setNewDueDate] = useState('')
 
-  // Totals calculations
   const totalInvoiced = invoices.reduce((acc, inv) => acc + inv.amount, 0)
   const paidTotal = invoices.filter((i) => i.status === 'paid').reduce((acc, i) => acc + i.amount, 0)
   const pendingTotal = invoices.filter((i) => i.status === 'pending').reduce((acc, i) => acc + i.amount, 0)
   const overdueTotal = invoices.filter((i) => i.status === 'overdue').reduce((acc, i) => acc + i.amount, 0)
 
-  const handleCreateInvoice = (e) => {
+  const handleCreateInvoice = async (e) => {
     e.preventDefault()
-    if (!newClient.trim() || !newAmount) return
+    if (!newClient.trim() || !newAmount || !newEmail.trim() || !newService.trim()) return
 
-    const newInv = {
-      id: `INV-2026-0${invoices.length + 89}`,
-      client: newClient.trim(),
-      contact: newEmail.trim() || 'billing@client.com',
-      service: newService.trim() || 'Grove Cloud IT Service Subscription',
-      amount: parseFloat(newAmount),
-      issueDate: 'Oct 16, 2026',
-      dueDate: newDueDate || 'Oct 30, 2026',
-      status: 'pending',
-      items: [
-        { desc: newService.trim() || 'Grove Cloud IT Service', qty: 1, price: parseFloat(newAmount) },
-      ],
+    try {
+      const payload = {
+        client: newClient.trim(),
+        contact: newEmail.trim(),
+        service: newService.trim(),
+        amount: parseFloat(newAmount),
+        issueDate: new Date().toISOString().slice(0, 10),
+        dueDate: newDueDate || undefined,
+        status: 'pending',
+        items: [
+          {
+            description: newService.trim(),
+            quantity: 1,
+            price: parseFloat(newAmount),
+          },
+        ],
+      }
+
+      const result = await invoiceService.createInvoice(payload)
+      const createdId = result?.data?.id || 'NEW'
+
+      setIsCreateModalOpen(false)
+      toast.success(
+        'Invoice Created Successfully',
+        `Invoice #${createdId} for ${newClient.trim()} amounting to Rp ${parseFloat(newAmount).toLocaleString('en-US')} has been issued.`
+      )
+      setNewClient('')
+      setNewEmail('')
+      setNewService('')
+      setNewAmount('')
+      setNewDueDate('')
+      refetch()
+    } catch (err) {
+      toast.error('Invoice creation failed', err?.response?.data?.message || err.message)
     }
+  }
 
-    setInvoices([newInv, ...invoices])
-    setIsCreateModalOpen(false)
-    toast.success(
-      'Invoice Created Successfully',
-      `Invoice #${newInv.id} for ${newInv.client} amounting to Rp ${newInv.amount.toLocaleString('en-US')} has been issued.`
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      </div>
     )
-    setNewClient('')
-    setNewEmail('')
-    setNewService('')
-    setNewAmount('')
-    setNewDueDate('')
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-16 text-sm text-zinc-500">
+        <p>Failed to load invoices: {error}</p>
+        <button type="button" onClick={refetch} className="mt-3 text-blue-600 hover:underline text-xs font-medium">Retry</button>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Invoices & Client Billing
           </h2>
         </div>
-
-        {/* Create Invoice Button */}
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
@@ -80,7 +130,6 @@ export default function InvoicesPage() {
         </button>
       </div>
 
-      {/* Top 4 Invoicing KPI Summary Cards */}
       <InvoiceKpiCards
         totalInvoiced={totalInvoiced}
         paidTotal={paidTotal}
@@ -88,7 +137,6 @@ export default function InvoicesPage() {
         overdueTotal={overdueTotal}
       />
 
-      {/* Main Invoices Table Card */}
       <InvoiceTable
         invoices={invoices}
         activeTab={activeTab}
@@ -98,13 +146,11 @@ export default function InvoicesPage() {
         onSelectInvoice={setSelectedInvoice}
       />
 
-      {/* Invoice Document Preview Modal */}
       <InvoicePreviewModal
         selectedInvoice={selectedInvoice}
         onClose={() => setSelectedInvoice(null)}
       />
 
-      {/* Create New Invoice Modal */}
       <CreateInvoiceModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}

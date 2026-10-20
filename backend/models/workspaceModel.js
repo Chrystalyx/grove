@@ -49,7 +49,7 @@ const Workspace = db.define(
     billingAmount: {
       type: DataTypes.BIGINT,
       allowNull: false,
-      defaultValue: 52000000,
+      defaultValue: 0,
       field: "billing_amount",
     },
   },
