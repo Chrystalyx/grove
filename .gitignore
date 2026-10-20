@@ -10,12 +10,30 @@ node_modules/
 *.env
 backend/.env
 frontend/.env
+*.pem
+*.key
+*.cert
+*.crt
+
+# Local Uploads & Media Storage
+uploads/
+backend/uploads/
+*/uploads/
+!**/uploads/.gitkeep
 
 # Production Build Outputs
 dist/
 dist-ssr/
 build/
 out/
+
+# Database Dumps & Local Binary DBs
+*.dump
+*.sql.bak
+*.sql.gz
+*.sqlite
+*.db
+.codebase-memory/
 
 # Logs
 logs/
@@ -24,6 +42,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# Test Coverage
+coverage/
+.nyc_output/
 
 # Editor & IDE
 .vscode/*
