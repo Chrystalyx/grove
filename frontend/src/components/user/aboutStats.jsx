@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { CheckCircle2 } from 'lucide-react'
-import { aboutPoints, aboutStats, features } from '../landingData'
-import { scrollToSection, useGsap, gsap } from '../animations'
-import { Container, PillButton, SectionHeading } from '../shared'
+import { aboutPoints, aboutStats, features } from './landingData'
+import { scrollToSection, useGsap, gsap } from './animations'
+import { Container, PillButton, SectionHeading } from './shared'
 import { cn } from '@/lib/utils'
 
 const statTones = [

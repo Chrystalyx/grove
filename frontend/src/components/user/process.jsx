@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { Clock } from 'lucide-react'
-import { processSteps } from '../landingData'
-import { gsap, scrollToSection, useGsap } from '../animations'
-import { Container, PillButton, SectionHeading } from '../shared'
+import { processSteps } from './landingData'
+import { gsap, scrollToSection, useGsap } from './animations'
+import { Container, PillButton, SectionHeading } from './shared'
 import { cn } from '@/lib/utils'
 
 export default function Process() {

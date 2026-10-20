@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { ArrowUp, Send } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import logoGrove from '@/assets/Logo_Grove.png'
 import {
   FacebookIcon,
@@ -7,10 +6,9 @@ import {
   TikTokIcon,
   TwitterXIcon,
 } from '@/components/common/brandIcons'
-import { Input } from '@/components/ui/input'
-import { footerColumns } from '../landingData'
-import { scrollToSection, scrollToTop } from '../animations'
-import { Container, DotPattern } from '../shared'
+import { footerColumns } from './landingData'
+import { scrollToSection, scrollToTop } from './animations'
+import { Container, DotPattern } from './shared'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -22,72 +20,12 @@ const socials = [
 ]
 
 export default function Footer() {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
-  const handleSubscribe = (event) => {
-    event.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return
-    setSubscribed(true)
-    setEmail('')
-  }
 
   return (
     <footer className="relative overflow-hidden bg-forest text-white">
       <DotPattern className="mask-[linear-gradient(to_bottom,black,transparent_60%)]" />
 
       <Container className="relative pt-16 sm:pt-20">
-        {/* Newsletter */}
-        <div
-          data-reveal
-          className="flex flex-col gap-8 rounded-4xl border border-white/10 bg-white/5 p-7 backdrop-blur-sm sm:p-10 lg:flex-row lg:items-center lg:justify-between"
-        >
-          <div className="max-w-md">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Stay ahead with Grove insights
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/65 sm:text-base">
-              One thoughtful email a month on product, engineering and AI. No spam, ever.
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleSubscribe}
-            className="w-full max-w-md"
-            aria-label="Newsletter subscription"
-          >
-            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 pl-5 focus-within:border-lime-400">
-              <label htmlFor="newsletter-email" className="sr-only">
-                Email address
-              </label>
-              <Input
-                id="newsletter-email"
-                type="email"
-                required
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value)
-                  setSubscribed(false)
-                }}
-                placeholder="Enter your email"
-                className="h-10 flex-1 border-0 bg-transparent px-0 text-white placeholder:text-white/40 focus-visible:ring-0"
-              />
-              <button
-                type="submit"
-                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-lime-400 px-5 text-sm font-semibold text-forest transition-colors hover:bg-lime-300"
-              >
-                Subscribe
-                <Send className="size-4" />
-              </button>
-            </div>
-            <p
-              role="status"
-              className="mt-3 min-h-5 pl-5 text-sm text-lime-300"
-            >
-              {subscribed ? 'You are on the list — thank you!' : ''}
-            </p>
-          </form>
-        </div>
 
         {/* Link columns */}
         <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12">

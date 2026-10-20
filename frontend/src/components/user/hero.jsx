@@ -1,8 +1,8 @@
 import { useRef } from 'react'
-import { Play, ShieldCheck, Sparkles, Star, TrendingUp } from 'lucide-react'
-import { heroAvatars, heroImage } from '../landingData'
-import { gsap, scrollToSection, useGsap } from '../animations'
-import { Container, DotPattern, Eyebrow, PillButton, RemoteImage } from '../shared'
+import { Play, ShieldCheck, TrendingUp } from 'lucide-react'
+import { heroImage } from './landingData'
+import { gsap, scrollToSection, useGsap } from './animations'
+import { Container, DotPattern, PillButton, RemoteImage } from './shared'
 
 export default function Hero() {
   const rootRef = useRef(null)
@@ -118,13 +118,6 @@ export default function Hero() {
 
       <Container className="relative">
         <div className="mx-auto max-w-4xl text-center">
-          <div data-hero="badge" className="flex justify-center">
-            <Eyebrow>
-              <Sparkles className="size-3.5 text-forest" />
-              Software · Cloud · AI Studio
-            </Eyebrow>
-          </div>
-
           <h1 className="mt-7 text-[2.6rem] font-semibold leading-[1.04] tracking-tight text-forest sm:text-6xl lg:text-7xl">
             <span className="block overflow-hidden pb-1">
               <span data-hero="line" className="block">
@@ -169,38 +162,6 @@ export default function Hero() {
             >
               View Our Work
             </PillButton>
-          </div>
-
-          <div
-            data-hero="trust"
-            className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
-          >
-            <div className="flex -space-x-3">
-              {heroAvatars.map((src, i) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="size-10 rounded-full border-2 border-paper object-cover"
-                  style={{ zIndex: heroAvatars.length - i }}
-                />
-              ))}
-            </div>
-            <div className="text-left">
-              <div className="flex items-center gap-0.5 text-amber-500">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="size-4 fill-current" />
-                ))}
-                <span className="ml-1.5 text-sm font-semibold text-forest">
-                  4.9/5
-                </span>
-              </div>
-              <p className="text-sm text-forest/60">
-                Trusted by 200+ teams worldwide
-              </p>
-            </div>
           </div>
         </div>
 

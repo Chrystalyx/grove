@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { Sparkles } from 'lucide-react'
-import { unsplash } from '../landingData'
-import { gsap, scrollToSection, useGsap } from '../animations'
-import { Container, DotPattern, PillButton, RemoteImage } from '../shared'
+import { unsplash } from './landingData'
+import { gsap, scrollToSection, useGsap } from './animations'
+import { Container, DotPattern, PillButton, RemoteImage } from './shared'
 
 const bannerImage = unsplash('photo-1518770660439-4636190af475', 1800)
 

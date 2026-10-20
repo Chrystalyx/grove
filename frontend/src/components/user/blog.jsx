@@ -1,6 +1,6 @@
 import { ArrowUpRight, Calendar, Clock } from 'lucide-react'
-import { posts } from '../landingData'
-import { Container, DotPattern, PillButton, RemoteImage, SectionHeading } from '../shared'
+import { posts } from './landingData'
+import { Container, DotPattern, PillButton, RemoteImage, SectionHeading } from './shared'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function Blog() {

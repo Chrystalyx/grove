@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
-import { projects } from '../landingData'
-import { scrollToSection } from '../animations'
-import { Container, PillButton, RemoteImage, SectionHeading } from '../shared'
+import { projects } from './landingData'
+import { scrollToSection } from './animations'
+import { Container, PillButton, RemoteImage, SectionHeading } from './shared'
 import { cn } from '@/lib/utils'
 
 function ProjectCard({ project }) {

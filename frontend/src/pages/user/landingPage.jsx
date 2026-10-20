@@ -1,18 +1,21 @@
 import { useEffect, useRef } from 'react'
 import 'lenis/dist/lenis.css'
-import { ScrollTrigger, startSmoothScroll, useLandingReveals } from './animations'
-import Navbar from './sections/navbar'
-import Hero from './sections/hero'
-import AboutStats from './sections/aboutStats'
-import Services from './sections/services'
-import Portfolio from './sections/portfolio'
-import Process from './sections/process'
-import Testimonials from './sections/testimonials'
-import CtaBanner from './sections/ctaBanner'
-import Blog from './sections/blog'
-import Faq from './sections/faq'
-import Contact from './sections/contact'
-import Footer from './sections/footer'
+import {
+  ScrollTrigger,
+  startSmoothScroll,
+  useLandingReveals,
+  Navbar,
+  Hero,
+  AboutStats,
+  Services,
+  Portfolio,
+  Process,
+  Testimonials,
+  CtaBanner,
+  Faq,
+  Contact,
+  Footer,
+} from '@/components/user'
 
 export default function LandingPage() {
   const rootRef = useRef(null)
@@ -60,7 +63,6 @@ export default function LandingPage() {
         <Process />
         <Testimonials />
         <CtaBanner />
-        <Blog />
         <Faq />
         <Contact />
       </main>

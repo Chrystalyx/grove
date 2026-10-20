@@ -357,8 +357,8 @@ export const footerColumns = [
   {
     title: 'Resources',
     links: [
-      { label: 'Blog', id: 'blog' },
       { label: 'FAQ', id: 'faq' },
+      { label: 'Contact', id: 'contact' },
       { label: 'Admin login', href: '#login' },
     ],
   },

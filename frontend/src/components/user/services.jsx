@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
-import { services } from '../landingData'
-import { scrollToSection } from '../animations'
-import { Container, DotPattern, PillButton, SectionHeading } from '../shared'
+import { services } from './landingData'
+import { scrollToSection } from './animations'
+import { Container, DotPattern, PillButton, SectionHeading } from './shared'
 import {
   Card,
   CardDescription,

@@ -2,14 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import logoGrove from '@/assets/Logo_Grove.png'
 import { cn } from '@/lib/utils'
-import { navLinks } from '../landingData'
-import {
-  gsap,
-  ScrollTrigger,
-  scrollToSection,
-  useGsap,
-} from '../animations'
-import { Container, PillButton } from '../shared'
+import { navLinks } from './landingData'
+import { gsap, ScrollTrigger, scrollToSection, useGsap } from './animations'
+import { Container, PillButton } from './shared'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)

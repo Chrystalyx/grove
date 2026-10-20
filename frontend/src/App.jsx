@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
-import { LandingPage } from '@/pages/user'
+import { LandingPage, ContactUs } from '@/pages/user'
 import { ToastProvider } from '@/context/toastContext'
 
-// Hash routes: '#login' → login, '#home' → public landing page, anything else → admin
+// Hash routes: '#login' → login, '#home' → public landing page, '#contact' → contact page, anything else → admin
 function resolveRoute() {
   const { hash } = window.location
   if (hash === '#login') return 'login'
   if (hash === '#home') return 'home'
+  if (hash === '#contact' || hash === '#contact-us') return 'contact'
   return 'admin'
 }
 
@@ -25,6 +26,8 @@ export default function App() {
     <ToastProvider>
       {currentRoute === 'home' ? (
         <LandingPage />
+      ) : currentRoute === 'contact' ? (
+        <ContactUs />
       ) : currentRoute === 'login' ? (
         <LoginPage
           onLogin={() => {

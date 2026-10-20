@@ -1,7 +1,7 @@
 import { MessageCircle } from 'lucide-react'
-import { faqs, heroAvatars } from '../landingData'
-import { scrollToSection } from '../animations'
-import { Container, DotPattern, PillButton, SectionHeading } from '../shared'
+import { faqs, heroAvatars } from './landingData'
+import { scrollToSection } from './animations'
+import { Container, DotPattern, PillButton, SectionHeading } from './shared'
 import {
   Accordion,
   AccordionContent,
