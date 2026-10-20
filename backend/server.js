@@ -1,20 +1,45 @@
-const express = require('express');
-const cors = require('cors');
-const { db } = require('./models');
-require('dotenv').config();
+const express = require("express");
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
+const { db } = require("./models");
+const securityMiddleware = require("./middleware/securityMiddleware");
+const errorMiddleware = require("./middleware/errorMiddleware");
+const loggerMiddleware = require("./middleware/loggerMiddleware");
+const healthRoutes = require("./routes/healthRoutes");
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+
+// Security & Core Middlewares
+app.use(securityMiddleware["configure-Helmet"]());
+app.use(securityMiddleware["configure-Cors"]());
+app.use(securityMiddleware["configure-GeneralRateLimiter"]());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(loggerMiddleware["log-ApiRequest"]);
+
+// Base & Health Routes
+app.use("/api/health", healthRoutes);
+
+// Database Authentication & Server Startup
+const PORT = process.env.PORT || 5000;
 
 (async () => {
   try {
-    await db.sync();
-    console.log('MySQL Database Connected & Synced...');
+    await db.authenticate();
+    console.log("[Database] MySQL Connection established successfully.");
+
+    app.listen(PORT, () => {
+      console.log(`[Server] Grove Backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
+    });
   } catch (error) {
-    console.error('Connection error:', error);
+    console.error("[Database] Failed to connect to MySQL database:", error.message);
+    process.exit(1);
   }
 })();
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Error Handling Middlewares (Must be registered last)
+app.use(errorMiddleware["handle-NotFound"]);
+app.use(errorMiddleware["handle-CentralizedError"]);
+
+module.exports = app;
