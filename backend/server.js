@@ -7,6 +7,7 @@ const securityMiddleware = require("./middleware/securityMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const loggerMiddleware = require("./middleware/loggerMiddleware");
 const healthRoutes = require("./routes/healthRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -18,8 +19,9 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(loggerMiddleware["log-ApiRequest"]);
 
-// Base & Health Routes
+// API Routes
 app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
 
 // Database Authentication & Server Startup
 const PORT = process.env.PORT || 5000;
