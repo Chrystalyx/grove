@@ -1,28 +1,31 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
+import { LandingPage } from '@/pages/user'
 import { ToastProvider } from '@/context/toastContext'
 
+// Hash routes: '#login' → login, '#home' → public landing page, anything else → admin
+function resolveRoute() {
+  const { hash } = window.location
+  if (hash === '#login') return 'login'
+  if (hash === '#home') return 'home'
+  return 'admin'
+}
+
 export default function App() {
-  const [currentRoute, setCurrentRoute] = useState(() => {
-    return window.location.hash === '#login' ? 'login' : 'admin'
-  })
+  const [currentRoute, setCurrentRoute] = useState(resolveRoute)
 
   useEffect(() => {
-    const handleHashChange = () => {
-      if (window.location.hash === '#login') {
-        setCurrentRoute('login')
-      } else {
-        setCurrentRoute('admin')
-      }
-    }
+    const handleHashChange = () => setCurrentRoute(resolveRoute())
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
   return (
     <ToastProvider>
-      {currentRoute === 'login' ? (
+      {currentRoute === 'home' ? (
+        <LandingPage />
+      ) : currentRoute === 'login' ? (
         <LoginPage
           onLogin={() => {
             window.location.hash = ''
@@ -40,4 +43,3 @@ export default function App() {
     </ToastProvider>
   )
 }
-
