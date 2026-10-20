@@ -65,7 +65,7 @@ export default function AnalyticsKpiCards({ kpis }) {
         </div>
       </div>
 
-      {/* Contact Form Submissions (Kirim Email) */}
+      {/* Contact Form Submissions (Email Inquiries) */}
       <div className="p-5 bg-white dark:bg-zinc-900 border border-emerald-500/30 dark:border-emerald-500/30 rounded-3xl shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">

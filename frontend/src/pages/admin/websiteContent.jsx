@@ -223,8 +223,8 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
     e.preventDefault()
     setIsSaved(true)
     toast.success(
-      'Konten Berhasil Disimpan',
-      `Bagian "${config.title}" telah dipublikasikan dan live di website.`
+      'Content Saved Successfully',
+      `The "${config.title}" section has been published live on the website.`
     )
     setTimeout(() => setIsSaved(false), 3000)
   }

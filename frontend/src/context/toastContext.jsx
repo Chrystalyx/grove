@@ -119,7 +119,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => removeToast(t.id)}
                 className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0 cursor-pointer"
-                aria-label="Tutup notifikasi"
+                aria-label="Close notification"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

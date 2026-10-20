@@ -200,7 +200,7 @@ export const initialEmailInquiries = [
     status: 'New Inquiry',
     statusColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
     message:
-      'Halo tim Grove! Kami melihat portofolio kalian di feed Instagram dan sangat tertarik untuk merombak total website agensi kami dengan interactive 3D dan design system modern.',
+      'Hello Grove team! We reviewed your portfolio and would love to completely revamp our agency website with interactive 3D and a modern design system.',
     journey: 'Instagram Reel -> /projects -> /contact (Submitted in 2m 45s)',
   },
   {
@@ -238,7 +238,7 @@ export const initialEmailInquiries = [
     status: 'New Inquiry',
     statusColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
     message:
-      'Halo! Kami nemu konten tutorial design Grove di TikTok. Mau tanya availability untuk pengerjaan website katalog kopi & direct checkout order.',
+      'Hi! We came across Grove\'s design tutorials on TikTok. We would like to inquire about your availability to build a custom coffee catalog website with direct checkout.',
     journey: 'TikTok Bio Link -> / -> /contact (Submitted in 1m 50s)',
   },
   {

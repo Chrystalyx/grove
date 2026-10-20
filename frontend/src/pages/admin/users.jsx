@@ -97,7 +97,7 @@ export default function UsersPage() {
             : u,
         ),
       )
-      toast.success('User berhasil diperbarui', `Data ${formName.trim()} telah berhasil disimpan.`)
+      toast.success('User updated successfully', `Profile for ${formName.trim()} has been saved.`)
     } else {
       const newUser = {
         id: `usr-${Date.now()}`,
@@ -116,7 +116,7 @@ export default function UsersPage() {
       }
       setUsers((prev) => [newUser, ...prev])
       setCurrentPage(1)
-      toast.success('User berhasil ditambahkan', `${formName.trim()} kini terdaftar sebagai ${formRole}.`)
+      toast.success('User added successfully', `${formName.trim()} is now registered as ${formRole}.`)
     }
 
     setIsModalOpen(false)
@@ -127,7 +127,7 @@ export default function UsersPage() {
     const deletedName = deletingUser.name
     setUsers((prev) => prev.filter((u) => u.id !== deletingUser.id))
     setDeletingUser(null)
-    toast.error('User berhasil dihapus', `${deletedName} telah dihapus dari sistem.`)
+    toast.error('User deleted successfully', `${deletedName} has been removed from the system.`)
     if (paginatedUsers.length === 1 && currentPage > 1) {
       setCurrentPage((p) => p - 1)
     }
@@ -244,10 +244,10 @@ export default function UsersPage() {
       {/* Reusable ConfirmDialog Component */}
       <ConfirmDialog
         isOpen={!!deletingUser}
-        title="Hapus Anggota Tim?"
-        description={`Apakah Anda yakin ingin menghapus ${deletingUser?.name}? Tindakan ini bersifat permanen dan tidak dapat dibatalkan.`}
-        confirmText="Ya, Hapus Member"
-        cancelText="Batal"
+        title="Remove Team Member?"
+        description={`Are you sure you want to remove ${deletingUser?.name}? This action is permanent and cannot be undone.`}
+        confirmText="Yes, Remove Member"
+        cancelText="Cancel"
         variant="destructive"
         onConfirm={handleDeleteUser}
         onClose={() => setDeletingUser(null)}

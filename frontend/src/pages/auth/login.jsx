@@ -9,8 +9,10 @@ import {
   Moon,
   AlertCircle,
 } from 'lucide-react'
+import { useAuth } from '@/context/authContext'
 
 export default function LoginPage({ onLogin = () => {} }) {
+  const { login } = useAuth()
   const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window === 'undefined') return true
     return (
@@ -26,7 +28,6 @@ export default function LoginPage({ onLogin = () => {} }) {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Sync theme
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark')
@@ -47,22 +48,27 @@ export default function LoginPage({ onLogin = () => {} }) {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setErrorMsg('')
 
     if (!username.trim() || !password.trim()) {
-      setErrorMsg('Silakan masukkan username dan password.')
+      setErrorMsg('Please enter both username and password.')
       return
     }
 
     setIsLoading(true)
-
-    // Simulate authentication
-    setTimeout(() => {
+    try {
+      const user = await login(username.trim(), password)
+      onLogin(user)
+    } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        'Login failed. Please check your credentials.'
+      setErrorMsg(message)
+    } finally {
       setIsLoading(false)
-      onLogin({ username: username.trim() })
-    }, 450)
+    }
   }
 
   return (
@@ -120,7 +126,7 @@ export default function LoginPage({ onLogin = () => {} }) {
                 type="text"
                 required
                 autoComplete="username"
-                placeholder="Masukkan username"
+                placeholder="Enter username"
                 value={username}
                 onChange={(e) => {
                   setUsername(e.target.value)
@@ -142,7 +148,7 @@ export default function LoginPage({ onLogin = () => {} }) {
                 type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="current-password"
-                placeholder="Masukkan password"
+                placeholder="Enter password"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value)
@@ -175,10 +181,10 @@ export default function LoginPage({ onLogin = () => {} }) {
               {isLoading ? (
                 <>
                   <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  <span>Memproses...</span>
+                  <span>Signing in...</span>
                 </>
               ) : (
-                <span>Login</span>
+                <span>Sign In</span>
               )}
             </button>
           </div>

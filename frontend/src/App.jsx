@@ -2,27 +2,50 @@ import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
 import { ToastProvider } from '@/context/toastContext'
+import { AuthProvider, useAuth } from '@/context/authContext'
 
-export default function App() {
+function AppContent() {
+  const { isAuthenticated, isLoading, logout } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(() => {
     return window.location.hash === '#login' ? 'login' : 'admin'
   })
 
   useEffect(() => {
     const handleHashChange = () => {
-      if (window.location.hash === '#login') {
-        setCurrentRoute('login')
-      } else {
-        setCurrentRoute('admin')
-      }
+      setCurrentRoute(window.location.hash === '#login' ? 'login' : 'admin')
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
+  useEffect(() => {
+    if (!isLoading) {
+      if (!isAuthenticated && currentRoute !== 'login') {
+        window.location.hash = '#login'
+        setCurrentRoute('login')
+      } else if (isAuthenticated && currentRoute === 'login') {
+        window.location.hash = ''
+        setCurrentRoute('admin')
+      }
+    }
+  }, [isAuthenticated, isLoading, currentRoute])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Loading Grove Studio...
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <ToastProvider>
-      {currentRoute === 'login' ? (
+    <>
+      {currentRoute === 'login' || !isAuthenticated ? (
         <LoginPage
           onLogin={() => {
             window.location.hash = ''
@@ -31,13 +54,24 @@ export default function App() {
         />
       ) : (
         <AdminLayout
-          onSignOut={() => {
+          onSignOut={async () => {
+            await logout()
             window.location.hash = '#login'
             setCurrentRoute('login')
           }}
         />
       )}
-    </ToastProvider>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <ToastProvider>
+        <AppContent />
+      </ToastProvider>
+    </AuthProvider>
   )
 }
 

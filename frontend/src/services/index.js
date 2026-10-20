@@ -1,0 +1,241 @@
+import apiClient from '@/lib/api'
+
+export const authService = {
+  login: async (credentials) => {
+    const res = await apiClient.post('/auth/login', credentials)
+    return res.data
+  },
+  getCurrentUser: async () => {
+    const res = await apiClient.get('/auth/me')
+    return res.data
+  },
+  logout: async () => {
+    const res = await apiClient.post('/auth/logout')
+    return res.data
+  },
+  changePassword: async (passwords) => {
+    const res = await apiClient.put('/auth/password', passwords)
+    return res.data
+  },
+}
+
+export const workspaceService = {
+  getWorkspaces: async (params = {}) => {
+    const res = await apiClient.get('/admin/workspaces', { params })
+    return res.data
+  },
+  getWorkspaceById: async (id) => {
+    const res = await apiClient.get(`/admin/workspaces/${id}`)
+    return res.data
+  },
+  createWorkspace: async (payload) => {
+    const res = await apiClient.post('/admin/workspaces', payload)
+    return res.data
+  },
+  updateWorkspace: async (id, payload) => {
+    const res = await apiClient.put(`/admin/workspaces/${id}`, payload)
+    return res.data
+  },
+  deleteWorkspace: async (id) => {
+    const res = await apiClient.delete(`/admin/workspaces/${id}`)
+    return res.data
+  },
+  addMember: async (workspaceId, payload) => {
+    const res = await apiClient.post(`/admin/workspaces/${workspaceId}/members`, payload)
+    return res.data
+  },
+  removeMember: async (workspaceId, userId) => {
+    const res = await apiClient.delete(`/admin/workspaces/${workspaceId}/members/${userId}`)
+    return res.data
+  },
+}
+
+export const taskService = {
+  getTasks: async (params = {}) => {
+    const res = await apiClient.get('/admin/tasks', { params })
+    return res.data
+  },
+  getTaskById: async (id) => {
+    const res = await apiClient.get(`/admin/tasks/${id}`)
+    return res.data
+  },
+  createTask: async (payload) => {
+    const res = await apiClient.post('/admin/tasks', payload)
+    return res.data
+  },
+  updateTask: async (id, payload) => {
+    const res = await apiClient.put(`/admin/tasks/${id}`, payload)
+    return res.data
+  },
+  reorderTask: async (id, payload) => {
+    const res = await apiClient.patch(`/admin/tasks/${id}/reorder`, payload)
+    return res.data
+  },
+  deleteTask: async (id) => {
+    const res = await apiClient.delete(`/admin/tasks/${id}`)
+    return res.data
+  },
+  addComment: async (taskId, payload) => {
+    const res = await apiClient.post(`/admin/tasks/${taskId}/comments`, payload)
+    return res.data
+  },
+  deleteComment: async (commentId) => {
+    const res = await apiClient.delete(`/admin/tasks/comments/${commentId}`)
+    return res.data
+  },
+}
+
+export const invoiceService = {
+  getKpis: async () => {
+    const res = await apiClient.get('/admin/invoices/kpi')
+    return res.data
+  },
+  getInvoices: async (params = {}) => {
+    const res = await apiClient.get('/admin/invoices', { params })
+    return res.data
+  },
+  getInvoiceById: async (id) => {
+    const res = await apiClient.get(`/admin/invoices/${id}`)
+    return res.data
+  },
+  createInvoice: async (payload) => {
+    const res = await apiClient.post('/admin/invoices', payload)
+    return res.data
+  },
+  updateStatus: async (id, status) => {
+    const res = await apiClient.patch(`/admin/invoices/${id}/status`, { status })
+    return res.data
+  },
+  deleteInvoice: async (id) => {
+    const res = await apiClient.delete(`/admin/invoices/${id}`)
+    return res.data
+  },
+}
+
+export const financeService = {
+  getKpis: async () => {
+    const res = await apiClient.get('/admin/finance/kpi')
+    return res.data
+  },
+  getTransactions: async (params = {}) => {
+    const res = await apiClient.get('/admin/finance/transactions', { params })
+    return res.data
+  },
+  createTransaction: async (payload) => {
+    const res = await apiClient.post('/admin/finance/transactions', payload)
+    return res.data
+  },
+  getCashFlow: async () => {
+    const res = await apiClient.get('/admin/finance/cashflow')
+    return res.data
+  },
+  getExpenseBreakdown: async () => {
+    const res = await apiClient.get('/admin/finance/expense-breakdown')
+    return res.data
+  },
+}
+
+export const userService = {
+  getUsers: async (params = {}) => {
+    const res = await apiClient.get('/admin/users', { params })
+    return res.data
+  },
+  getUserById: async (id) => {
+    const res = await apiClient.get(`/admin/users/${id}`)
+    return res.data
+  },
+  createUser: async (payload) => {
+    const res = await apiClient.post('/admin/users', payload)
+    return res.data
+  },
+  updateUser: async (id, payload) => {
+    const res = await apiClient.put(`/admin/users/${id}`, payload)
+    return res.data
+  },
+  deleteUser: async (id) => {
+    const res = await apiClient.delete(`/admin/users/${id}`)
+    return res.data
+  },
+}
+
+export const calendarService = {
+  getEvents: async (params = {}) => {
+    const res = await apiClient.get('/admin/calendar/events', { params })
+    return res.data
+  },
+  createEvent: async (payload) => {
+    const res = await apiClient.post('/admin/calendar/events', payload)
+    return res.data
+  },
+  updateEvent: async (id, payload) => {
+    const res = await apiClient.put(`/admin/calendar/events/${id}`, payload)
+    return res.data
+  },
+  deleteEvent: async (id) => {
+    const res = await apiClient.delete(`/admin/calendar/events/${id}`)
+    return res.data
+  },
+}
+
+export const analyticsService = {
+  getOverview: async () => {
+    const res = await apiClient.get('/admin/analytics/overview')
+    return res.data
+  },
+  getInquiries: async (params = {}) => {
+    const res = await apiClient.get('/admin/analytics/inquiries', { params })
+    return res.data
+  },
+  createInquiry: async (payload) => {
+    const res = await apiClient.post('/admin/analytics/inquiries', payload)
+    return res.data
+  },
+  updateInquiryStatus: async (id, status) => {
+    const res = await apiClient.patch(`/admin/analytics/inquiries/${id}/status`, { status })
+    return res.data
+  },
+  deleteInquiry: async (id) => {
+    const res = await apiClient.delete(`/admin/analytics/inquiries/${id}`)
+    return res.data
+  },
+  getChannels: async () => {
+    const res = await apiClient.get('/admin/analytics/channels')
+    return res.data
+  },
+  getTopPages: async () => {
+    const res = await apiClient.get('/admin/analytics/top-pages')
+    return res.data
+  },
+  getCityTraffic: async () => {
+    const res = await apiClient.get('/admin/analytics/city-traffic')
+    return res.data
+  },
+}
+
+export const websiteContentService = {
+  getContent: async (params = {}) => {
+    const res = await apiClient.get('/admin/website-content', { params })
+    return res.data
+  },
+  updateContent: async (items) => {
+    const res = await apiClient.put('/admin/website-content', { items })
+    return res.data
+  },
+  getSeo: async (params = {}) => {
+    const res = await apiClient.get('/admin/website-content/seo', { params })
+    return res.data
+  },
+  updateSeo: async (path, payload) => {
+    const encoded = encodeURIComponent(path)
+    const res = await apiClient.put(`/admin/website-content/seo/${encoded}`, payload)
+    return res.data
+  },
+  getSitemapXml: async () => {
+    const res = await apiClient.get('/admin/website-content/sitemap.xml')
+    return res.data
+  },
+  getRobotsTxt: async () => {
+    const res = await apiClient.get('/admin/website-content/robots.txt')
+    return res.data
+  },
+}

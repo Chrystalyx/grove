@@ -39,25 +39,27 @@ app.use("/api/admin/calendar", calendarRoutes);
 app.use("/api/admin/analytics", analyticsRoutes);
 app.use("/api/admin/website-content", websiteContentRoutes);
 
-// Database Authentication & Server Startup
-const PORT = process.env.PORT || 5000;
-
-(async () => {
-  try {
-    await db.authenticate();
-    console.log("[Database] MySQL Connection established successfully.");
-
-    app.listen(PORT, () => {
-      console.log(`[Server] Grove Backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
-    });
-  } catch (error) {
-    console.error("[Database] Failed to connect to MySQL database:", error.message);
-    process.exit(1);
-  }
-})();
-
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);
 app.use(errorMiddleware["handle-CentralizedError"]);
+
+// Database Authentication & Server Startup
+const PORT = process.env.PORT || 5000;
+
+if (require.main === module) {
+  (async () => {
+    try {
+      await db.authenticate();
+      console.log("[Database] MySQL Connection established successfully.");
+
+      app.listen(PORT, () => {
+        console.log(`[Server] Grove Backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
+      });
+    } catch (error) {
+      console.error("[Database] Failed to connect to MySQL database:", error.message);
+      process.exit(1);
+    }
+  })();
+}
 
 module.exports = app;

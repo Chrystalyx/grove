@@ -49,8 +49,8 @@ export default function InvoicesPage() {
     setInvoices([newInv, ...invoices])
     setIsCreateModalOpen(false)
     toast.success(
-      'Invoice Berhasil Dibuat',
-      `Invoice #${newInv.id} untuk ${newInv.client} sebesar Rp ${newInv.amount.toLocaleString('id-ID')} telah diterbitkan.`
+      'Invoice Created Successfully',
+      `Invoice #${newInv.id} for ${newInv.client} amounting to Rp ${newInv.amount.toLocaleString('en-US')} has been issued.`
     )
     setNewClient('')
     setNewEmail('')
