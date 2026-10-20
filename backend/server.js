@@ -10,6 +10,7 @@ const healthRoutes = require("./routes/healthRoutes");
 const authRoutes = require("./routes/authRoutes");
 const workspaceRoutes = require("./routes/workspaceRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
+const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/workspaces", workspaceRoutes);
 app.use("/api/admin/invoices", invoiceRoutes);
+app.use("/api/admin/tasks", taskRoutes);
 
 // Database Authentication & Server Startup
 const PORT = process.env.PORT || 5000;
