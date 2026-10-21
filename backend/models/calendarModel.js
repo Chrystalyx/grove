@@ -53,6 +53,21 @@ const CalendarEvent = db.define(
       },
       onDelete: "SET NULL",
     },
+    googleEventId: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      field: "google_event_id",
+    },
+    googleCalendarId: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      field: "google_calendar_id",
+    },
+    syncedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "synced_at",
+    },
   },
   {
     tableName: "calendar_events",
@@ -60,6 +75,7 @@ const CalendarEvent = db.define(
       { fields: ["date"] },
       { fields: ["category"] },
       { fields: ["created_by_id"] },
+      { fields: ["google_event_id"] },
     ],
   }
 );

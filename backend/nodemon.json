@@ -1,0 +1,13 @@
+{
+  "watch": [
+    "server.js",
+    "controllers",
+    "models",
+    "routes",
+    "services",
+    "middleware",
+    "helpers",
+    ".env"
+  ],
+  "ext": "js,json,env"
+}

@@ -175,6 +175,22 @@ export const calendarService = {
     const res = await apiClient.delete(`/admin/calendar/events/${id}`)
     return res.data
   },
+  getGoogleAuthUrl: async () => {
+    const res = await apiClient.get('/admin/calendar/google/auth-url')
+    return res.data
+  },
+  getGoogleStatus: async () => {
+    const res = await apiClient.get('/admin/calendar/google/status')
+    return res.data
+  },
+  syncGoogleCalendar: async () => {
+    const res = await apiClient.post('/admin/calendar/google/sync')
+    return res.data
+  },
+  disconnectGoogleCalendar: async () => {
+    const res = await apiClient.post('/admin/calendar/google/disconnect')
+    return res.data
+  },
 }
 
 export const analyticsService = {

@@ -9,6 +9,7 @@ const {
   MonthlyCashFlow,
 } = require("./financeModel");
 const CalendarEvent = require("./calendarModel");
+const UserGoogleCalendar = require("./userGoogleCalendarModel");
 const {
   EmailInquiry,
   AcquisitionChannel,
@@ -128,6 +129,17 @@ CalendarEvent.belongsTo(User, {
   as: "creator",
 });
 
+// User & Google Calendar Integration Associations
+User.hasOne(UserGoogleCalendar, {
+  foreignKey: "userId",
+  as: "googleCalendar",
+  onDelete: "CASCADE",
+});
+UserGoogleCalendar.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
 // Workspace & Owner Associations
 User.hasMany(Workspace, {
   foreignKey: "ownerId",
@@ -233,6 +245,7 @@ module.exports = {
   ExpenseCategory,
   MonthlyCashFlow,
   CalendarEvent,
+  UserGoogleCalendar,
   EmailInquiry,
   AcquisitionChannel,
   TopVisitedPage,

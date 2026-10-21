@@ -120,6 +120,100 @@ const calendarController = {
       next(err);
     }
   },
+
+  "get-GoogleAuthUrl": async (req, res, next) => {
+    try {
+      const googleCalendarService = require("../services/googleCalendarService");
+      const result = await googleCalendarService["get-AuthUrl"](req.user.id);
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            result,
+            "Google Calendar authorization URL generated successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  "handle-GoogleOAuthCallback": async (req, res, _next) => {
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    try {
+      const { code, state } = req.query;
+      const googleCalendarService = require("../services/googleCalendarService");
+      await googleCalendarService["handle-OAuthCallback"]({ code, state });
+
+      res.redirect(`${frontendUrl}/admin/calendar?google_sync=success`);
+    } catch (err) {
+      console.error("[GoogleOAuth] Callback error:", err.message);
+      res.redirect(
+        `${frontendUrl}/admin/calendar?google_sync=error&message=${encodeURIComponent(
+          err.message || "Google authentication failed"
+        )}`
+      );
+    }
+  },
+
+  "get-GoogleIntegrationStatus": async (req, res, next) => {
+    try {
+      const googleCalendarService = require("../services/googleCalendarService");
+      const status = await googleCalendarService["get-IntegrationStatus"](req.user.id);
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            {
+              ...status,
+              isConnected: status.connected,
+              email: status.googleEmail,
+            },
+            "Google Calendar integration status retrieved successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  "sync-GoogleCalendar": async (req, res, next) => {
+    try {
+      const googleCalendarService = require("../services/googleCalendarService");
+      const result = await googleCalendarService["sync-CalendarEvents"](req.user.id);
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            result,
+            "Google Calendar synchronized successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  "disconnect-GoogleCalendar": async (req, res, next) => {
+    try {
+      const googleCalendarService = require("../services/googleCalendarService");
+      const result = await googleCalendarService["disconnect-GoogleCalendar"](req.user.id);
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            result,
+            "Google Calendar disconnected successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
 };
 
 module.exports = calendarController;

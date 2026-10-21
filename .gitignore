@@ -66,3 +66,8 @@ desktop.ini
 .eslintcache
 .cache/
 .temp/
+
+# Agent Customizations & Operational Protocols
+AGENTS.md
+.agents/
+

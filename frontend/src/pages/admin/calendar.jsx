@@ -1,15 +1,17 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Clock,
-  Tag,
   Trash2,
   X,
   Sparkles,
   Loader2,
   AlertCircle,
+  Calendar,
+  RefreshCw,
+  Unlink,
+  CheckCircle2,
 } from 'lucide-react'
 import CustomDropdown from '@/components/ui/customDropdown'
 import DatePicker from '@/components/ui/datePicker'
@@ -77,9 +79,109 @@ export default function CalendarPage() {
         color: ev.color || categoryTheme.color,
         dotColor: ev.dotColor || ev.dot_color || categoryTheme.dot,
         description: ev.description || '',
+        googleEventId: ev.googleEventId || ev.google_event_id || null,
+        syncedAt: ev.syncedAt || ev.synced_at || null,
       }
     })
   }, [apiData])
+
+  // Google Calendar Integration State
+  const [googleStatus, setGoogleStatus] = useState(null)
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [isSyncing, setIsSyncing] = useState(false)
+  const [googleSetupModalOpen, setGoogleSetupModalOpen] = useState(false)
+  const [setupErrorMsg, setSetupErrorMsg] = useState('')
+
+  const fetchGoogleStatus = async () => {
+    setIsGoogleLoading(true)
+    try {
+      const res = await calendarService.getGoogleStatus()
+      setGoogleStatus(res?.data || null)
+    } catch {
+      setGoogleStatus(null)
+    } finally {
+      setIsGoogleLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchGoogleStatus()
+  }, [])
+
+  // Handle Google OAuth redirect parameters
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('google_sync') === 'success') {
+      toast.success(
+        'Google Calendar Connected',
+        'Two-way synchronization is now active with your Google Calendar.'
+      )
+      fetchGoogleStatus()
+      refetch()
+      window.history.replaceState({}, document.title, window.location.pathname)
+    } else if (params.get('google_sync') === 'error') {
+      toast.error(
+        'Google Calendar Connection Failed',
+        params.get('message') || 'Could not complete Google authorization.'
+      )
+      window.history.replaceState({}, document.title, window.location.pathname)
+    }
+  }, [refetch, toast])
+
+  const handleConnectGoogle = async () => {
+    setIsGoogleLoading(true)
+    try {
+      const res = await calendarService.getGoogleAuthUrl()
+      if (res?.data?.authUrl) {
+        window.location.href = res.data.authUrl
+      }
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        'Unable to initialize Google OAuth. Please ensure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are configured.'
+      setSetupErrorMsg(msg)
+      setGoogleSetupModalOpen(true)
+    } finally {
+      setIsGoogleLoading(false)
+    }
+  }
+
+  const handleSyncGoogle = async () => {
+    setIsSyncing(true)
+    try {
+      const res = await calendarService.syncGoogleCalendar()
+      const data = res?.data || {}
+      toast.success(
+        'Calendar Synchronized',
+        `Sync completed: ${data.pulledCount || 0} event(s) pulled from Google, ${data.pushedCount || 0} event(s) pushed.`
+      )
+      await Promise.all([refetch(), fetchGoogleStatus()])
+    } catch (err) {
+      toast.error(
+        'Sync Failed',
+        err?.response?.data?.message || 'Failed to sync with Google Calendar'
+      )
+    } finally {
+      setIsSyncing(false)
+    }
+  }
+
+  const handleDisconnectGoogle = async () => {
+    if (!window.confirm('Are you sure you want to disconnect Google Calendar?')) return
+    setIsGoogleLoading(true)
+    try {
+      await calendarService.disconnectGoogleCalendar()
+      toast.success('Google Calendar Disconnected', 'Google Calendar integration removed.')
+      await fetchGoogleStatus()
+    } catch (err) {
+      toast.error(
+        'Disconnect Failed',
+        err?.response?.data?.message || 'Failed to disconnect Google Calendar'
+      )
+    } finally {
+      setIsGoogleLoading(false)
+    }
+  }
 
   // Modal CRUD State
   const [viewMode, setViewMode] = useState('Month')
@@ -262,8 +364,75 @@ export default function CalendarPage() {
           </p>
         </div>
 
-        {/* View mode toggle + Quick Add button */}
-        <div className="flex items-center gap-3">
+        {/* View mode toggle + Google Integration + Quick Add button */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Google Calendar Integration Control */}
+          {(googleStatus?.connected || googleStatus?.isConnected) ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-xs shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <div className="flex flex-col text-left">
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300 leading-tight">
+                  Google Calendar
+                </span>
+                <span
+                  className="text-[10px] text-emerald-600 dark:text-emerald-400 truncate max-w-[130px]"
+                  title={googleStatus.googleEmail || googleStatus.email}
+                >
+                  {googleStatus.googleEmail || googleStatus.email || 'Connected'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSyncGoogle}
+                disabled={isSyncing}
+                title="Sync with Google Calendar"
+                className="p-1.5 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer ml-0.5"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={handleDisconnectGoogle}
+                disabled={isGoogleLoading}
+                title="Disconnect Google Calendar"
+                className="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/50 rounded-lg transition-colors cursor-pointer"
+              >
+                <Unlink className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleConnectGoogle}
+              disabled={isGoogleLoading}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-850 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-xl shadow-2xs transition-colors cursor-pointer"
+            >
+              {isGoogleLoading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+              ) : (
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
+                  <path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  />
+                </svg>
+              )}
+              <span>Connect Google Calendar</span>
+            </button>
+          )}
+
           <div className="flex items-center p-1 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 rounded-xl text-xs font-semibold shadow-2xs">
             {['Month', 'Week', 'Day'].map((mode) => (
               <button
@@ -410,6 +579,14 @@ export default function CalendarPage() {
                       <div className="flex items-center gap-1 truncate">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ev.dotColor}`} />
                         <span className="truncate">{ev.title}</span>
+                        {ev.googleEventId && (
+                          <span
+                            title="Synced with Google Calendar"
+                            className="ml-auto text-[9px] font-bold px-1 py-0.2 rounded bg-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0"
+                          >
+                            G
+                          </span>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -444,6 +621,15 @@ export default function CalendarPage() {
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {editingEvent?.googleEventId && (
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 text-xs text-blue-700 dark:text-blue-300">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-500" />
+                <span className="leading-tight">
+                  This event is synced with your Google Calendar. Any changes will automatically update Google Calendar.
+                </span>
+              </div>
+            )}
 
             <form onSubmit={handleSaveEvent} className="space-y-3.5 text-xs">
               <div>
@@ -561,6 +747,92 @@ export default function CalendarPage() {
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Google Setup Guidance Modal */}
+      {googleSetupModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/60 dark:border-blue-900/50">
+                  <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+                    Connect Google Calendar
+                  </h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Two-way synchronization for personal Google accounts
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGoogleSetupModalOpen(false)}
+                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {setupErrorMsg && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-2xl text-xs text-amber-800 dark:text-amber-300 space-y-1">
+                <div className="font-semibold flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>Google OAuth Credentials Required</span>
+                </div>
+                <p className="text-[11px] leading-relaxed">
+                  {setupErrorMsg}
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                To connect your Google Calendar, provide your Google Cloud OAuth credentials in <code className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[11px] text-zinc-800 dark:text-zinc-200">backend/.env</code>:
+              </p>
+
+              <ol className="list-decimal list-inside space-y-2 pl-1 leading-relaxed">
+                <li>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">Enable Google Calendar API:</span> In the Google Cloud Console, enable the <strong>Google Calendar API</strong>.
+                </li>
+                <li>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">Configure OAuth Consent Screen &amp; Credentials:</span> Create an <strong>OAuth 2.0 Client ID</strong> (Web application).
+                </li>
+                <li>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">Authorized Redirect URI:</span> Add the following URL:
+                  <div className="mt-1 p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 font-mono text-[11px] text-zinc-800 dark:text-zinc-200 break-all select-all">
+                    http://localhost:5000/api/admin/calendar/google/callback
+                  </div>
+                </li>
+                <li>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">Add to backend/.env:</span>
+                  <pre className="mt-1 p-2.5 rounded-xl bg-zinc-950 text-zinc-200 font-mono text-[11px] overflow-x-auto leading-tight">
+{`GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:5000/api/admin/calendar/google/callback`}
+                  </pre>
+                </li>
+              </ol>
+
+              <div className="p-3 bg-zinc-50 dark:bg-zinc-850/60 border border-zinc-200 dark:border-zinc-750 rounded-2xl text-[11px] text-zinc-600 dark:text-zinc-400">
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">Multi-User Sync: </span>
+                Both administrators (<code className="font-mono text-zinc-700 dark:text-zinc-300">dappkon</code> and <code className="font-mono text-zinc-700 dark:text-zinc-300">chrystalyx</code>) can log in with their respective accounts and independently link their own Google accounts.
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+              <button
+                type="button"
+                onClick={() => setGoogleSetupModalOpen(false)}
+                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

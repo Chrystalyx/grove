@@ -62,4 +62,5 @@ if (require.main === module) {
   })();
 }
 
+// Grove Backend Server Entrypoint
 module.exports = app;

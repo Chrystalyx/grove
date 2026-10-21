@@ -3,10 +3,12 @@ import { Plus } from 'lucide-react'
 import { useToast } from '@/context/toastContext'
 import InvoiceKpiCards from '@/components/admin/invoices/invoiceKpiCards'
 import InvoiceTable from '@/components/admin/invoices/invoiceTable'
+import InvoiceDetailsModal from '@/components/admin/invoices/invoiceDetailsModal'
 import InvoicePreviewModal from '@/components/admin/invoices/invoicePreviewModal'
 import CreateInvoiceModal from '@/components/admin/invoices/createInvoiceModal'
 import { invoiceService } from '@/services/index'
 import useApi from '@/hooks/useApi'
+import { formatShortDate, formatRupiah } from '@/helpers'
 
 export default function InvoicesPage() {
   const toast = useToast()
@@ -21,13 +23,12 @@ export default function InvoicesPage() {
       contact: inv.contact,
       service: inv.service,
       amount: Number(inv.amount) || 0,
-      issueDate: inv.issueDate
-        ? new Date(inv.issueDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-        : '',
-      dueDate: inv.dueDate
-        ? new Date(inv.dueDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-        : '',
+      issueDate: formatShortDate(inv.issueDate),
+      rawIssueDate: inv.issueDate,
+      dueDate: formatShortDate(inv.dueDate),
+      rawDueDate: inv.dueDate,
       status: inv.status || 'pending',
+      workspace: inv.workspace,
       items: inv.items
         ? inv.items.map((it) => ({
             desc: it.description || it.desc,
@@ -40,7 +41,8 @@ export default function InvoicesPage() {
 
   const [activeTab, setActiveTab] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedInvoice, setSelectedInvoice] = useState(null)
+  const [selectedDetailInvoice, setSelectedDetailInvoice] = useState(null)
+  const [selectedPdfInvoice, setSelectedPdfInvoice] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
   const [newClient, setNewClient] = useState('')
@@ -82,7 +84,7 @@ export default function InvoicesPage() {
       setIsCreateModalOpen(false)
       toast.success(
         'Invoice Created Successfully',
-        `Invoice #${createdId} for ${newClient.trim()} amounting to Rp ${parseFloat(newAmount).toLocaleString('en-US')} has been issued.`
+        `Invoice #${createdId} for ${newClient.trim()} amounting to ${formatRupiah(newAmount)} has been issued.`
       )
       setNewClient('')
       setNewEmail('')
@@ -143,12 +145,19 @@ export default function InvoicesPage() {
         setActiveTab={setActiveTab}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        onSelectInvoice={setSelectedInvoice}
+        onViewInvoice={setSelectedDetailInvoice}
+        onPdfInvoice={setSelectedPdfInvoice}
+      />
+
+      <InvoiceDetailsModal
+        invoice={selectedDetailInvoice}
+        onClose={() => setSelectedDetailInvoice(null)}
+        onOpenPdf={(inv) => setSelectedPdfInvoice(inv)}
       />
 
       <InvoicePreviewModal
-        selectedInvoice={selectedInvoice}
-        onClose={() => setSelectedInvoice(null)}
+        selectedInvoice={selectedPdfInvoice}
+        onClose={() => setSelectedPdfInvoice(null)}
       />
 
       <CreateInvoiceModal

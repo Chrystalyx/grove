@@ -231,13 +231,37 @@ CREATE TABLE IF NOT EXISTS `calendar_events` (
   `dot_color` VARCHAR(50) DEFAULT NULL,
   `description` TEXT DEFAULT NULL,
   `created_by_id` VARCHAR(36) DEFAULT NULL,
+  `google_event_id` VARCHAR(255) DEFAULT NULL,
+  `google_calendar_id` VARCHAR(255) DEFAULT NULL,
+  `synced_at` DATETIME DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_calendar_events_date` (`date`),
   KEY `idx_calendar_events_category` (`category`),
   KEY `idx_calendar_events_creator` (`created_by_id`),
+  KEY `idx_calendar_events_google_event` (`google_event_id`),
   CONSTRAINT `fk_calendar_events_user` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12b. User Google Calendars Table
+CREATE TABLE IF NOT EXISTS `user_google_calendars` (
+  `id` VARCHAR(50) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `google_email` VARCHAR(255) NOT NULL,
+  `access_token` TEXT NOT NULL,
+  `refresh_token` TEXT DEFAULT NULL,
+  `token_expiry` BIGINT DEFAULT NULL,
+  `calendar_id` VARCHAR(255) NOT NULL DEFAULT 'primary',
+  `sync_token` VARCHAR(255) DEFAULT NULL,
+  `last_synced_at` DATETIME DEFAULT NULL,
+  `sync_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_user_google_calendars_user` (`user_id`),
+  KEY `idx_user_google_calendars_email` (`google_email`),
+  CONSTRAINT `fk_user_google_calendars_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 13. Email Inquiries Table

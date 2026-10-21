@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const { db, CalendarEvent, User } = require("../models");
 const { queryHelper } = require("../helpers");
+const googleCalendarService = require("./googleCalendarService");
 
 const calendarService = {
   "read-CalendarEvents": async ({
@@ -60,6 +61,8 @@ const calendarService = {
       color: ev.color,
       dotColor: ev.dotColor,
       description: ev.description,
+      googleEventId: ev.googleEventId,
+      syncedAt: ev.syncedAt,
       creator: ev.creator,
       createdAt: ev.createdAt,
       updatedAt: ev.updatedAt,
@@ -94,6 +97,12 @@ const calendarService = {
       description: description ? description.trim() : null,
       createdById,
     });
+
+    if (createdById) {
+      googleCalendarService["push-EventToGoogle"](event, createdById).catch((err) => {
+        console.error("[GoogleSync] Push on create failed:", err.message);
+      });
+    }
 
     return await calendarService["read-CalendarEventDetail"](event.id);
   },
@@ -145,6 +154,13 @@ const calendarService = {
     }
 
     await event.update(fieldsToUpdate);
+
+    if (event.googleEventId && event.createdById) {
+      googleCalendarService["update-EventInGoogle"](event, event.createdById).catch((err) => {
+        console.error("[GoogleSync] Update in Google failed:", err.message);
+      });
+    }
+
     return await calendarService["read-CalendarEventDetail"](eventId);
   },
 
@@ -154,6 +170,12 @@ const calendarService = {
       const error = new Error(`Calendar event with ID '${eventId}' not found`);
       error.statusCode = 404;
       throw error;
+    }
+
+    if (event.googleEventId && event.createdById) {
+      googleCalendarService["delete-EventFromGoogle"](event.googleEventId, event.createdById).catch((err) => {
+        console.error("[GoogleSync] Delete from Google failed:", err.message);
+      });
     }
 
     await event.destroy();
