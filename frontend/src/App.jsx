@@ -1,25 +1,41 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
+import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
 import { AuthProvider, useAuth } from '@/context/authContext'
 
 function AppContent() {
   const { isAuthenticated, isLoading, logout } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(() => {
-    return window.location.hash === '#login' ? 'login' : 'admin'
+    const hash = window.location.hash
+    if (hash === '#privacy') return 'privacy'
+    if (hash === '#terms') return 'terms'
+    return hash === '#login' ? 'login' : 'admin'
   })
 
   useEffect(() => {
     const handleHashChange = () => {
-      setCurrentRoute(window.location.hash === '#login' ? 'login' : 'admin')
+      const hash = window.location.hash
+      if (hash === '#privacy') {
+        setCurrentRoute('privacy')
+      } else if (hash === '#terms') {
+        setCurrentRoute('terms')
+      } else if (hash === '#login') {
+        setCurrentRoute('login')
+      } else {
+        setCurrentRoute(isAuthenticated ? 'admin' : 'login')
+      }
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
-  }, [])
+  }, [isAuthenticated])
 
   useEffect(() => {
     if (!isLoading) {
+      if (currentRoute === 'privacy' || currentRoute === 'terms') {
+        return
+      }
       if (!isAuthenticated && currentRoute !== 'login') {
         window.location.hash = '#login'
         setCurrentRoute('login')
@@ -40,6 +56,23 @@ function AppContent() {
           </p>
         </div>
       </div>
+    )
+  }
+
+  if (currentRoute === 'privacy' || currentRoute === 'terms') {
+    return (
+      <LegalViewer
+        initialTab={currentRoute}
+        onBack={() => {
+          if (isAuthenticated) {
+            window.location.hash = ''
+            setCurrentRoute('admin')
+          } else {
+            window.location.hash = '#login'
+            setCurrentRoute('login')
+          }
+        }}
+      />
     )
   }
 
@@ -74,4 +107,5 @@ export default function App() {
     </AuthProvider>
   )
 }
+
 

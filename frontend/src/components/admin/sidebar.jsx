@@ -19,6 +19,8 @@ import {
   Award,
   Briefcase,
   Building2,
+  ShieldCheck,
+  Scale,
 } from 'lucide-react'
 
 const menuItems = [
@@ -66,6 +68,7 @@ const websiteSubItems = [
   { id: 'content-project', label: 'Project', icon: Briefcase },
   { id: 'content-client-brand', label: 'Client & Brand', icon: Building2 },
   { id: 'content-faq', label: 'FAQ', icon: HelpCircle },
+  { id: 'content-legal', label: 'Legal & PDP Compliance', icon: ShieldCheck },
 ]
 
 export default function Sidebar({
@@ -265,6 +268,52 @@ export default function Sidebar({
               </p>
             )}
             <nav className="space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectMenu('privacy')
+                  if (window.innerWidth < 1024) onClose()
+                }}
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  activeMenu === 'privacy'
+                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                title={isCollapsed ? 'Privacy Policy (UU PDP)' : undefined}
+              >
+                <ShieldCheck
+                  className={`w-5 h-5 shrink-0 transition-transform ${
+                    activeMenu === 'privacy'
+                      ? 'text-emerald-500'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-emerald-500'
+                  }`}
+                />
+                {!isCollapsed && <span className="truncate">Privacy Policy</span>}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectMenu('terms')
+                  if (window.innerWidth < 1024) onClose()
+                }}
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  activeMenu === 'terms'
+                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                title={isCollapsed ? 'Terms of Service' : undefined}
+              >
+                <Scale
+                  className={`w-5 h-5 shrink-0 transition-transform ${
+                    activeMenu === 'terms'
+                      ? 'text-blue-500'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-blue-500'
+                  }`}
+                />
+                {!isCollapsed && <span className="truncate">Terms of Service</span>}
+              </button>
+
               <button
                 type="button"
                 className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors ${

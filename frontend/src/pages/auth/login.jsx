@@ -48,12 +48,19 @@ export default function LoginPage({ onLogin = () => {} }) {
     }
   }
 
+  const [agreedToTerms, setAgreedToTerms] = useState(true)
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrorMsg('')
 
     if (!username.trim() || !password.trim()) {
       setErrorMsg('Please enter both username and password.')
+      return
+    }
+
+    if (!agreedToTerms) {
+      setErrorMsg('You must agree to the Terms of Service and acknowledge the Privacy Policy to proceed.')
       return
     }
 
@@ -113,7 +120,7 @@ export default function LoginPage({ onLogin = () => {} }) {
           </div>
         )}
 
-        {/* Login Form: Exactly 2 textinputs + 1 button */}
+        {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Input 1: Username */}
           <div className="space-y-1.5">
@@ -171,6 +178,25 @@ export default function LoginPage({ onLogin = () => {} }) {
             </div>
           </div>
 
+          {/* PDP Affirmative Consent Checkbox (UU PDP Pasal 20 & 22) */}
+          <div className="pt-1">
+            <label className="flex items-start gap-2.5 cursor-pointer text-left">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => {
+                  setAgreedToTerms(e.target.checked)
+                  if (errorMsg) setErrorMsg('')
+                }}
+                className="mt-0.5 w-4 h-4 rounded-md border-zinc-300 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer shrink-0"
+              />
+              <span className="text-[11px] leading-tight text-zinc-600 dark:text-zinc-400">
+                I agree that my credentials are processed for authentication & service notifications per{' '}
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">Indonesian UU PDP No. 27/2022</span>. Consent can be revoked anytime.
+              </span>
+            </label>
+          </div>
+
           {/* Button: Login */}
           <div className="pt-2">
             <button
@@ -189,6 +215,28 @@ export default function LoginPage({ onLogin = () => {} }) {
             </button>
           </div>
         </form>
+
+        {/* Legal & Regulatory Compliance Footer Links */}
+        <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-center space-y-2">
+          <div className="flex items-center justify-center gap-3 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <a
+              href="#privacy"
+              className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors underline-offset-2 hover:underline"
+            >
+              Privacy Policy
+            </a>
+            <span>•</span>
+            <a
+              href="#terms"
+              className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors underline-offset-2 hover:underline"
+            >
+              Terms of Service
+            </a>
+          </div>
+          <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
+            Compliant with Personal Data Protection Law (UU PDP) effective Oct 2024
+          </p>
+        </div>
       </div>
     </div>
   )

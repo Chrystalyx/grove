@@ -217,6 +217,42 @@ const CONTENT_CONFIG = {
       },
     ],
   },
+  'content-legal': {
+    title: 'Legal & PDP Compliance',
+    badge: 'UU PDP No. 27/2022',
+    description:
+      'Manage corporate Data Protection Officer (DPO) contact, incident response escalation hotline, and legal notice disclosures.',
+    fields: [
+      {
+        id: 'dpo_email',
+        label: 'Data Protection Officer (DPO) Email',
+        type: 'text',
+        placeholder: 'e.g. dpo@grove.dev',
+        defaultValue: '',
+      },
+      {
+        id: 'incident_hotline',
+        label: '72-Hour Security Incident Hotline',
+        type: 'text',
+        placeholder: 'e.g. +62-21-5099-GROVE',
+        defaultValue: '',
+      },
+      {
+        id: 'legal_entity',
+        label: 'Registered Operating Entity',
+        type: 'text',
+        placeholder: 'e.g. PT Grove Studio Indonesia',
+        defaultValue: '',
+      },
+      {
+        id: 'pdp_notice',
+        label: 'Affirmative Consent Notice Text',
+        type: 'textarea',
+        placeholder: 'e.g. I agree that my credentials are processed for authentication & service notifications per Indonesian UU PDP No. 27/2022. Consent can be revoked anytime.',
+        defaultValue: '',
+      },
+    ],
+  },
 }
 
 export default function WebsiteContentPage({ contentKey = 'content-hero' }) {

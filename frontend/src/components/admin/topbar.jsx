@@ -11,6 +11,8 @@ import {
   Settings,
   LogOut,
   CheckCircle,
+  ShieldCheck,
+  Scale,
 } from 'lucide-react'
 import { useAuth } from '@/context/authContext'
 
@@ -298,6 +300,28 @@ export default function Topbar({
                 >
                   <Settings className="w-4 h-4 text-zinc-400" />
                   <span>Account Settings</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProfileMenu(false)
+                    window.location.hash = '#privacy'
+                  }}
+                  className="flex items-center w-full gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <span>Privacy Policy (UU PDP)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProfileMenu(false)
+                    window.location.hash = '#terms'
+                  }}
+                  className="flex items-center w-full gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  <Scale className="w-4 h-4 text-blue-500" />
+                  <span>Terms of Service</span>
                 </button>
               </div>
 
