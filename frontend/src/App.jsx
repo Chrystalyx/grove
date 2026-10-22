@@ -10,54 +10,35 @@ function resolveRoute() {
   const rawHash = (window.location.hash || '').toLowerCase()
   const hash = rawHash.replace(/^#\//, '#')
 
-  if (hash === '#login' || hash.startsWith('#login?')) return 'login'
-  if (hash === '#home' || hash.startsWith('#home?')) return 'home'
-  if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?')) return 'contact'
+  if (hash === '#privacy' || hash.startsWith('#privacy?') || hash.startsWith('#privacy/') || hash.startsWith('#privacy-')) return 'privacy'
+  if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
+  if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
+  if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
   if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
-  return 'admin'
+  if (hash === '#admin' || hash.startsWith('#admin/') || hash.startsWith('#admin?')) return 'admin'
+
+  return 'home'
 }
 
-export default function App() {
+function AppContent() {
+  const { isAuthenticated, isLoading, logout } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(resolveRoute)
 
   useEffect(() => {
-    const handleHashChange = () => setCurrentRoute(resolveRoute())
-function AppContent() {
-  const { isAuthenticated, isLoading, logout } = useAuth()
-  const [currentRoute, setCurrentRoute] = useState(() => {
-    const hash = window.location.hash
-    if (hash === '#privacy') return 'privacy'
-    if (hash === '#terms') return 'terms'
-    return hash === '#login' ? 'login' : 'admin'
-  })
-
-  useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash
-      if (hash === '#privacy') {
-        setCurrentRoute('privacy')
-      } else if (hash === '#terms') {
-        setCurrentRoute('terms')
-      } else if (hash === '#login') {
-        setCurrentRoute('login')
-      } else {
-        setCurrentRoute(isAuthenticated ? 'admin' : 'login')
-      }
+      setCurrentRoute(resolveRoute())
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
-  }, [isAuthenticated])
+  }, [])
 
   useEffect(() => {
     if (!isLoading) {
-      if (currentRoute === 'privacy' || currentRoute === 'terms') {
-        return
-      }
-      if (!isAuthenticated && currentRoute !== 'login') {
+      if (currentRoute === 'admin' && !isAuthenticated) {
         window.location.hash = '#login'
         setCurrentRoute('login')
-      } else if (isAuthenticated && currentRoute === 'login') {
-        window.location.hash = ''
+      } else if (currentRoute === 'login' && isAuthenticated) {
+        window.location.hash = '#admin'
         setCurrentRoute('admin')
       }
     }
@@ -81,46 +62,62 @@ function AppContent() {
       <LegalViewer
         initialTab={currentRoute}
         onBack={() => {
-          if (isAuthenticated) {
-            window.location.hash = ''
+          if (window.history.length > 1) {
+            window.history.back()
+          } else if (isAuthenticated) {
+            window.location.hash = '#admin'
             setCurrentRoute('admin')
           } else {
-            window.location.hash = '#login'
-            setCurrentRoute('login')
+            window.location.hash = '#home'
+            setCurrentRoute('home')
           }
         }}
       />
     )
   }
 
-  return (
-    <ToastProvider>
-      {currentRoute === 'home' ? (
-        <LandingPage />
-      ) : currentRoute === 'contact' ? (
-        <ContactUs />
-      ) : currentRoute === 'project' ? (
-        <ProjectPage />
-      ) : currentRoute === 'login' ? (
-    <>
-      {currentRoute === 'login' || !isAuthenticated ? (
+  if (currentRoute === 'contact') {
+    return <ContactUs />
+  }
+
+  if (currentRoute === 'project') {
+    return <ProjectPage />
+  }
+
+  if (currentRoute === 'login') {
+    return (
+      <LoginPage
+        onLogin={() => {
+          window.location.hash = '#admin'
+          setCurrentRoute('admin')
+        }}
+      />
+    )
+  }
+
+  if (currentRoute === 'admin') {
+    if (!isAuthenticated) {
+      return (
         <LoginPage
           onLogin={() => {
-            window.location.hash = ''
+            window.location.hash = '#admin'
             setCurrentRoute('admin')
           }}
         />
-      ) : (
-        <AdminLayout
-          onSignOut={async () => {
-            await logout()
-            window.location.hash = '#login'
-            setCurrentRoute('login')
-          }}
-        />
-      )}
-    </>
-  )
+      )
+    }
+    return (
+      <AdminLayout
+        onSignOut={async () => {
+          await logout()
+          window.location.hash = '#login'
+          setCurrentRoute('login')
+        }}
+      />
+    )
+  }
+
+  return <LandingPage />
 }
 
 export default function App() {
@@ -132,5 +129,3 @@ export default function App() {
     </AuthProvider>
   )
 }
-
-

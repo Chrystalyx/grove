@@ -234,9 +234,10 @@
   animation-delay: var(--delay, 0s);
 }
 
-.\mask-x-from-75\% {
-  mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+.mask-marquee {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
 @media print {
   @page {
     size: A4 portrait;

@@ -156,7 +156,7 @@ export default function LogoCloud() {
           <div className="relative z-20 pt-2 sm:pt-3">
             <div className="flex min-w-0 items-center justify-center">
               <Marquee
-                className="mask-x-from-75% [--duration:24s] [&_svg]:mr-14"
+                className="mask-marquee [--duration:24s] [&_svg]:mr-14"
                 slowOnHover
                 slowRate={0.2}
               >
