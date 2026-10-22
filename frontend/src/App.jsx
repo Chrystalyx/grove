@@ -1,10 +1,27 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
+import { LandingPage, ContactUs, ProjectPage } from '@/pages/user'
 import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
 import { AuthProvider, useAuth } from '@/context/authContext'
 
+function resolveRoute() {
+  const rawHash = (window.location.hash || '').toLowerCase()
+  const hash = rawHash.replace(/^#\//, '#')
+
+  if (hash === '#login' || hash.startsWith('#login?')) return 'login'
+  if (hash === '#home' || hash.startsWith('#home?')) return 'home'
+  if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?')) return 'contact'
+  if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
+  return 'admin'
+}
+
+export default function App() {
+  const [currentRoute, setCurrentRoute] = useState(resolveRoute)
+
+  useEffect(() => {
+    const handleHashChange = () => setCurrentRoute(resolveRoute())
 function AppContent() {
   const { isAuthenticated, isLoading, logout } = useAuth()
   const [currentRoute, setCurrentRoute] = useState(() => {
@@ -77,6 +94,14 @@ function AppContent() {
   }
 
   return (
+    <ToastProvider>
+      {currentRoute === 'home' ? (
+        <LandingPage />
+      ) : currentRoute === 'contact' ? (
+        <ContactUs />
+      ) : currentRoute === 'project' ? (
+        <ProjectPage />
+      ) : currentRoute === 'login' ? (
     <>
       {currentRoute === 'login' || !isAuthenticated ? (
         <LoginPage

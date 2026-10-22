@@ -1,0 +1,183 @@
+{
+  "nav": {
+    "services": "Layanan",
+    "projects": "Proyek",
+    "process": "Proses",
+    "testimonials": "Testimoni",
+    "faq": "FAQ",
+    "contact": "Hubungi Kami",
+    "menu": "Menu",
+    "megaMenu": {
+      "companyServices": "Layanan Perusahaan",
+      "industries": "Industri",
+      "dontHesitate": "Jangan Ragu Berkolaborasi dengan Kami",
+      "contactUs": "Hubungi kami",
+      "alwaysHere": "Selalu Siap Mendukung Anda",
+      "letsTalk": "Konsultasi",
+      "viewAllIndustries": "Lihat Semua Industri"
+    }
+  },
+  "hero": {
+    "titleLine1": "Membangun Solusi Teknologi",
+    "titleLine2": "Masa Depan",
+    "subtitle": "Kami merancang, mengembangkan, dan menskalakan aplikasi web, mobile, dan cloud modern. Berkolaborasi dengan perusahaan visioner untuk mewujudkan ide produk terbaik.",
+    "ctaPrimary": "Konsultasi Sekarang",
+    "ctaSecondary": "Jelajahi Layanan",
+    "trustLabel": "Dipercaya oleh 100+ perusahaan bertumbuh pesat di Asia Tenggara & global",
+    "chipProjects": "250+ Proyek Terselesaikan",
+    "chipSatisfaction": "98% Kepuasan Klien",
+    "chipSpecialists": "40+ Spesialis Teknologi"
+  },
+  "about": {
+    "eyebrow": "Mengapa Grove",
+    "title": "Solusi Digital Berdampak Tinggi untuk Mendorong Pertumbuhan Bisnis Anda",
+    "description": "Mulai dari MVP tahap awal hingga sistem enterprise berskala besar, kami menyatukan pemikiran strategis dan keahlian rekayasa perangkat lunak untuk mempercepat peluncuran produk Anda.",
+    "stat1": "Tahun Pengalaman",
+    "stat2": "Proyek Terselesaikan",
+    "stat3": "Tingkat Kepuasan",
+    "stat4": "Spesialis Teknologi",
+    "point1Title": "Teknologi Modern",
+    "point1Desc": "Dibangun menggunakan framework terkini dan arsitektur cloud teruji.",
+    "point2Title": "Penyelesaian Tepat Waktu",
+    "point2Desc": "Sprint tangkas (agile) untuk meluncurkan produk Anda lebih cepat dan efisien.",
+    "point3Title": "Kualitas Standar Enterprise",
+    "point3Desc": "Kode yang bersih, pengujian menyeluruh, dan standar keamanan data terpercaya.",
+    "badgeTitle": "Spesialis Cloud & AI Tersertifikasi",
+    "badgeDesc": "Menghasilkan ROI nyata dan terukur untuk bisnis modern.",
+    "cta": "Pelajari Lebih Lanjut"
+  },
+  "services": {
+    "eyebrow": "Layanan Kami",
+    "title": "Rekayasa Digital Lengkap yang Disesuaikan dengan Kebutuhan Anda",
+    "subtitle": "Solusi menyeluruh mulai dari penemuan konsep hingga implementasi cloud dan optimasi berkelanjutan.",
+    "learnMore": "Pelajari selengkapnya",
+    "ctaBanner": "Butuh solusi kustom? Diskusikan arsitektur teknis Anda bersama tim ahli kami."
+  },
+  "portfolio": {
+    "eyebrow": "Portofolio Pilihan",
+    "title": "Produk Transformasional untuk Para Pemimpin Industri",
+    "subtitle": "Jelajahi studi kasus kami di bidang fintech, e-commerce, kesehatan, dan enterprise SaaS.",
+    "viewCase": "Lihat Studi Kasus",
+    "allWork": "Tertarik melihat studi kasus lainnya?"
+  },
+  "process": {
+    "eyebrow": "Metode Kerja",
+    "title": "Kerangka Kerja Agile 4 Tahap yang Terbukti Efektif",
+    "subtitle": "Proses yang transparan dan kolaboratif dari eksplorasi awal hingga tahap skala penuh.",
+    "step1Title": "Eksplorasi & Perencanaan",
+    "step1Desc": "Kami menganalisis kebutuhan Anda, menguji kelayakan teknis, dan menyusun roadmap eksekusi yang jelas.",
+    "step2Title": "Arsitektur & UX",
+    "step2Desc": "Prototipe interaktif dan rancangan sistem yang dapat diskalakan sebelum penulisan kode produksi.",
+    "step3Title": "Rekayasa Agile",
+    "step3Desc": "Sprint dua mingguan dengan laporan progres terbuka, continuous integration, dan QA ketat.",
+    "step4Title": "Peluncuran & Skala",
+    "step4Desc": "Deployment produksi tanpa downtime, pemantauan performa real-time, dan optimasi berkelanjutan."
+  },
+  "estimate": {
+    "eyebrow": "Estimasi Instan",
+    "title": "Hitung & Estimasi Proyek Digital Anda",
+    "subtitle": "Ketik spesifikasi atau teknologi yang ingin digunakan dengan trigger @ dan /. Sistem kami menganalisis ruang lingkup serta perkiraan estimasi waktu dan biaya.",
+    "placeholder": "Jelaskan kebutuhan proyek Anda… ketik @react untuk stack, /mvp untuk cakupan",
+    "submitLabel": "Estimasi Waktu & Biaya",
+    "badgeTech": "Estimasi Kebutuhan Proyek Cerdas",
+    "submittedTitle": "Estimasi Sedang Diproses",
+    "submittedDesc": "Brief proyek Anda telah diterima! Solutions architect kami sedang menyiapkan rincian estimasi teknis.",
+    "reset": "Kirim brief lainnya"
+  },
+  "testimonials": {
+    "eyebrow": "Cerita Klien",
+    "title": "Dipercaya oleh Para Pemimpin Bisnis",
+    "subtitle": "Dengarkan langsung pengalaman para pendiri dan eksekutif yang bertransformasi bersama Grove.",
+    "prev": "Slide sebelumnya",
+    "next": "Slide berikutnya"
+  },
+  "ctaBanner": {
+    "badge": "Mari Berkolaborasi",
+    "title": "Siap Mewujudkan Ide Besar Anda Menjadi Nyata?",
+    "subtitle": "Ceritakan kebutuhan proyek Anda. Kami akan merespons dalam 1 hari kerja dengan rencana terperinci, jadwal kerja, dan estimasi biaya — tanpa komitmen awal.",
+    "ctaPrimary": "Mulai Proyek Anda",
+    "ctaSecondary": "Lihat Portofolio"
+  },
+  "faq": {
+    "eyebrow": "Ada Pertanyaan?",
+    "title": "Pertanyaan yang Sering Diajukan",
+    "subtitle": "Informasi lengkap mengenai kolaborasi bersama Grove untuk pengembangan solusi teknologi Anda.",
+    "moreQuestions": "Masih ada pertanyaan lain? Tim kami selalu siap membantu Anda."
+  },
+  "contact": {
+    "eyebrow": "Hubungi Kami",
+    "title": "Mari Mulai Diskusi Proyek Anda",
+    "subtitle": "Punya ide proyek atau ingin mengetahui bagaimana Grove dapat mempercepat roadmap teknologi Anda? Hubungi kami hari ini.",
+    "emailLabel": "Email Kami",
+    "phoneLabel": "Telepon Kami",
+    "officeLabel": "Lokasi Kantor",
+    "formTitle": "Kirimkan Pesan",
+    "fullName": "Nama Lengkap",
+    "fullNamePlaceholder": "Budi Santoso",
+    "emailAddress": "Alamat Email",
+    "emailPlaceholder": "budi@perusahaan.com",
+    "company": "Perusahaan / Instansi",
+    "companyPlaceholder": "PT Maju Bersama",
+    "service": "Layanan yang Dibutuhkan",
+    "servicePlaceholder": "Pilih jenis layanan...",
+    "message": "Pesan",
+    "messagePlaceholder": "Ceritakan ringkasan proyek, target waktu, dan kebutuhan spesifik Anda...",
+    "submit": "Kirim Pesan",
+    "sending": "Mengirim...",
+    "successMessage": "Terima kasih! Pesan Anda telah berhasil dikirim. Tim kami akan segera menghubungi Anda."
+  },
+  "projectPage": {
+    "home": "Beranda",
+    "portfolio": "Portofolio",
+    "project": "Proyek",
+    "title": "Jelajahi Karya Kami di Berbagai Industri dan Media",
+    "industry": "Industri",
+    "duration": "Durasi",
+    "services": "Layanan",
+    "client": "Klien",
+    "aboutTitle": "Tentang Proyek",
+    "challenge": "Tantangan",
+    "solution": "Solusi Kami",
+    "process": "Proses Desain & Pengembangan",
+    "features": "Fitur Utama yang Kami Rancang",
+    "resultsTitle": "Hasil & Dampak",
+    "ctaTitle": "Kemitraan yang Semakin Kuat Setelah Setiap Proyek",
+    "ctaButton": "Mulai Proyek Anda",
+    "prev": "Proyek sebelumnya",
+    "next": "Proyek berikutnya",
+    "prevSlide": "Gambar sebelumnya",
+    "nextSlide": "Gambar berikutnya",
+    "goToSlide": "Ke gambar",
+    "notFoundTitle": "Proyek tidak ditemukan",
+    "notFoundText": "Proyek yang Anda cari tidak tersedia atau telah dipindahkan."
+  },
+  "contactPage": {
+    "backToHome": "Kembali ke Beranda",
+    "supportLabel": "Bantuan Grove",
+    "title": "Hubungi Kami",
+    "description": "Kami selalu berkomitmen meningkatkan layanan dan produk terbaik. Hubungi kami dan beri tahu bagaimana kami dapat membantu bisnis Anda.",
+    "getInTouch": "Saluran Komunikasi",
+    "getInTouchSub": "Hubungi kami melalui saluran berikut. Kami biasanya merespons dalam satu hari kerja.",
+    "sendMessage": "Kirimkan Pesan",
+    "sendMessageSub": "Isi formulir di bawah ini dan kami akan segera menindaklanjuti.",
+    "fullName": "Nama Lengkap",
+    "company": "Perusahaan",
+    "emailAddress": "Alamat Email",
+    "message": "Pesan",
+    "submit": "Kirim",
+    "success": "Terima kasih! Pesan Anda telah kami terima. Tim kami akan segera menghubungi Anda."
+  },
+  "footer": {
+    "tagline": "Kami merancang, membangun, dan menskalakan produk perangkat lunak, cloud, dan AI masa depan untuk tim ambisius di seluruh dunia.",
+    "colExplore": "Eksplorasi",
+    "colServices": "Layanan",
+    "colResources": "Bantuan",
+    "rights": "Hak cipta dilindungi undang-undang.",
+    "backToTop": "Kembali ke atas"
+  },
+  "lang": {
+    "current": "ID",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  }
+}
