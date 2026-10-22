@@ -1,15 +1,17 @@
 export { default as Navbar } from './navbar'
 export { default as Hero } from './hero'
 export { default as AboutStats } from './aboutStats'
+export { default as LogoCloud } from './logoCloud'
 export { default as Services } from './services'
 export { default as Portfolio } from './portfolio'
 export { default as Process } from './process'
+export { default as Estimate } from './estimate'
 export { default as Testimonials } from './testimonials'
-export { default as CtaBanner } from './ctaBanner'
 export { default as Blog } from './blog'
 export { default as Faq } from './faq'
 export { default as Contact } from './contact'
 export { default as Footer } from './footer'
+export { default as LanguageSwitcher } from './languageSwitcher'
 
 // Shared UI primitives and helpers
 export * from './shared'

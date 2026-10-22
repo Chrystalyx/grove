@@ -1,15 +1,24 @@
 import { ArrowUpRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { projects } from './landingData'
 import { scrollToSection } from './animations'
 import { Container, PillButton, RemoteImage, SectionHeading } from './shared'
 import { cn } from '@/lib/utils'
 
 function ProjectCard({ project }) {
+  const openProject = () => {
+    window.location.hash = `#project/${project.slug}`
+  }
+
   return (
     <article
       data-reveal
+      role="link"
+      tabIndex={0}
+      onClick={openProject}
+      onKeyDown={(event) => event.key === 'Enter' && openProject()}
       className={cn(
-        'group relative cursor-pointer overflow-hidden rounded-4xl bg-forest',
+        'group relative cursor-pointer overflow-hidden rounded-4xl bg-forest outline-none focus-visible:ring-2 focus-visible:ring-lime-400',
         project.ratio,
       )}
     >
@@ -44,6 +53,7 @@ function ProjectCard({ project }) {
 }
 
 export default function Portfolio() {
+  const { t } = useTranslation()
   const columns = [0, 1].map((column) =>
     projects.filter((project) => project.column === column),
   )
@@ -53,13 +63,13 @@ export default function Portfolio() {
       <Container>
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeading
-            eyebrow="Case Studies"
-            title="Selected Work That Speaks for Itself"
-            description="A glimpse at products we have designed, built and scaled with ambitious teams across fintech, commerce, health and logistics."
+            eyebrow={t('portfolio.eyebrow')}
+            title={t('portfolio.title')}
+            description={t('portfolio.subtitle')}
           />
           <div data-reveal data-delay="0.1">
-            <PillButton tone="outline" onClick={() => scrollToSection('contact')}>
-              Start Your Project
+            <PillButton tone="outline" onClick={() => { window.location.hash = '#contact' }}>
+              {t('hero.ctaPrimary')}
             </PillButton>
           </div>
         </div>

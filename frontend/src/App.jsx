@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
-import { LandingPage, ContactUs } from '@/pages/user'
+import { LandingPage, ContactUs, ProjectPage } from '@/pages/user'
 import { ToastProvider } from '@/context/toastContext'
 
-// Hash routes: '#login' → login, '#home' → public landing page, '#contact' → contact page, anything else → admin
+// Hash routes: '#login' → login, '#home' → public landing page, '#contact' → contact page,
+// '#project' / '#project/<slug>' → project detail page, '#/project' → project detail page, anything else → admin
 function resolveRoute() {
-  const { hash } = window.location
-  if (hash === '#login') return 'login'
-  if (hash === '#home') return 'home'
-  if (hash === '#contact' || hash === '#contact-us') return 'contact'
+  const rawHash = (window.location.hash || '').toLowerCase()
+  // Buang leading slash jika ada, contoh: '#/project' -> '#project'
+  const hash = rawHash.replace(/^#\//, '#')
+
+  if (hash === '#login' || hash.startsWith('#login?')) return 'login'
+  if (hash === '#home' || hash.startsWith('#home?')) return 'home'
+  if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?')) return 'contact'
+  if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
   return 'admin'
 }
 
@@ -28,6 +33,8 @@ export default function App() {
         <LandingPage />
       ) : currentRoute === 'contact' ? (
         <ContactUs />
+      ) : currentRoute === 'project' ? (
+        <ProjectPage />
       ) : currentRoute === 'login' ? (
         <LoginPage
           onLogin={() => {

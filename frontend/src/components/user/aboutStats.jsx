@@ -1,6 +1,6 @@
 import { useRef } from 'react'
-import { CheckCircle2 } from 'lucide-react'
-import { aboutPoints, aboutStats, features } from './landingData'
+import { CheckCircle2, ShieldCheck, Zap, Award, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { scrollToSection, useGsap, gsap } from './animations'
 import { Container, PillButton, SectionHeading } from './shared'
 import { cn } from '@/lib/utils'
@@ -19,7 +19,16 @@ const iconTones = [
   'bg-lime-200 text-forest',
 ]
 
+const statIcons = [Award, Zap, ShieldCheck, Users]
+const statValues = [
+  { value: '12', suffix: '+' },
+  { value: '250', suffix: '+' },
+  { value: '98', suffix: '%' },
+  { value: '40', suffix: '+' },
+]
+
 export default function AboutStats() {
+  const { t } = useTranslation()
   const rootRef = useRef(null)
 
   // subtle hover-less float for the stat cards once revealed
@@ -37,19 +46,32 @@ export default function AboutStats() {
     rootRef,
   )
 
+  const points = [
+    t('about.point1Desc'),
+    t('about.point2Desc'),
+    t('about.point3Desc'),
+  ]
+
+  const stats = [
+    { ...statValues[0], label: t('about.stat1'), icon: statIcons[0] },
+    { ...statValues[1], label: t('about.stat2'), icon: statIcons[1] },
+    { ...statValues[2], label: t('about.stat3'), icon: statIcons[2] },
+    { ...statValues[3], label: t('about.stat4'), icon: statIcons[3] },
+  ]
+
   return (
     <section id="about" ref={rootRef} className="bg-white py-20 sm:py-28">
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <SectionHeading
-              eyebrow="About Grove"
-              title="Your Trusted Partner in Digital Transformation"
-              description="For over a decade we have helped startups and enterprises turn complex ideas into reliable, beautiful digital products. We pair senior engineers with sharp designers and strategists so every release moves a number that matters."
+              eyebrow={t('about.eyebrow')}
+              title={t('about.title')}
+              description={t('about.description')}
             />
 
             <ul data-stagger className="mt-8 space-y-4">
-              {aboutPoints.map((point) => (
+              {points.map((point) => (
                 <li
                   key={point}
                   data-stagger-item
@@ -63,7 +85,7 @@ export default function AboutStats() {
 
             <div data-reveal data-delay="0.1" className="mt-10">
               <PillButton tone="dark" onClick={() => scrollToSection('services')}>
-                Discover Our Services
+                {t('about.cta')}
               </PillButton>
             </div>
           </div>
@@ -72,7 +94,7 @@ export default function AboutStats() {
             data-stagger
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6"
           >
-            {aboutStats.map(({ value, suffix, label, icon: Icon }, i) => (
+            {stats.map(({ value, suffix, label, icon: Icon }, i) => (
               <div
                 key={label}
                 data-stagger-item
@@ -113,25 +135,6 @@ export default function AboutStats() {
               </div>
             ))}
           </div>
-        </div>
-
-        <div
-          data-stagger
-          className="mt-20 grid gap-8 border-t border-forest/10 pt-12 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {features.map(({ icon: Icon, title, text }) => (
-            <div key={title} data-stagger-item className="flex gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-lime-100 text-forest">
-                <Icon className="size-6" />
-              </span>
-              <div>
-                <h3 className="font-semibold text-forest">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-forest/60">
-                  {text}
-                </p>
-              </div>
-            </div>
-          ))}
         </div>
       </Container>
     </section>

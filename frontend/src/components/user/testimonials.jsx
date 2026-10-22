@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { testimonials } from './landingData'
 import { gsap, useGsap } from './animations'
 import { Container, RemoteImage, SectionHeading } from './shared'
@@ -9,6 +10,7 @@ import { cn } from '@/lib/utils'
 const AUTOPLAY_MS = 7000
 
 export default function Testimonials() {
+  const { t } = useTranslation()
   const rootRef = useRef(null)
   const [api, setApi] = useState(null)
   const [index, setIndex] = useState(0)
@@ -60,8 +62,9 @@ export default function Testimonials() {
     <section id="testimonials" ref={rootRef} className="bg-white py-20 sm:py-28">
       <Container>
         <SectionHeading
-          eyebrow="Client Stories"
-          title="Loved by Teams Who Ship With Us"
+          eyebrow={t('testimonials.eyebrow')}
+          title={t('testimonials.title')}
+          description={t('testimonials.subtitle')}
         />
 
         <div

@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { faqs, heroAvatars } from './landingData'
 import { scrollToSection } from './animations'
 import { Container, DotPattern, PillButton, SectionHeading } from './shared'
@@ -10,15 +11,17 @@ import {
 } from '@/components/ui/accordion'
 
 export default function Faq() {
+  const { t } = useTranslation()
+
   return (
     <section id="faq" className="bg-white py-20 sm:py-28">
       <Container>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow="FAQ"
-              title="Questions? We Have Straight Answers"
-              description="Everything you need to know about working with Grove. Can't find what you're looking for? Our team is happy to help."
+              eyebrow={t('faq.eyebrow')}
+              title={t('faq.title')}
+              description={t('faq.subtitle')}
             />
 
             <div
@@ -56,7 +59,7 @@ export default function Faq() {
                 <PillButton
                   tone="lime"
                   className="mt-6"
-                  onClick={() => scrollToSection('contact')}
+                  onClick={() => { window.location.hash = '#contact' }}
                 >
                   Talk to an Expert
                 </PillButton>

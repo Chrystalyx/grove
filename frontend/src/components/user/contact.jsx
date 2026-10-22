@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, Send } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { contactInfo } from './landingData'
 import { Container, PillButton, SectionHeading } from './shared'
 import { Card, CardContent } from '@/components/ui/card'
@@ -23,6 +24,7 @@ function FieldError({ id, children }) {
 }
 
 export default function Contact() {
+  const { t } = useTranslation()
   const [values, setValues] = useState(emptyForm)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent
@@ -64,9 +66,9 @@ export default function Contact() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow="Contact"
-              title="Let's Talk About Your Project"
-              description="Share a few details and a senior member of our team will get back to you within one business day."
+              eyebrow={t('contact.eyebrow')}
+              title={t('contact.title')}
+              description={t('contact.subtitle')}
             />
 
             <ul data-stagger className="mt-10 space-y-4">
@@ -103,7 +105,7 @@ export default function Contact() {
             <Card className="gap-0 rounded-4xl bg-white p-0 shadow-xl shadow-forest/10 ring-0">
               <CardContent className="p-6 sm:p-10">
                 <h3 className="text-2xl font-semibold text-forest">
-                  Send us a message
+                  {t('contact.formTitle')}
                 </h3>
                 <p className="mt-1 text-sm text-forest/60">
                   Fields marked with * are required.
@@ -113,13 +115,13 @@ export default function Contact() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <Label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-forest">
-                        Full name *
+                        {t('contact.fullName')} *
                       </Label>
                       <Input
                         id="contact-name"
                         name="name"
                         autoComplete="name"
-                        placeholder="Jane Cooper"
+                        placeholder={t('contact.fullNamePlaceholder')}
                         value={values.name}
                         onChange={handleChange}
                         aria-invalid={Boolean(errors.name)}
@@ -130,14 +132,14 @@ export default function Contact() {
                     </div>
                     <div>
                       <Label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-forest">
-                        Email address *
+                        {t('contact.emailAddress')} *
                       </Label>
                       <Input
                         id="contact-email"
                         name="email"
                         type="email"
                         autoComplete="email"
-                        placeholder="jane@company.com"
+                        placeholder={t('contact.emailPlaceholder')}
                         value={values.email}
                         onChange={handleChange}
                         aria-invalid={Boolean(errors.email)}
@@ -150,13 +152,13 @@ export default function Contact() {
 
                   <div>
                     <Label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-forest">
-                      Project details *
+                      {t('contact.message')} *
                     </Label>
                     <Textarea
                       id="contact-message"
                       name="message"
                       rows={5}
-                      placeholder="Tell us about your goals, timeline and budget…"
+                      placeholder={t('contact.messagePlaceholder')}
                       value={values.message}
                       onChange={handleChange}
                       aria-invalid={Boolean(errors.message)}
@@ -173,7 +175,7 @@ export default function Contact() {
                       icon={Send}
                       disabled={status === 'sending'}
                     >
-                      {status === 'sending' ? 'Sending…' : 'Send Message'}
+                      {status === 'sending' ? t('contact.sending') : t('contact.submit')}
                     </PillButton>
 
                     {status === 'sent' && (
@@ -182,7 +184,7 @@ export default function Contact() {
                         className="inline-flex items-center gap-2 rounded-full bg-lime-100 px-4 py-2 text-sm font-medium text-forest"
                       >
                         <CheckCircle2 className="size-4" />
-                        Thanks! We&apos;ll be in touch shortly.
+                        {t('contact.successMessage')}
                       </p>
                     )}
                   </div>

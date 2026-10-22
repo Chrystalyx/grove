@@ -1,9 +1,11 @@
 import * as React from "react"
 import { useEffect, useRef, useState, useCallback } from "react"
 import { motion } from "motion/react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { ArrowLeft, ArrowRight, Mail, Phone, Headphones } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import LanguageSwitcher from "@/components/user/languageSwitcher"
 import * as d3 from "d3"
 import { feature } from "topojson-client"
 
@@ -615,11 +617,14 @@ export const FormDots = React.forwardRef(
 FormDots.displayName = "FormDots"
 
 export function ContactWithGlobe({
-  title = "Contact us",
-  description = "We are always looking for ways to improve our products and services. Contact us and let us know how we can help you.",
+  title,
+  description,
   className,
   contactLinks = CONTACT_LINKS,
 }) {
+  const { t } = useTranslation()
+  const displayTitle = title || t('contactPage.title')
+  const displayDescription = description || t('contactPage.description')
   const [formData, setFormData] = useState({
     name: "",
     company: "",
@@ -653,7 +658,7 @@ export function ContactWithGlobe({
             transition={{ duration: 0.9, delay: 0.15, ease: smoothEase }}
             className="text-4xl md:text-5xl lg:text-6xl font-bold text-zinc-900 dark:text-white"
           >
-            {title}
+            {displayTitle}
           </motion.h2>
 
           <motion.p
@@ -663,7 +668,7 @@ export function ContactWithGlobe({
             transition={{ duration: 0.9, delay: 0.3, ease: smoothEase }}
             className="text-base text-zinc-500 dark:text-zinc-400 max-w-md"
           >
-            {description}
+            {displayDescription}
           </motion.p>
         </div>
 
@@ -677,11 +682,10 @@ export function ContactWithGlobe({
           >
             <div className="flex flex-col gap-1">
               <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">
-                Get in touch
+                {t('contactPage.getInTouch')}
               </h3>
               <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs">
-                Reach out via any channel below. We typically reply within one
-                business day.
+                {t('contactPage.getInTouchSub')}
               </p>
             </div>
 
@@ -730,10 +734,10 @@ export function ContactWithGlobe({
           >
             <div>
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-0.5">
-                Send a message
+                {t('contactPage.sendMessage')}
               </h3>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Fill out the form and we&apos;ll get back to you promptly.
+                {t('contactPage.sendMessageSub')}
               </p>
             </div>
 
@@ -741,14 +745,14 @@ export function ContactWithGlobe({
 
             {submitted ? (
               <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-center text-sm font-medium text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
-                Thank you! Your message has been received. We will get back to you shortly.
+                {t('contactPage.success')}
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-semibold tracking-widest uppercase text-zinc-400 dark:text-zinc-500">
-                      Full Name
+                      {t('contactPage.fullName')}
                     </label>
                     <input
                       type="text"
@@ -763,7 +767,7 @@ export function ContactWithGlobe({
                   </div>
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-semibold tracking-widest uppercase text-zinc-400 dark:text-zinc-500">
-                      Company
+                      {t('contactPage.company')}
                     </label>
                     <input
                       type="text"
@@ -779,7 +783,7 @@ export function ContactWithGlobe({
 
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-semibold tracking-widest uppercase text-zinc-400 dark:text-zinc-500">
-                    Email Address
+                    {t('contactPage.emailAddress')}
                   </label>
                   <input
                     type="email"
@@ -788,14 +792,14 @@ export function ContactWithGlobe({
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, email: e.target.value }))
                     }
-                    placeholder="support@grove.io"
+                    placeholder="support@grove.id"
                     className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-rose-400 dark:focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/10 transition-all duration-200"
                   />
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-semibold tracking-widest uppercase text-zinc-400 dark:text-zinc-500">
-                    Message
+                    {t('contactPage.message')}
                   </label>
                   <textarea
                     required
@@ -813,7 +817,7 @@ export function ContactWithGlobe({
                   type="submit"
                   className="w-fit h-11 px-8 rounded-xl font-semibold text-sm bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 group"
                 >
-                  Submit
+                  {t('contactPage.submit')}
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Button>
               </form>
@@ -826,6 +830,8 @@ export function ContactWithGlobe({
 }
 
 export default function ContactUs() {
+  const { t } = useTranslation()
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white antialiased">
       <header className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/80">
@@ -835,11 +841,14 @@ export default function ContactUs() {
             className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
           >
             <ArrowLeft className="size-4" />
-            Back to Home
+            {t('contactPage.backToHome')}
           </a>
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            Grove Support
-          </span>
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              {t('contactPage.supportLabel')}
+            </span>
+          </div>
         </div>
       </header>
 

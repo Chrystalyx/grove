@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { services } from './landingData'
 import { scrollToSection } from './animations'
 import { Container, DotPattern, PillButton, SectionHeading } from './shared'
@@ -11,6 +12,8 @@ import {
 } from '@/components/ui/card'
 
 export default function Services() {
+  const { t } = useTranslation()
+
   return (
     <section
       id="services"
@@ -26,21 +29,19 @@ export default function Services() {
         <div className="grid items-end gap-8 lg:grid-cols-2 lg:gap-16">
           <SectionHeading
             tone="dark"
-            eyebrow="What We Do"
-            title="Services Designed to Scale Your Business"
+            eyebrow={t('services.eyebrow')}
+            title={t('services.title')}
           />
           <div data-reveal data-delay="0.1" className="lg:pl-10">
             <p className="text-base leading-relaxed text-white/70 sm:text-lg">
-              From the first prototype to global scale, our multidisciplinary
-              teams cover every layer of your product — so you work with one
-              accountable partner instead of five.
+              {t('services.subtitle')}
             </p>
             <PillButton
               tone="lime"
               className="mt-6"
-              onClick={() => scrollToSection('contact')}
+              onClick={() => { window.location.hash = '#contact' }}
             >
-              Talk to an Expert
+              {t('hero.ctaPrimary')}
             </PillButton>
           </div>
         </div>
@@ -78,7 +79,7 @@ export default function Services() {
               <CardFooter className="relative mt-6 rounded-b-3xl border-t-0 bg-transparent p-6 pt-0">
                 <button
                   type="button"
-                  onClick={() => scrollToSection('contact')}
+                  onClick={() => { window.location.hash = '#contact' }}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-forest outline-none"
                 >
                   <span className="relative">

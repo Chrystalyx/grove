@@ -1,4 +1,5 @@
 import { ArrowUp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import logoGrove from '@/assets/Logo_Grove.png'
 import {
   FacebookIcon,
@@ -20,6 +21,7 @@ const socials = [
 ]
 
 export default function Footer() {
+  const { t } = useTranslation()
 
   return (
     <footer className="relative overflow-hidden bg-forest text-white">
@@ -37,8 +39,7 @@ export default function Footer() {
               <span className="text-2xl font-semibold tracking-tight">Grove</span>
             </div>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">
-              We design, build and scale future-ready software, cloud and AI
-              products for ambitious teams around the world.
+              {t('footer.tagline')}
             </p>
 
             <div className="mt-6 flex items-center gap-3">
@@ -92,13 +93,13 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 text-sm text-white/55 sm:flex-row">
-          <p>© {CURRENT_YEAR} Grove Technologies. All rights reserved.</p>
+          <p>© {CURRENT_YEAR} Grove Technologies. {t('footer.rights')}</p>
           <button
             type="button"
             onClick={scrollToTop}
             className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-medium text-white/80 transition-colors hover:border-lime-400 hover:text-lime-300"
           >
-            Back to top
+            {t('footer.backToTop')}
             <ArrowUp className="size-4" />
           </button>
         </div>

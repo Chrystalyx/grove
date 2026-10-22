@@ -20,13 +20,13 @@ import {
   MapPin,
   Clock,
 } from 'lucide-react'
+import { unsplash } from '@/lib/unsplash'
 
 /**
- * Builds an Unsplash CDN url. All photos are royalty-free placeholders;
+ * Unsplash url builder. All photos are royalty-free placeholders;
  * <RemoteImage /> falls back to a branded gradient if one ever fails to load.
  */
-export const unsplash = (id, width = 1200) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=80`
+export { unsplash }
 
 export const navLinks = [
   { id: 'home', label: 'Home' },
@@ -136,6 +136,7 @@ export const services = [
 export const projects = [
   {
     title: 'Finora Dashboard',
+    slug: 'finora-dashboard',
     category: 'FinTech · Web App',
     image: unsplash('photo-1551288049-bebda4e38f71', 1200),
     ratio: 'aspect-[4/3]',
@@ -143,6 +144,7 @@ export const projects = [
   },
   {
     title: 'Pulse Mobile Banking',
+    slug: 'pulse-mobile-banking',
     category: 'Mobile · UI/UX',
     image: unsplash('photo-1512941937669-90a1b58e7e9c', 1000),
     ratio: 'aspect-[4/5]',
@@ -150,6 +152,7 @@ export const projects = [
   },
   {
     title: 'Shoplane Commerce',
+    slug: 'shoplane-commerce',
     category: 'E-Commerce · Platform',
     image: unsplash('photo-1556742049-0cfed4f6a45d', 1000),
     ratio: 'aspect-[4/5]',
@@ -157,6 +160,7 @@ export const projects = [
   },
   {
     title: 'RouteIQ Logistics',
+    slug: 'routeiq-logistics',
     category: 'Cloud · IoT',
     image: unsplash('photo-1586528116311-ad8dd3c8310d', 1000),
     ratio: 'aspect-square',
@@ -164,6 +168,7 @@ export const projects = [
   },
   {
     title: 'MediCare Connect',
+    slug: 'medicare-connect',
     category: 'HealthTech · Portal',
     image: unsplash('photo-1576091160399-112ba8d25d1d', 1000),
     ratio: 'aspect-square',
@@ -171,6 +176,7 @@ export const projects = [
   },
   {
     title: 'VisionAI Studio',
+    slug: 'visionai-studio',
     category: 'AI · Computer Vision',
     image: unsplash('photo-1677442136019-21780ecad995', 1200),
     ratio: 'aspect-[4/3]',
@@ -342,7 +348,7 @@ export const footerColumns = [
       { label: 'About us', id: 'about' },
       { label: 'Projects', id: 'projects' },
       { label: 'Our process', id: 'process' },
-      { label: 'Contact', id: 'contact' },
+      { label: 'Contact', href: '#contact' },
     ],
   },
   {
@@ -358,7 +364,7 @@ export const footerColumns = [
     title: 'Resources',
     links: [
       { label: 'FAQ', id: 'faq' },
-      { label: 'Contact', id: 'contact' },
+      { label: 'Contact', href: '#contact' },
       { label: 'Admin login', href: '#login' },
     ],
   },
