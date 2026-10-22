@@ -11,6 +11,7 @@ import {
   InvoicesPage,
   WebsiteContentPage,
 } from '@/pages/admin'
+import LegalViewer from '@/pages/legal/legalViewer'
 
 const CONTENT_TITLES = {
   'content-hero': 'Website Content / Hero Banner',
@@ -19,6 +20,9 @@ const CONTENT_TITLES = {
   'content-project': 'Website Content / Project',
   'content-client-brand': 'Website Content / Client & Brand',
   'content-faq': 'Website Content / FAQ',
+  'content-legal': 'Website Content / Legal & PDP Compliance',
+  'privacy': 'Legal & Compliance / Privacy Policy (UU PDP No. 27/2022)',
+  'terms': 'Legal & Compliance / Terms and Conditions of Service',
 }
 
 export default function AdminLayout({ children, onSignOut = () => {} }) {
@@ -137,7 +141,14 @@ function AdminPageRenderer({
     case 'content-project':
     case 'content-client-brand':
     case 'content-faq':
+    case 'content-legal':
       return <WebsiteContentPage contentKey={activeMenu} />
+
+    case 'privacy':
+      return <LegalViewer initialTab="privacy" isEmbedded={true} />
+
+    case 'terms':
+      return <LegalViewer initialTab="terms" isEmbedded={true} />
 
     default:
       return <DashboardPage onNavigate={handleNavigate} />

@@ -1,0 +1,373 @@
+-- Grove Enterprise Workspace Studio
+-- MySQL Relational Database Schema DDL
+-- Character Set: utf8mb4, Collation: utf8mb4_unicode_ci
+
+CREATE DATABASE IF NOT EXISTS `grove` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `grove`;
+
+-- 1. Users Table
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` VARCHAR(36) NOT NULL,
+  `username` VARCHAR(50) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(150) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
+  `avatar` VARCHAR(500) DEFAULT NULL,
+  `role` ENUM(
+    'Super Admin',
+    'Lead Developer',
+    'DevOps Engineer',
+    'UI/UX Designer',
+    'Product Manager',
+    'QA Specialist',
+    'Frontend Developer',
+    'Security Engineer'
+  ) NOT NULL DEFAULT 'Frontend Developer',
+  `department` VARCHAR(100) NOT NULL DEFAULT 'Engineering',
+  `status` ENUM('active', 'inactive', 'suspended') NOT NULL DEFAULT 'active',
+  `joined_date` DATE NOT NULL,
+  `last_active_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_users_username` (`username`),
+  UNIQUE KEY `idx_users_email` (`email`),
+  KEY `idx_users_role` (`role`),
+  KEY `idx_users_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2. Workspaces Table
+CREATE TABLE IF NOT EXISTS `workspaces` (
+  `id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `category` VARCHAR(50) NOT NULL,
+  `category_color` VARCHAR(255) DEFAULT NULL,
+  `icon_color` VARCHAR(255) DEFAULT NULL,
+  `owner_id` VARCHAR(36) DEFAULT NULL,
+  `plan` ENUM('Starter', 'Pro', 'Enterprise') NOT NULL DEFAULT 'Pro',
+  `billing_amount` BIGINT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_workspaces_category` (`category`),
+  KEY `idx_workspaces_owner` (`owner_id`),
+  CONSTRAINT `fk_workspaces_owner` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- 3. Workspace Members Junction Table
+CREATE TABLE IF NOT EXISTS `workspace_members` (
+  `id` VARCHAR(36) NOT NULL,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `role` ENUM('owner', 'lead', 'member') NOT NULL DEFAULT 'member',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_workspace_member_unique` (`workspace_id`, `user_id`),
+  CONSTRAINT `fk_workspace_members_workspace` FOREIGN KEY (`workspace_id`) REFERENCES `workspaces` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_workspace_members_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Tasks Table
+CREATE TABLE IF NOT EXISTS `tasks` (
+  `id` VARCHAR(36) NOT NULL,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `cover_image` VARCHAR(500) DEFAULT NULL,
+  `status` ENUM('todo', 'in-progress', 'completed') NOT NULL DEFAULT 'todo',
+  `priority` ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
+  `due_date` DATE DEFAULT NULL,
+  `due_date_label` VARCHAR(50) DEFAULT NULL,
+  `assignee_id` VARCHAR(36) DEFAULT NULL,
+  `completed` TINYINT(1) NOT NULL DEFAULT 0,
+  `order_index` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_tasks_workspace_status_order` (`workspace_id`, `status`, `order_index`),
+  KEY `idx_tasks_workspace` (`workspace_id`),
+  KEY `idx_tasks_status` (`status`),
+  KEY `idx_tasks_priority` (`priority`),
+  KEY `idx_tasks_assignee` (`assignee_id`),
+  CONSTRAINT `fk_tasks_workspace` FOREIGN KEY (`workspace_id`) REFERENCES `workspaces` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_tasks_assignee` FOREIGN KEY (`assignee_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 5. Task Comments Table
+CREATE TABLE IF NOT EXISTS `task_comments` (
+  `id` VARCHAR(36) NOT NULL,
+  `task_id` VARCHAR(36) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `content` TEXT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_task_comments_task` (`task_id`),
+  KEY `idx_task_comments_user` (`user_id`),
+  CONSTRAINT `fk_task_comments_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_task_comments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Task Attachments Table
+CREATE TABLE IF NOT EXISTS `task_attachments` (
+  `id` VARCHAR(36) NOT NULL,
+  `task_id` VARCHAR(36) NOT NULL,
+  `file_name` VARCHAR(255) NOT NULL,
+  `file_url` VARCHAR(500) NOT NULL,
+  `file_size` BIGINT DEFAULT NULL,
+  `file_type` VARCHAR(100) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_task_attachments_task` (`task_id`),
+  CONSTRAINT `fk_task_attachments_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Invoices Table
+CREATE TABLE IF NOT EXISTS `invoices` (
+  `id` VARCHAR(50) NOT NULL,
+  `workspace_id` VARCHAR(36) DEFAULT NULL,
+  `client` VARCHAR(150) NOT NULL,
+  `contact` VARCHAR(150) NOT NULL,
+  `service` VARCHAR(255) NOT NULL,
+  `amount` BIGINT NOT NULL,
+  `issue_date` DATE NOT NULL,
+  `due_date` DATE NOT NULL,
+  `status` ENUM('pending', 'paid', 'overdue', 'cancelled') NOT NULL DEFAULT 'pending',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_invoices_workspace` (`workspace_id`),
+  KEY `idx_invoices_status` (`status`),
+  KEY `idx_invoices_issue_date` (`issue_date`),
+  KEY `idx_invoices_due_date` (`due_date`),
+  KEY `idx_invoices_client` (`client`),
+  CONSTRAINT `fk_invoices_workspace` FOREIGN KEY (`workspace_id`) REFERENCES `workspaces` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. Invoice Items Table
+CREATE TABLE IF NOT EXISTS `invoice_items` (
+  `id` VARCHAR(36) NOT NULL,
+  `invoice_id` VARCHAR(50) NOT NULL,
+  `description` VARCHAR(255) NOT NULL,
+  `quantity` INT NOT NULL DEFAULT 1,
+  `price` BIGINT NOT NULL,
+  `amount` BIGINT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_invoice_items_invoice` (`invoice_id`),
+  CONSTRAINT `fk_invoice_items_invoice` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. Transactions Table
+CREATE TABLE IF NOT EXISTS `transactions` (
+  `id` VARCHAR(50) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `type` ENUM('income', 'expense') NOT NULL,
+  `amount` BIGINT NOT NULL,
+  `payment_method` VARCHAR(100) NOT NULL,
+  `status` ENUM('settled', 'pending', 'failed') NOT NULL DEFAULT 'settled',
+  `transaction_date` DATE NOT NULL,
+  `invoice_id` VARCHAR(50) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_transactions_date` (`transaction_date`),
+  KEY `idx_transactions_type` (`type`),
+  KEY `idx_transactions_category` (`category`),
+  KEY `idx_transactions_status` (`status`),
+  KEY `idx_transactions_invoice` (`invoice_id`),
+  CONSTRAINT `fk_transactions_invoice` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. Expense Categories Table
+CREATE TABLE IF NOT EXISTS `expense_categories` (
+  `id` VARCHAR(50) NOT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `amount` BIGINT NOT NULL,
+  `share` INT NOT NULL,
+  `details` TEXT DEFAULT NULL,
+  `color` VARCHAR(50) DEFAULT NULL,
+  `icon` VARCHAR(50) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_expense_category_name` (`category`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11. Monthly Cash Flows Table
+CREATE TABLE IF NOT EXISTS `monthly_cash_flows` (
+  `id` VARCHAR(36) NOT NULL,
+  `month` VARCHAR(20) NOT NULL,
+  `year` INT NOT NULL DEFAULT 2026,
+  `revenue` BIGINT NOT NULL DEFAULT 0,
+  `expenses` BIGINT NOT NULL DEFAULT 0,
+  `net` BIGINT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_cashflow_year_month` (`year`, `month`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12. Calendar Events Table
+CREATE TABLE IF NOT EXISTS `calendar_events` (
+  `id` VARCHAR(50) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `date` DATE NOT NULL,
+  `time` VARCHAR(20) NOT NULL,
+  `end_time` VARCHAR(20) NOT NULL,
+  `category` VARCHAR(50) NOT NULL,
+  `color` VARCHAR(255) DEFAULT NULL,
+  `dot_color` VARCHAR(50) DEFAULT NULL,
+  `description` TEXT DEFAULT NULL,
+  `created_by_id` VARCHAR(36) DEFAULT NULL,
+  `google_event_id` VARCHAR(255) DEFAULT NULL,
+  `google_calendar_id` VARCHAR(255) DEFAULT NULL,
+  `synced_at` DATETIME DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_calendar_events_date` (`date`),
+  KEY `idx_calendar_events_category` (`category`),
+  KEY `idx_calendar_events_creator` (`created_by_id`),
+  KEY `idx_calendar_events_google_event` (`google_event_id`),
+  CONSTRAINT `fk_calendar_events_user` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12b. User Google Calendars Table
+CREATE TABLE IF NOT EXISTS `user_google_calendars` (
+  `id` VARCHAR(50) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `google_email` VARCHAR(255) NOT NULL,
+  `access_token` TEXT NOT NULL,
+  `refresh_token` TEXT DEFAULT NULL,
+  `token_expiry` BIGINT DEFAULT NULL,
+  `calendar_id` VARCHAR(255) NOT NULL DEFAULT 'primary',
+  `sync_token` VARCHAR(255) DEFAULT NULL,
+  `last_synced_at` DATETIME DEFAULT NULL,
+  `sync_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_user_google_calendars_user` (`user_id`),
+  KEY `idx_user_google_calendars_email` (`google_email`),
+  CONSTRAINT `fk_user_google_calendars_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. Email Inquiries Table
+CREATE TABLE IF NOT EXISTS `email_inquiries` (
+  `id` VARCHAR(50) NOT NULL,
+  `sender` VARCHAR(150) NOT NULL,
+  `company` VARCHAR(150) DEFAULT NULL,
+  `email` VARCHAR(150) NOT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `budget` VARCHAR(100) DEFAULT NULL,
+  `source` VARCHAR(50) NOT NULL,
+  `origin` VARCHAR(100) DEFAULT NULL,
+  `status` ENUM('New Inquiry', 'In Review', 'Contacted', 'Closed', 'Archived') NOT NULL DEFAULT 'New Inquiry',
+  `message` TEXT NOT NULL,
+  `journey` VARCHAR(255) DEFAULT NULL,
+  `inquiry_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_email_inquiries_status` (`status`),
+  KEY `idx_email_inquiries_source` (`source`),
+  KEY `idx_email_inquiries_date` (`inquiry_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. Acquisition Channels Table
+CREATE TABLE IF NOT EXISTS `acquisition_channels` (
+  `id` VARCHAR(50) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `handle` VARCHAR(100) DEFAULT NULL,
+  `visitors` INT NOT NULL DEFAULT 0,
+  `share` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `emails_sent` INT NOT NULL DEFAULT 0,
+  `trend` VARCHAR(20) DEFAULT NULL,
+  `brand_color` VARCHAR(30) DEFAULT NULL,
+  `badge` VARCHAR(50) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 15. Top Visited Pages Table
+CREATE TABLE IF NOT EXISTS `top_visited_pages` (
+  `id` VARCHAR(36) NOT NULL,
+  `path` VARCHAR(255) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `views` INT NOT NULL DEFAULT 0,
+  `share` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `avg_time` VARCHAR(20) DEFAULT NULL,
+  `bounce` VARCHAR(20) DEFAULT NULL,
+  `status` VARCHAR(50) DEFAULT NULL,
+  `is_conversion_hub` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_top_pages_path` (`path`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 16. Domestic City Traffic Table
+CREATE TABLE IF NOT EXISTS `domestic_city_traffics` (
+  `id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `visitors` INT NOT NULL DEFAULT 0,
+  `share` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `emails` INT NOT NULL DEFAULT 0,
+  `growth` VARCHAR(20) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_city_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 17. Website Contents Table
+CREATE TABLE IF NOT EXISTS `website_contents` (
+  `id` VARCHAR(36) NOT NULL,
+  `section_key` VARCHAR(50) NOT NULL,
+  `field_key` VARCHAR(50) NOT NULL,
+  `field_label` VARCHAR(100) NOT NULL,
+  `field_type` ENUM('text', 'textarea', 'image_url') NOT NULL DEFAULT 'text',
+  `field_value` TEXT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_website_section_field` (`section_key`, `field_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 18. SEO Metadata Table (Google SERP, OpenGraph, Canonical, JSON-LD)
+CREATE TABLE IF NOT EXISTS `seo_metadata` (
+  `id` VARCHAR(36) NOT NULL,
+  `page_path` VARCHAR(100) NOT NULL,
+  `page_name` VARCHAR(100) NOT NULL,
+  `meta_title` VARCHAR(150) NOT NULL,
+  `meta_description` VARCHAR(255) NOT NULL,
+  `meta_keywords` VARCHAR(255) DEFAULT NULL,
+  `canonical_url` VARCHAR(255) DEFAULT NULL,
+  `og_title` VARCHAR(150) DEFAULT NULL,
+  `og_description` VARCHAR(255) DEFAULT NULL,
+  `og_image` VARCHAR(500) DEFAULT NULL,
+  `structured_data` JSON DEFAULT NULL,
+  `is_indexed` TINYINT(1) NOT NULL DEFAULT 1,
+  `change_frequency` ENUM('always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never') NOT NULL DEFAULT 'weekly',
+  `priority` DECIMAL(2,1) NOT NULL DEFAULT 0.8,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_seo_page_path` (`page_path`),
+  KEY `idx_seo_is_indexed` (`is_indexed`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

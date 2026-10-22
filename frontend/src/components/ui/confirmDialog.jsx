@@ -3,10 +3,10 @@ import { AlertTriangle, Trash2, X } from 'lucide-react'
 
 export default function ConfirmDialog({
   isOpen = false,
-  title = 'Konfirmasi Hapus Data',
-  description = 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini bersifat permanen dan tidak dapat dibatalkan.',
-  confirmText = 'Ya, Hapus Data',
-  cancelText = 'Batal',
+  title = 'Confirm Deletion',
+  description = 'Are you sure you want to delete this item? This action is permanent and cannot be undone.',
+  confirmText = 'Yes, Delete Item',
+  cancelText = 'Cancel',
   variant = 'destructive', // 'destructive' | 'warning'
   isLoading = false,
   onConfirm = () => {},
@@ -43,7 +43,7 @@ export default function ConfirmDialog({
             onClick={onClose}
             disabled={isLoading}
             className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-            aria-label="Tutup dialog"
+            aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
@@ -81,7 +81,7 @@ export default function ConfirmDialog({
             {isLoading ? (
               <>
                 <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Menghapus...</span>
+                <span>Deleting...</span>
               </>
             ) : (
               <span>{confirmText}</span>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { X } from 'lucide-react'
+import { X, Loader2 } from 'lucide-react'
 import CustomDropdown from '@/components/ui/customDropdown'
 
 export default function AddExpenseModal({
@@ -9,6 +9,11 @@ export default function AddExpenseModal({
   setModalCategory,
   modalAccount,
   setModalAccount,
+  modalTitle = '',
+  setModalTitle = () => {},
+  modalAmount = '',
+  setModalAmount = () => {},
+  isSubmitting = false,
   onSubmit,
 }) {
   if (!isOpen) return null
@@ -44,6 +49,8 @@ export default function AddExpenseModal({
             <input
               type="text"
               required
+              value={modalTitle}
+              onChange={(e) => setModalTitle(e.target.value)}
               placeholder="e.g. Cloudflare Pro Domain Protection"
               className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
             />
@@ -58,6 +65,8 @@ export default function AddExpenseModal({
                 type="number"
                 step="1000"
                 required
+                value={modalAmount}
+                onChange={(e) => setModalAmount(e.target.value)}
                 placeholder="2500000"
                 className="w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
               />
@@ -102,15 +111,17 @@ export default function AddExpenseModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
+              className="px-3.5 py-2 font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 px-4 py-2 font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 rounded-xl shadow-xs transition-colors cursor-pointer"
             >
-              Record Expense
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>Record Expense</span>
             </button>
           </div>
         </form>
