@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import {
   TrendingUp,
   FolderKanban,
@@ -6,20 +6,80 @@ import {
   Clock,
   Plus,
   ArrowUpRight,
+  Loader2,
 } from 'lucide-react'
-import { initialWorkspaces } from '@/components/admin/workspaces/workspaceData'
-import {
-  initialKpis,
-  initialTrendData,
-} from '@/components/admin/analytics/analyticsData'
 import AnalyticsTrendsChart from '@/components/admin/analytics/analyticsTrendsChart'
 import MapView from '@/components/admin/analytics/mapView'
+import { useAuth } from '@/context/authContext'
+import {
+  workspaceService,
+  financeService,
+  analyticsService,
+} from '@/services/index'
+import useApi from '@/hooks/useApi'
 
 export default function DashboardPage({ onNavigate = () => {} }) {
+  const { user } = useAuth()
   const [chartMetric, setChartMetric] = useState('traffic')
 
-  const totalProjects = initialWorkspaces.length
-  const totalVisitorsFormatted = initialKpis.totalVisitors.toLocaleString('id-ID')
+  const { data: workspacesData, loading: wsLoading } = useApi(() =>
+    workspaceService.getWorkspaces({ limit: 100 })
+  )
+  const { data: financeKpisData } = useApi(() => financeService.getKpis())
+  const { data: analyticsOverviewData } = useApi(() =>
+    analyticsService.getOverview()
+  )
+
+  const workspaces = useMemo(() => {
+    if (!workspacesData) return []
+    return Array.isArray(workspacesData)
+      ? workspacesData
+      : workspacesData.data || []
+  }, [workspacesData])
+
+  const totalProjects = workspaces.length
+
+  const totalRevenueFormatted = useMemo(() => {
+    const rev = financeKpisData?.totalRevenue ?? financeKpisData?.data?.totalRevenue ?? 0
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    }).format(rev)
+  }, [financeKpisData])
+
+  const kpis = useMemo(() => {
+    const rawKpis =
+      analyticsOverviewData?.kpis ||
+      analyticsOverviewData?.data?.kpis ||
+      null
+    return (
+      rawKpis || {
+        totalVisitors: 0,
+        totalPageViews: 0,
+        viewsPerSession: 0,
+        avgDuration: '0m',
+        bounceRate: '0%',
+        totalInquiries: 0,
+        conversionRate: '0%',
+        topChannel: 'None',
+        topChannelShare: '0%',
+        domesticVisitors: 0,
+        internationalVisitors: 0,
+      }
+    )
+  }, [analyticsOverviewData])
+
+  const trendData = useMemo(() => {
+    const rawTrends =
+      analyticsOverviewData?.trendData ||
+      analyticsOverviewData?.data?.trendData ||
+      []
+    return rawTrends.length > 0 ? rawTrends : []
+  }, [analyticsOverviewData])
+
+  const totalVisitorsFormatted = (kpis.totalVisitors || 0).toLocaleString('id-ID')
+  const greetingName = user?.name || user?.username || 'Admin'
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
@@ -27,8 +87,11 @@ export default function DashboardPage({ onNavigate = () => {} }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-            Welcome back, Alex 👋
+            Welcome back, {greetingName} 👋
           </h2>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Realtime overview of workspaces, financial telemetry, and live traffic
+          </p>
         </div>
         <div className="flex items-center gap-2.5">
           <button
@@ -47,13 +110,14 @@ export default function DashboardPage({ onNavigate = () => {} }) {
         {[
           {
             title: 'Total Revenue',
-            value: 'Rp 748.250.000',
-            change: '+14.2%',
+            value: totalRevenueFormatted,
+            change: `${financeKpisData?.transactionCount ?? (financeKpisData?.data?.transactionCount ?? 0)} transactions`,
             icon: TrendingUp,
             color: 'text-emerald-500 bg-emerald-500/10',
+            action: () => onNavigate('finance'),
           },
           {
-            title: 'Total Project',
+            title: 'Total Projects',
             value: totalProjects.toString(),
             change: `${totalProjects} active`,
             icon: FolderKanban,
@@ -63,17 +127,18 @@ export default function DashboardPage({ onNavigate = () => {} }) {
           {
             title: 'Total Visitors',
             value: totalVisitorsFormatted,
-            change: '+18.4%',
+            change: `${(kpis.totalPageViews || 0).toLocaleString('id-ID')} views`,
             icon: Users,
             color: 'text-violet-500 bg-violet-500/10',
             action: () => onNavigate('analytics'),
           },
           {
-            title: 'Avg. Resolution',
-            value: '2.4 hrs',
-            change: '-12.0%',
+            title: 'Total Inquiries',
+            value: (kpis.totalInquiries || 0).toString(),
+            change: `${kpis.conversionRate || '0%'} conv.`,
             icon: Clock,
             color: 'text-amber-500 bg-amber-500/10',
+            action: () => onNavigate('analytics'),
           },
         ].map((kpi, i) => {
           const Icon = kpi.icon
@@ -108,11 +173,11 @@ export default function DashboardPage({ onNavigate = () => {} }) {
 
       {/* 2 Column Section: Recent Activities & Fast Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Activity List */}
+        {/* Recent Workspaces Activity */}
         <div className="lg:col-span-2 p-6 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-base text-zinc-900 dark:text-zinc-100">
-              Recent Workspace Activity
+              Active Workspaces
             </h3>
             <button
               type="button"
@@ -122,49 +187,41 @@ export default function DashboardPage({ onNavigate = () => {} }) {
               View all
             </button>
           </div>
+
+          {wsLoading && (
+            <div className="flex items-center justify-center p-8">
+              <Loader2 className="w-6 h-6 text-blue-500 animate-spin" />
+            </div>
+          )}
+
+          {!wsLoading && workspaces.length === 0 && (
+            <div className="text-center py-8 text-zinc-400 text-sm">
+              No workspaces created yet. Click "Manage Workspaces" to create your first one.
+            </div>
+          )}
+
           <div className="space-y-4">
-            {[
-              {
-                user: 'Sarah Connor',
-                action: 'created a new sprint in',
-                target: 'Core Design System',
-                time: '15m ago',
-              },
-              {
-                user: 'John Doe',
-                action: 'completed task',
-                target: 'Optimize Vite bundle size',
-                time: '1h ago',
-              },
-              {
-                user: 'Elena Rostova',
-                action: 'updated analytics dashboard permissions',
-                target: 'Settings',
-                time: '3h ago',
-              },
-            ].map((act, idx) => (
+            {workspaces.slice(0, 5).map((ws, idx) => (
               <div
-                key={idx}
-                className="flex items-start justify-between py-2 border-b border-zinc-100 dark:border-zinc-800/80 last:border-b-0"
+                key={ws.id || idx}
+                onClick={() => onNavigate('workspace')}
+                className="flex items-start justify-between py-2 border-b border-zinc-100 dark:border-zinc-800/80 last:border-b-0 cursor-pointer hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 rounded-xl px-2 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center shrink-0">
-                    {act.user.charAt(0)}
+                  <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 font-semibold text-xs flex items-center justify-center shrink-0">
+                    <FolderKanban className="w-4 h-4" />
                   </div>
                   <div className="text-xs sm:text-sm">
                     <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {act.user}
+                      {ws.name}
                     </span>{' '}
                     <span className="text-zinc-500 dark:text-zinc-400">
-                      {act.action}
-                    </span>{' '}
-                    <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                      {act.target}
+                      — {ws.description || 'Sprint & task backlog'}
                     </span>
                   </div>
                 </div>
                 <span className="text-[11px] text-zinc-400 shrink-0 ml-2">
-                  {act.time}
+                  {ws.category || 'General'}
                 </span>
               </div>
             ))}
@@ -178,9 +235,26 @@ export default function DashboardPage({ onNavigate = () => {} }) {
           </h3>
           <div className="space-y-2">
             {[
-              { id: 'workspace', label: 'Workspaces & Boards', desc: '4 active spaces' },
-              { id: 'calendar', label: 'View Calendar Schedule', desc: '3 events today' },
-              { id: 'analytics', label: 'System Analytics', desc: '+12% traffic' },
+              {
+                id: 'workspace',
+                label: 'Workspaces & Boards',
+                desc: `${totalProjects} active studios`,
+              },
+              {
+                id: 'calendar',
+                label: 'View Calendar Schedule',
+                desc: 'Team sprints & milestones',
+              },
+              {
+                id: 'finance',
+                label: 'Finance & Invoices',
+                desc: 'Cash flow & billing records',
+              },
+              {
+                id: 'analytics',
+                label: 'System Analytics',
+                desc: `${totalVisitorsFormatted} total visitors`,
+              },
             ].map((btn) => (
               <button
                 key={btn.id}
@@ -208,8 +282,8 @@ export default function DashboardPage({ onNavigate = () => {} }) {
         className="w-full bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col justify-between"
         chartMetric={chartMetric}
         setChartMetric={setChartMetric}
-        trendData={initialTrendData}
-        kpis={initialKpis}
+        trendData={trendData}
+        kpis={kpis}
       />
 
       {/* Country Traffic Analytics (World Map) */}

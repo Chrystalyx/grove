@@ -23,11 +23,15 @@ export default function FinanceKpiCards({ kpiMetrics = [] }) {
                 {kpi.value}
               </h3>
               <div className="flex items-center gap-1.5 mt-1 text-xs">
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {kpi.change}
-                </span>
-                <span className="text-zinc-400">•</span>
-                <span className="text-zinc-400 truncate">{kpi.subtext}</span>
+                {kpi.change ? (
+                  <>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      {kpi.change}
+                    </span>
+                    {kpi.subtext && <span className="text-zinc-400">•</span>}
+                  </>
+                ) : null}
+                {kpi.subtext && <span className="text-zinc-400 truncate">{kpi.subtext}</span>}
               </div>
             </div>
           </div>

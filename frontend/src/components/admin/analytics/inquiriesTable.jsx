@@ -41,14 +41,16 @@ export default function InquiriesTable({
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800/50">
-            {kpis.totalInquiries} Submissions
+            {kpis.totalInquiries || 0} Submissions
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-xs font-bold border border-blue-200 dark:border-blue-800/50">
-            2.7% Conversion
+            {kpis.conversionRate || '0%'} Conversion
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800/50">
-            Top: Instagram (37%)
-          </span>
+          {kpis.topChannel && kpis.topChannel !== 'None' && (
+            <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800/50">
+              Top: {kpis.topChannel} ({kpis.topChannelShare || '0%'})
+            </span>
+          )}
         </div>
       </div>
 

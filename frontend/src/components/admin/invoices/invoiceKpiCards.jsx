@@ -1,5 +1,6 @@
 import React from 'react'
 import { FileText, CheckCircle2, Clock, AlertCircle } from 'lucide-react'
+import { formatRupiah } from '@/helpers'
 
 export default function InvoiceKpiCards({
   totalInvoiced = 0,
@@ -18,7 +19,7 @@ export default function InvoiceKpiCards({
           <FileText className="w-4 h-4 text-blue-500" />
         </div>
         <h3 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 mt-2">
-          Rp {totalInvoiced.toLocaleString('id-ID')}
+          {formatRupiah(totalInvoiced)}
         </h3>
       </div>
 
@@ -31,7 +32,7 @@ export default function InvoiceKpiCards({
           <CheckCircle2 className="w-4 h-4 text-emerald-500" />
         </div>
         <h3 className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 mt-2">
-          Rp {paidTotal.toLocaleString('id-ID')}
+          {formatRupiah(paidTotal)}
         </h3>
       </div>
 
@@ -44,7 +45,7 @@ export default function InvoiceKpiCards({
           <Clock className="w-4 h-4 text-amber-500" />
         </div>
         <h3 className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 mt-2">
-          Rp {pendingTotal.toLocaleString('id-ID')}
+          {formatRupiah(pendingTotal)}
         </h3>
       </div>
 
@@ -57,7 +58,7 @@ export default function InvoiceKpiCards({
           <AlertCircle className="w-4 h-4 text-rose-500" />
         </div>
         <h3 className="text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400 mt-2">
-          Rp {overdueTotal.toLocaleString('id-ID')}
+          {formatRupiah(overdueTotal)}
         </h3>
       </div>
     </div>

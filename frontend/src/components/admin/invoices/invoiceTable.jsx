@@ -1,5 +1,6 @@
 import React from 'react'
-import { Search, Eye, CheckCircle2, Clock, AlertCircle } from 'lucide-react'
+import { Search, Eye, Printer, CheckCircle2, Clock, AlertCircle } from 'lucide-react'
+import { formatRupiah } from '@/helpers'
 
 const statusTabs = [
   { id: 'all', label: 'All Invoices' },
@@ -14,6 +15,8 @@ export default function InvoiceTable({
   setActiveTab,
   searchQuery = '',
   setSearchQuery,
+  onViewInvoice,
+  onPdfInvoice,
   onSelectInvoice,
 }) {
   const filteredInvoices = invoices.filter((inv) => {
@@ -106,7 +109,7 @@ export default function InvoiceTable({
                     {inv.dueDate}
                   </td>
                   <td className="py-3.5 px-3 text-right font-mono font-bold text-zinc-900 dark:text-zinc-100">
-                    Rp {inv.amount.toLocaleString('id-ID')}
+                    {formatRupiah(inv.amount)}
                   </td>
                   <td className="py-3.5 px-3 text-center">
                     {inv.status === 'paid' && (
@@ -129,14 +132,32 @@ export default function InvoiceTable({
                     )}
                   </td>
                   <td className="py-3.5 px-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onSelectInvoice(inv)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium transition-colors text-xs cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View</span>
-                    </button>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onViewInvoice) onViewInvoice(inv)
+                          else if (onSelectInvoice) onSelectInvoice(inv)
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium transition-colors text-xs cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500"
+                        title="View invoice details"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onPdfInvoice) onPdfInvoice(inv)
+                          else if (onSelectInvoice) onSelectInvoice(inv)
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 font-medium transition-colors text-xs cursor-pointer border border-emerald-500/20 focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        title="Print or download PDF invoice"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>PDF</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

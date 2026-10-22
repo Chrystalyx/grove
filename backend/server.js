@@ -1,20 +1,66 @@
-const express = require('express');
-const cors = require('cors');
-const db = require('./config/db.js');
-require('dotenv').config();
+const express = require("express");
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
+const { db } = require("./models");
+const securityMiddleware = require("./middleware/securityMiddleware");
+const errorMiddleware = require("./middleware/errorMiddleware");
+const loggerMiddleware = require("./middleware/loggerMiddleware");
+const healthRoutes = require("./routes/healthRoutes");
+const authRoutes = require("./routes/authRoutes");
+const workspaceRoutes = require("./routes/workspaceRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const taskRoutes = require("./routes/taskRoutes");
+const financeRoutes = require("./routes/financeRoutes");
+const userRoutes = require("./routes/userRoutes");
+const calendarRoutes = require("./routes/calendarRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
+const websiteContentRoutes = require("./routes/websiteContentRoutes");
 
 const app = express();
-app.use(cors());
-app.use(express.json());
 
-(async () => {
-  try {
-    await db.sync();
-    console.log('MySQL Database Connected & Synced...');
-  } catch (error) {
-    console.error('Connection error:', error);
-  }
-})();
+// Security & Core Middlewares
+app.use(securityMiddleware["configure-Helmet"]());
+app.use(securityMiddleware["configure-Cors"]());
+app.use(securityMiddleware["configure-GeneralRateLimiter"]());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(loggerMiddleware["log-ApiRequest"]);
 
+// API Routes
+app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/admin/workspaces", workspaceRoutes);
+app.use("/api/admin/invoices", invoiceRoutes);
+app.use("/api/admin/tasks", taskRoutes);
+app.use("/api/admin/finance", financeRoutes);
+app.use("/api/admin/users", userRoutes);
+app.use("/api/admin/calendar", calendarRoutes);
+app.use("/api/admin/analytics", analyticsRoutes);
+app.use("/api/admin/website-content", websiteContentRoutes);
+
+// Error Handling Middlewares (Must be registered last)
+app.use(errorMiddleware["handle-NotFound"]);
+app.use(errorMiddleware["handle-CentralizedError"]);
+
+// Database Authentication & Server Startup
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+if (require.main === module) {
+  (async () => {
+    try {
+      await db.authenticate();
+      console.log("[Database] MySQL Connection established successfully.");
+
+      app.listen(PORT, () => {
+        console.log(`[Server] Grove Backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
+      });
+    } catch (error) {
+      console.error("[Database] Failed to connect to MySQL database:", error.message);
+      process.exit(1);
+    }
+  })();
+}
+
+// Grove Backend Server Entrypoint
+module.exports = app;
