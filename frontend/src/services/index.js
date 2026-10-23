@@ -156,6 +156,14 @@ export const userService = {
     const res = await apiClient.delete(`/admin/users/${id}`)
     return res.data
   },
+  changePassword: async (id, payload) => {
+    const res = await apiClient.put(`/admin/users/${id}/password`, payload)
+    return res.data
+  },
+  updateAvatar: async (id, avatar) => {
+    const res = await apiClient.put(`/admin/users/${id}/avatar`, { avatar })
+    return res.data
+  },
 }
 
 export const calendarService = {

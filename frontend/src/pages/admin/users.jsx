@@ -7,14 +7,17 @@ import UserFilters from '@/components/admin/users/userFilters'
 import UserTable from '@/components/admin/users/userTable'
 import UserPagination from '@/components/admin/users/userPagination'
 import UserModal from '@/components/admin/users/userModal'
+import ChangePasswordModal from '@/components/admin/users/changePasswordModal'
 import { ROLE_CONFIG } from '@/components/admin/users/userConstants'
 import { userService } from '@/services/index'
 import useApi from '@/hooks/useApi'
+import { useAuth } from '@/context/authContext'
 
 export { ROLE_CONFIG }
 
 export default function UsersPage() {
   const toast = useToast()
+  const { user: currentUser, verifySession } = useAuth()
   const { data: apiUsers, loading, error, refetch } = useApi(() => userService.getUsers({ limit: 100 }))
 
   const users = useMemo(() => {
@@ -26,7 +29,6 @@ export default function UsersPage() {
       email: u.email,
       avatar: u.avatar || '',
       role: u.role || 'Frontend Developer',
-      department: u.department || 'General',
       status: u.status || 'active',
       joinedDate: u.createdAt
         ? new Date(u.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
@@ -44,19 +46,19 @@ export default function UsersPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState(null)
   const [deletingUser, setDeletingUser] = useState(null)
+  const [passwordUser, setPasswordUser] = useState(null)
 
   const [formName, setFormName] = useState('')
   const [formEmail, setFormEmail] = useState('')
+  const [formAvatar, setFormAvatar] = useState('')
   const [formRole, setFormRole] = useState('Frontend Developer')
-  const [formDepartment, setFormDepartment] = useState('Frontend Engineering')
   const [formStatus, setFormStatus] = useState('active')
 
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
       const matchesSearch =
         user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.department.toLowerCase().includes(searchQuery.toLowerCase())
+        user.email.toLowerCase().includes(searchQuery.toLowerCase())
       const matchesRole = selectedRole === 'all' || user.role === selectedRole
       const matchesStatus = selectedStatus === 'all' || user.status === selectedStatus
       return matchesSearch && matchesRole && matchesStatus
@@ -73,8 +75,8 @@ export default function UsersPage() {
     setEditingUser(null)
     setFormName('')
     setFormEmail('')
+    setFormAvatar('')
     setFormRole('Frontend Developer')
-    setFormDepartment('Frontend Engineering')
     setFormStatus('active')
     setIsModalOpen(true)
   }
@@ -83,8 +85,8 @@ export default function UsersPage() {
     setEditingUser(user)
     setFormName(user.name)
     setFormEmail(user.email)
+    setFormAvatar(user.avatar || '')
     setFormRole(user.role)
-    setFormDepartment(user.department)
     setFormStatus(user.status)
     setIsModalOpen(true)
   }
@@ -98,19 +100,22 @@ export default function UsersPage() {
         await userService.updateUser(editingUser.id, {
           name: formName.trim(),
           email: formEmail.trim(),
+          avatar: formAvatar.trim() || null,
           role: formRole,
-          department: formDepartment.trim() || 'General Workspace',
           status: formStatus,
         })
+        if (currentUser && currentUser.id === editingUser.id && verifySession) {
+          await verifySession()
+        }
         toast.success('User updated successfully', `Profile for ${formName.trim()} has been saved.`)
       } else {
         await userService.createUser({
           username: formEmail.split('@')[0],
           name: formName.trim(),
           email: formEmail.trim(),
+          avatar: formAvatar.trim() || null,
           password: 'ChangeMe123!',
           role: formRole,
-          department: formDepartment.trim() || 'General Workspace',
           status: formStatus,
         })
         setCurrentPage(1)
@@ -136,6 +141,23 @@ export default function UsersPage() {
       refetch()
     } catch (err) {
       toast.error('Delete failed', err?.response?.data?.message || err.message)
+    }
+  }
+
+  const handleChangePassword = async ({ userId, currentPassword, newPassword, confirmPassword }) => {
+    try {
+      await userService.changePassword(userId, {
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      })
+      toast.success(
+        'Password berhasil diubah',
+        `Password untuk ${passwordUser?.name || 'pengguna'} telah diperbarui.`
+      )
+    } catch (err) {
+      toast.error('Gagal mengubah password', err?.response?.data?.message || err.message)
+      throw err
     }
   }
 
@@ -218,9 +240,11 @@ export default function UsersPage() {
 
         <UserTable
           paginatedUsers={paginatedUsers}
+          loading={loading}
           onToggleStatus={handleToggleStatus}
           onEditUser={handleOpenEditModal}
           onDeleteUser={setDeletingUser}
+          onChangePassword={setPasswordUser}
           onResetFilters={handleResetFilters}
         />
 
@@ -241,10 +265,10 @@ export default function UsersPage() {
         setFormName={setFormName}
         formEmail={formEmail}
         setFormEmail={setFormEmail}
+        formAvatar={formAvatar}
+        setFormAvatar={setFormAvatar}
         formRole={formRole}
         setFormRole={setFormRole}
-        formDepartment={formDepartment}
-        setFormDepartment={setFormDepartment}
         formStatus={formStatus}
         setFormStatus={setFormStatus}
         onSaveUser={handleSaveUser}
@@ -259,6 +283,13 @@ export default function UsersPage() {
         variant="destructive"
         onConfirm={handleDeleteUser}
         onClose={() => setDeletingUser(null)}
+      />
+
+      <ChangePasswordModal
+        isOpen={!!passwordUser}
+        user={passwordUser}
+        onClose={() => setPasswordUser(null)}
+        onSubmitPassword={handleChangePassword}
       />
     </div>
   )

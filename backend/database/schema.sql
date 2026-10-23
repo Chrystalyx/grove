@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `name` VARCHAR(100) NOT NULL,
   `email` VARCHAR(150) NOT NULL,
   `password` VARCHAR(255) NOT NULL,
-  `avatar` VARCHAR(500) DEFAULT NULL,
+  `avatar` TEXT DEFAULT NULL,
   `role` ENUM(
     'Super Admin',
     'Lead Developer',
@@ -23,7 +23,6 @@ CREATE TABLE IF NOT EXISTS `users` (
     'Frontend Developer',
     'Security Engineer'
   ) NOT NULL DEFAULT 'Frontend Developer',
-  `department` VARCHAR(100) NOT NULL DEFAULT 'Engineering',
   `status` ENUM('active', 'inactive', 'suspended') NOT NULL DEFAULT 'active',
   `joined_date` DATE NOT NULL,
   `last_active_at` DATETIME DEFAULT NULL,
