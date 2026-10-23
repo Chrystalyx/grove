@@ -97,23 +97,6 @@ export default function InvoicesPage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-16 text-sm text-zinc-500">
-        <p>Failed to load invoices: {error}</p>
-        <button type="button" onClick={refetch} className="mt-3 text-blue-600 hover:underline text-xs font-medium">Retry</button>
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -141,6 +124,7 @@ export default function InvoicesPage() {
 
       <InvoiceTable
         invoices={invoices}
+        loading={loading}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         searchQuery={searchQuery}

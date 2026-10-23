@@ -183,11 +183,36 @@ async function runE2ETests() {
         email: `e2e_${Date.now()}@grove.dev`,
         password: "TemporaryPassword123!",
         role: "Frontend Developer",
-        department: "Core Engineering",
       }),
     });
     assert.strictEqual(createUserRes.status, 201);
     const testUserId = createUserRes.body.data.id;
+
+    // Test Change Password
+    const changePassRes = await request(`/admin/users/${testUserId}/password`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        currentPassword: "TemporaryPassword123!",
+        newPassword: "BrandNewSecurePassword456!",
+        confirmPassword: "BrandNewSecurePassword456!",
+      }),
+    });
+    assert.strictEqual(changePassRes.status, 200, "Password change must succeed");
+
+    // Test Update Avatar
+    const updateAvatarRes = await request(`/admin/users/${testUserId}/avatar`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",
+      }),
+    });
+    assert.strictEqual(updateAvatarRes.status, 200, "Avatar update must succeed");
+    assert.strictEqual(
+      updateAvatarRes.body.data.avatar,
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+    );
 
     const deleteUserRes = await request(`/admin/users/${testUserId}`, {
       method: "DELETE",

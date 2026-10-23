@@ -162,9 +162,6 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Workspaces
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Manage your collaborative project studios and sprint backlogs
-          </p>
         </div>
 
         <div className="flex items-center gap-3">

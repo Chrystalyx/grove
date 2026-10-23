@@ -62,7 +62,6 @@ const authService = {
       email: user.email,
       avatar: user.avatar,
       role: user.role,
-      department: user.department,
       status: user.status,
       joinedDate: user.joinedDate,
       lastActiveAt: user.lastActiveAt,

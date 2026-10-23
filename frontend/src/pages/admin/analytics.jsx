@@ -188,9 +188,6 @@ export default function Analytics() {
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Website Analytics
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Realtime user acquisition channels, geographic telemetry, and conversion leads
-          </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -279,6 +276,7 @@ export default function Analytics() {
       {/* 6. Contact Form Submissions Table */}
       <InquiriesTable
         filteredInquiries={filteredInquiries}
+        loading={inqLoading}
         inquirySearch={inquirySearch}
         setInquirySearch={setInquirySearch}
         inquirySourceFilter={inquirySourceFilter}

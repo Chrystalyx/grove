@@ -1,3 +1,5 @@
+const path = require("path");
+const fs = require("fs");
 const { Op } = require("sequelize");
 const { db, User, Task, WorkspaceMember, Workspace } = require("../models");
 const { queryHelper, passwordHelper } = require("../helpers");
@@ -32,7 +34,6 @@ const userService = {
     limit = 10,
     role = "all",
     status = "all",
-    department = null,
     search = "",
   }) => {
     const pagination = queryHelper["extract-PaginationParams"]({ page, limit });
@@ -46,16 +47,11 @@ const userService = {
       where.status = status;
     }
 
-    if (department && department !== "all") {
-      where.department = department;
-    }
-
     if (search && search.trim()) {
       const searchFilter = queryHelper["build-SearchFilter"](search, [
         "username",
         "name",
         "email",
-        "department",
       ]);
       Object.assign(where, searchFilter);
     }
@@ -85,7 +81,6 @@ const userService = {
     email,
     password,
     role = "Frontend Developer",
-    department = "Engineering",
     status = "active",
     avatar = null,
   }) => {
@@ -130,7 +125,6 @@ const userService = {
       password: hashedPassword,
       avatar,
       role,
-      department,
       status,
       joinedDate,
     });
@@ -186,7 +180,6 @@ const userService = {
       "email",
       "password",
       "role",
-      "department",
       "status",
       "avatar",
     ];
@@ -234,6 +227,30 @@ const userService = {
       );
     }
 
+    // Handle avatar base64 upload
+    if (fieldsToUpdate.avatar) {
+      if (fieldsToUpdate.avatar.startsWith("data:image/")) {
+        const matches = fieldsToUpdate.avatar.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+        if (matches) {
+          const rawExt = matches[1].toLowerCase();
+          const ext = rawExt === "jpeg" ? "jpg" : rawExt;
+          const buffer = Buffer.from(matches[2], "base64");
+          const uploadsDir = path.join(__dirname, "../uploads/avatars");
+          if (!fs.existsSync(uploadsDir)) {
+            fs.mkdirSync(uploadsDir, { recursive: true });
+          }
+          const fileName = `avatar-${userId}-${Date.now()}.${ext}`;
+          const filePath = path.join(uploadsDir, fileName);
+          fs.writeFileSync(filePath, buffer);
+          const PORT = process.env.PORT || 5000;
+          const SERVER_URL = process.env.SERVER_URL || `http://localhost:${PORT}`;
+          fieldsToUpdate.avatar = `${SERVER_URL}/uploads/avatars/${fileName}`;
+        }
+      }
+    } else if (fieldsToUpdate.avatar === "") {
+      fieldsToUpdate.avatar = null;
+    }
+
     await user.update(fieldsToUpdate);
     return await userService["read-UserDetail"](userId);
   },
@@ -255,6 +272,48 @@ const userService = {
 
     await user.destroy();
     return { success: true, message: `User '${user.name}' deleted successfully` };
+  },
+
+  "update-UserPassword": async ({ userId, currentPassword, newPassword, confirmPassword }) => {
+    if (!currentPassword || !newPassword) {
+      const error = new Error("Current password and new password are required");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+      const error = new Error("New password and confirmation password do not match");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (newPassword.length < 8) {
+      const error = new Error("New password must be at least 8 characters long");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const user = await User.findByPk(userId);
+    if (!user) {
+      const error = new Error(`User with ID '${userId}' not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const isMatch = await passwordHelper["compare-UserPassword"](
+      currentPassword,
+      user.password
+    );
+    if (!isMatch) {
+      const error = new Error("Current password does not match");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const hashedPassword = await passwordHelper["hash-UserPassword"](newPassword);
+    await user.update({ password: hashedPassword });
+
+    return { success: true };
   },
 };
 

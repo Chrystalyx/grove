@@ -21,14 +21,13 @@ const userController = {
 
   "read-UserList": async (req, res, next) => {
     try {
-      const { page, limit, role, status, department, search } = req.query;
+      const { page, limit, role, status, search } = req.query;
 
       const result = await userService["read-UserList"]({
         page,
         limit,
         role,
         status,
-        department,
         search,
       });
 
@@ -54,7 +53,6 @@ const userController = {
         email,
         password,
         role,
-        department,
         status,
         avatar,
       } = req.body;
@@ -65,7 +63,6 @@ const userController = {
         email,
         password,
         role,
-        department,
         status,
         avatar,
       });
@@ -135,6 +132,51 @@ const userController = {
           responseHelper["format-SuccessResponse"](
             result,
             "User deleted successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  "update-UserPassword": async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const { currentPassword, newPassword, confirmPassword } = req.body;
+
+      await userService["update-UserPassword"]({
+        userId: id,
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      });
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            null,
+            "Password updated successfully"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  "update-UserAvatar": async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const { avatar } = req.body;
+
+      const updatedUser = await userService["update-User"](id, { avatar });
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            updatedUser,
+            "Profile picture updated successfully"
           )
         );
     } catch (err) {

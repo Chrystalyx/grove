@@ -194,9 +194,6 @@ export default function FinancePage() {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Finance & Cash Flow
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Operational cash ledger, expense breakdown, and revenue reconciliation
-          </p>
         </div>
 
         {/* Action Controls */}
@@ -264,6 +261,7 @@ export default function FinancePage() {
         setTransactionSearch={setTransactionSearch}
         categoryFilter={categoryFilter}
         setCategoryFilter={setCategoryFilter}
+        loading={txLoading}
       />
 
       {/* Add Expense Modal */}

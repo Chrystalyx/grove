@@ -38,6 +38,18 @@ router.put(
   userController["update-User"]
 );
 
+router.put(
+  "/:id/password",
+  authMiddleware["authorize-UserRole"]("Super Admin"),
+  userController["update-UserPassword"]
+);
+
+router.put(
+  "/:id/avatar",
+  authMiddleware["authorize-UserRole"]("Super Admin"),
+  userController["update-UserAvatar"]
+);
+
 router.delete(
   "/:id",
   authMiddleware["authorize-UserRole"]("Super Admin"),

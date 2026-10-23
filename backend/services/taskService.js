@@ -46,7 +46,7 @@ const taskService = {
         {
           model: User,
           as: "assignee",
-          attributes: ["id", "username", "name", "email", "avatar", "department"],
+          attributes: ["id", "username", "name", "email", "avatar"],
         },
         {
           model: TaskComment,
@@ -79,7 +79,6 @@ const taskService = {
             name: t.assignee.name,
             email: t.assignee.email,
             avatar: t.assignee.avatar,
-            department: t.assignee.department,
           }
         : null,
       commentsCount: (t.comments || []).length,
@@ -188,7 +187,7 @@ const taskService = {
         {
           model: User,
           as: "assignee",
-          attributes: ["id", "username", "name", "email", "avatar", "department"],
+          attributes: ["id", "username", "name", "email", "avatar"],
         },
         {
           model: TaskComment,
