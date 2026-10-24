@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAnimationFrame } from 'motion/react'
 import {
   Logo01,
@@ -15,16 +16,17 @@ import { Container } from './shared'
 
 const BEAM_DURATION = 14 // 14 seconds for a calm, graceful perimeter loop
 
-// Multi-layer comet beam segments creating the color gradient AND gradual tail fade-out
+// Multi-layer comet beam segments matching Grove brand palette (Forest Green -> Emerald -> Vibrant Lime)
 const BEAM_LAYERS = [
-  { length: 8.0, color: '#9333ea', opacity: 0.22 }, // Farthest tail (faded purple)
-  { length: 6.0, color: '#a855f7', opacity: 0.35 }, // Mid tail (purple)
-  { length: 4.2, color: '#c084fc', opacity: 0.50 }, // Body transition (violet)
-  { length: 2.4, color: '#fb923c', opacity: 0.75 }, // Front body (warm peach)
-  { length: 1.0, color: '#ffaa40', opacity: 1.00 }, // Head tip (bright gold orange)
+  { length: 8.5, color: '#0f2f24', opacity: 0.20 }, // Farthest tail (deep forest)
+  { length: 6.5, color: '#17402f', opacity: 0.35 }, // Mid tail (forest soft)
+  { length: 4.5, color: '#059669', opacity: 0.55 }, // Body transition (emerald)
+  { length: 2.5, color: '#10b981', opacity: 0.80 }, // Front body (bright mint emerald)
+  { length: 1.0, color: '#a3e635', opacity: 1.00 }, // Head tip (vibrant brand lime)
 ]
 
-export default function LogoCloud() {
+export default function LogoCloud({ text }) {
+  const { t } = useTranslation()
   const cardRef = useRef(null)
   const textRef = useRef(null)
   const waveSpanRef = useRef(null)
@@ -131,13 +133,13 @@ export default function LogoCloud() {
           <div className="absolute inset-x-0 top-0 z-20 flex -translate-y-1/2 items-center justify-center px-4 sm:px-10">
             <p
               ref={textRef}
-              className="bg-white px-4 text-center text-xs font-medium tracking-tight text-zinc-700 select-none sm:text-sm"
+              className="bg-white px-4 text-center text-xs font-semibold tracking-tight text-forest/85 select-none sm:text-sm"
             >
               <span
                 ref={waveSpanRef}
                 style={{
                   backgroundImage:
-                    'linear-gradient(90deg, currentColor 0%, currentColor 38%, #ffaa40 46%, #9c40ff 50%, #ffaa40 54%, currentColor 62%, currentColor 100%)',
+                    'linear-gradient(90deg, currentColor 0%, currentColor 36%, #10b981 44%, #a3e635 50%, #10b981 56%, currentColor 64%, currentColor 100%)',
                   backgroundSize: '250% 100%',
                   backgroundRepeat: 'no-repeat',
                   backgroundClip: 'text',
@@ -146,8 +148,7 @@ export default function LogoCloud() {
                   backgroundPosition: '95% center',
                 }}
               >
-                Trusted by 1000+ companies{' '}
-                <span className="max-sm:hidden">around the world</span>
+                {text || t('logoCloud.tagline', 'Trusted by selected partners & clients')}
               </span>
             </p>
           </div>

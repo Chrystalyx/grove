@@ -138,18 +138,41 @@ export default function Navbar() {
   const megaTimeoutRef = useRef(null)
 
   const links = [
-    { id: 'services', label: t('nav.services'), hasMega: true },
-    { id: 'projects', label: t('nav.projects') },
-    { id: 'process', label: t('nav.process') },
-    { id: 'testimonials', label: t('nav.testimonials') },
-    { id: 'faq', label: t('nav.faq') },
+    { id: 'home', label: t('nav.home', isId ? 'Beranda' : 'Home') },
+    { id: 'services', label: t('nav.services', isId ? 'Layanan' : 'Services'), hasMega: true },
+    { id: 'projects', label: t('nav.projects', isId ? 'Proyek' : 'Projects') },
+    { id: 'contact', label: t('nav.contact', isId ? 'Hubungi Kami' : 'Contact') },
   ]
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24)
+      const hash = (window.location.hash || '').toLowerCase()
+      if ((hash === '#home' || hash === '') && window.scrollY < 320) {
+        setActive('home')
+      }
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const syncActiveRoute = () => {
+      const hash = (window.location.hash || '').toLowerCase()
+      if (hash === '#projects' || hash === '#portfolio' || hash.startsWith('#projects/') || hash.startsWith('#portfolio/')) {
+        setActive('projects')
+      } else if (hash === '#contact' || hash.startsWith('#contact')) {
+        setActive('contact')
+      } else if (hash === '#home' || hash === '') {
+        if (window.scrollY < 320) {
+          setActive('home')
+        }
+      }
+    }
+    syncActiveRoute()
+    window.addEventListener('hashchange', syncActiveRoute)
+    return () => window.removeEventListener('hashchange', syncActiveRoute)
   }, [])
 
   // Slide the bar in on load + scroll-spy for the active link
@@ -163,16 +186,20 @@ export default function Navbar() {
         delay: 0.15,
       })
 
-      links.forEach(({ id }) => {
-        const section = document.getElementById(id)
-        if (!section) return
+      const servicesSection = document.getElementById('services')
+      if (servicesSection) {
         ScrollTrigger.create({
-          trigger: section,
+          trigger: servicesSection,
           start: 'top 45%',
           end: 'bottom 45%',
-          onToggle: (self) => self.isActive && setActive(id),
+          onToggle: (self) => {
+            const h = (window.location.hash || '').toLowerCase()
+            if (self.isActive && (h === '#home' || h === '')) {
+              setActive('services')
+            }
+          },
         })
-      })
+      }
     },
     rootRef,
   )
@@ -190,9 +217,35 @@ export default function Navbar() {
   const go = (id) => {
     setOpen(false)
     setMegaOpen(false)
+
+    if (id === 'projects') {
+      window.location.hash = '#projects'
+      window.scrollTo(0, 0)
+      setActive('projects')
+      return
+    }
+
+    if (id === 'contact') {
+      window.location.hash = '#contact'
+      window.scrollTo(0, 0)
+      setActive('contact')
+      return
+    }
+
+    if (id === 'home') {
+      if (window.location.hash && window.location.hash !== '#home' && window.location.hash !== '') {
+        window.location.hash = '#home'
+        window.scrollTo(0, 0)
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      setActive('home')
+      return
+    }
+
     if (window.location.hash && window.location.hash !== '#home' && window.location.hash !== '') {
       window.location.hash = '#home'
-      setTimeout(() => scrollToSection(id), 120)
+      setTimeout(() => scrollToSection(id), 140)
       return
     }
     scrollToSection(id)
