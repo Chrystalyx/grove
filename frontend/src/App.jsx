@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import AdminLayout from '@/pages/layouts/adminLayouts'
 import LoginPage from '@/pages/auth/login'
-import { LandingPage, ContactUs, ProjectPage } from '@/pages/user'
+import { LandingPage, ContactUs, ProjectPage, ProjectsPage } from '@/pages/user'
 import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
 import { AuthProvider, useAuth } from '@/context/authContext'
@@ -14,6 +14,7 @@ function resolveRoute() {
   if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
   if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
   if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
+  if (hash === '#projects' || hash === '#portfolio' || hash.startsWith('#projects/') || hash.startsWith('#projects?') || hash.startsWith('#portfolio/')) return 'projects'
   if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
   if (hash === '#admin' || hash.startsWith('#admin/') || hash.startsWith('#admin?')) return 'admin'
 
@@ -82,6 +83,10 @@ function AppContent() {
 
   if (currentRoute === 'project') {
     return <ProjectPage />
+  }
+
+  if (currentRoute === 'projects') {
+    return <ProjectsPage />
   }
 
   if (currentRoute === 'login') {

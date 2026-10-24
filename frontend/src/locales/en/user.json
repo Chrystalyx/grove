@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Home",
     "services": "Services",
     "projects": "Projects",
     "process": "Process",
@@ -45,6 +46,9 @@
     "badgeTitle": "Certified Cloud & AI Specialists",
     "badgeDesc": "Driving measurable ROI for modern businesses.",
     "cta": "Learn More About Us"
+  },
+  "logoCloud": {
+    "tagline": "Trusted by selected partners & clients"
   },
   "services": {
     "eyebrow": "What We Do",

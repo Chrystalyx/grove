@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Beranda",
     "services": "Layanan",
     "projects": "Proyek",
     "process": "Proses",
@@ -45,6 +46,9 @@
     "badgeTitle": "Spesialis Cloud & AI Tersertifikasi",
     "badgeDesc": "Menghasilkan ROI nyata dan terukur untuk bisnis modern.",
     "cta": "Pelajari Lebih Lanjut"
+  },
+  "logoCloud": {
+    "tagline": "Dipercaya oleh partner & klien terpilih"
   },
   "services": {
     "eyebrow": "Layanan Kami",

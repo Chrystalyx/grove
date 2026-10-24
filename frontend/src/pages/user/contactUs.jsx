@@ -3,9 +3,10 @@ import { useEffect, useRef, useState, useCallback } from "react"
 import { motion } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
-import { ArrowLeft, ArrowRight, Mail, Phone, Headphones } from "lucide-react"
+import { ArrowRight, Mail, Phone, Headphones } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import LanguageSwitcher from "@/components/user/languageSwitcher"
+import { PillButton } from "@/components/user/shared"
+import UserLayout from "@/pages/layouts/userLayouts"
 import * as d3 from "d3"
 import { feature } from "topojson-client"
 
@@ -704,8 +705,8 @@ export function ContactWithGlobe({
                   }}
                   className="group flex items-center gap-3 w-fit text-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-200"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 group-hover:border-rose-300 dark:group-hover:border-rose-500/40 group-hover:bg-rose-50 dark:group-hover:bg-rose-500/10 flex items-center justify-center shrink-0 transition-all duration-200">
-                    <Icon className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors duration-200" />
+                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 group-hover:border-emerald-400 dark:group-hover:border-emerald-500/40 group-hover:bg-emerald-50/80 dark:group-hover:bg-emerald-500/10 flex items-center justify-center shrink-0 transition-all duration-200">
+                    <Icon className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 group-hover:text-forest dark:group-hover:text-emerald-400 transition-colors duration-200" />
                   </div>
                   {label}
                 </motion.a>
@@ -721,7 +722,7 @@ export function ContactWithGlobe({
                 strokeWidth={0.6}
                 graticuleOpacity={0.12}
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-zinc-50 dark:from-zinc-950 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-white to-transparent" />
             </div>
           </motion.div>
 
@@ -744,7 +745,7 @@ export function ContactWithGlobe({
             <FormDots />
 
             {submitted ? (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-center text-sm font-medium text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center text-sm font-medium text-forest dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                 {t('contactPage.success')}
               </div>
             ) : (
@@ -762,7 +763,7 @@ export function ContactWithGlobe({
                         setFormData((prev) => ({ ...prev, name: e.target.value }))
                       }
                       placeholder="John Doe"
-                      className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-rose-400 dark:focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/10 transition-all duration-200"
+                      className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20 transition-all duration-200"
                     />
                   </div>
                   <div className="flex flex-col gap-2">
@@ -776,7 +777,7 @@ export function ContactWithGlobe({
                         setFormData((prev) => ({ ...prev, company: e.target.value }))
                       }
                       placeholder="Grove Studio"
-                      className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-rose-400 dark:focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/10 transition-all duration-200"
+                      className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20 transition-all duration-200"
                     />
                   </div>
                 </div>
@@ -793,7 +794,7 @@ export function ContactWithGlobe({
                       setFormData((prev) => ({ ...prev, email: e.target.value }))
                     }
                     placeholder="support@grove.id"
-                    className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-rose-400 dark:focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/10 transition-all duration-200"
+                    className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20 transition-all duration-200"
                   />
                 </div>
 
@@ -809,17 +810,17 @@ export function ContactWithGlobe({
                     }
                     placeholder="Type your message here..."
                     rows={4}
-                    className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-rose-400 dark:focus:border-rose-500/50 focus:ring-2 focus:ring-rose-500/10 resize-none transition-all duration-200"
+                    className="w-full bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20 resize-none transition-all duration-200"
                   />
                 </div>
 
-                <Button
+                <PillButton
                   type="submit"
-                  className="w-fit h-11 px-8 rounded-xl font-semibold text-sm bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 group"
+                  tone="dark"
+                  className="w-fit cursor-pointer"
                 >
                   {t('contactPage.submit')}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Button>
+                </PillButton>
               </form>
             )}
           </motion.div>
@@ -832,29 +833,16 @@ export function ContactWithGlobe({
 export default function ContactUs() {
   const { t } = useTranslation()
 
-  return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white antialiased">
-      <header className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/80">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <a
-            href="#home"
-            className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
-          >
-            <ArrowLeft className="size-4" />
-            {t('contactPage.backToHome')}
-          </a>
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              {t('contactPage.supportLabel')}
-            </span>
-          </div>
-        </div>
-      </header>
+  useEffect(() => {
+    document.title = 'Contact Us — Grove'
+    window.scrollTo(0, 0)
+  }, [])
 
-      <main>
-        <ContactWithGlobe />
+  return (
+    <UserLayout showFooter={false}>
+      <main className="relative min-h-[calc(100vh-80px)] bg-white pt-24 pb-16 sm:pt-32 sm:pb-24">
+        <ContactWithGlobe className="bg-transparent py-4 sm:py-8" />
       </main>
-    </div>
+    </UserLayout>
   )
 }
