@@ -1,0 +1,8 @@
+export { default as Hero } from './hero'
+export { default as AboutUs } from './aboutUs'
+export { default as LogoCloud } from './logoCloud'
+export { default as Services } from './services'
+export { default as Estimate } from './estimate'
+export { default as Process } from './process'
+export { default as Testimonials } from './testimonials'
+export { default as Faq } from './faq'

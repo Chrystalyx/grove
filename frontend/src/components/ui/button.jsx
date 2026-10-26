@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva } from "class-variance-authority";
 import { cn } from "cn"
@@ -43,14 +44,22 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  asChild = false,
+  children,
+  render,
   ...props
 }) {
+  const mergedRender = render || (asChild && React.isValidElement(children) ? children : undefined)
+
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      render={mergedRender}
       {...props}
-    />
+    >
+      {mergedRender ? undefined : children}
+    </ButtonPrimitive>
   )
 }
 

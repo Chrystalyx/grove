@@ -3,19 +3,19 @@
     "home": "Home",
     "services": "Services",
     "projects": "Projects",
+    "blog": "Blog",
     "process": "Process",
     "testimonials": "Testimonials",
     "faq": "FAQ",
     "contact": "Contact Us",
     "menu": "Menu",
-    "megaMenu": {
-      "companyServices": "Company Services",
-      "industries": "Industries",
-      "dontHesitate": "Don't Hesitate to Collaborate with Us",
-      "contactUs": "Contact us",
-      "alwaysHere": "Always Here to Support You",
-      "letsTalk": "Let's Talk",
-      "viewAllIndustries": "View All Industries"
+    "servicesDropdown": {
+      "webTitle": "Web Development",
+      "webDesc": "Scalable web apps, SaaS platforms & cloud architectures.",
+      "mobileTitle": "Mobile Apps",
+      "mobileDesc": "Seamless native-quality iOS & Android digital experiences.",
+      "viewAll": "Explore Services",
+      "consultPrompt": "Need a tailored solution? Let's discuss your project."
     }
   },
   "hero": {
@@ -52,10 +52,16 @@
   },
   "services": {
     "eyebrow": "What We Do",
-    "title": "Full-Cycle Digital Engineering Tailored to Your Needs",
-    "subtitle": "Comprehensive solutions from concept discovery through cloud deployment and ongoing optimization.",
+    "title": "Full-Cycle Engineering Tailored to Your Core Products",
+    "subtitle": "We focus deeply on two core engineering disciplines: high-performance web applications and native-quality mobile products built for long-term scale.",
+    "keyCapabilities": "Key Capabilities",
+    "techEcosystem": "Tech Stack Ecosystem",
+    "consultWeb": "Consult Web Project",
+    "consultMobile": "Consult Mobile Project",
     "learnMore": "Learn more",
-    "ctaBanner": "Need a tailored solution? Let's talk about your technical architecture."
+    "ctaBannerTitle": "Ready to build your next web or mobile breakthrough?",
+    "ctaBannerSubtitle": "Schedule a 30-minute discovery session with our engineering leads to blueprint your product architecture.",
+    "ctaBannerButton": "Start Project Discussion"
   },
   "portfolio": {
     "eyebrow": "Featured Work",
@@ -132,7 +138,8 @@
   },
   "projectPage": {
     "home": "Home",
-    "portfolio": "Portfolio",
+    "projects": "Projects",
+    "portfolio": "Projects",
     "project": "Project",
     "title": "Explore Our Work Across Industries and Mediums",
     "industry": "Industry",
