@@ -1,6 +1,6 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { scrollToSection } from '../animations'
+import { scrollToSection } from '@/components/user/animations'
 
 function goHome(sectionId) {
   window.location.hash = '#home'
@@ -28,10 +28,13 @@ export default function ProjectHeader({ description }) {
           <li>
             <button
               type="button"
-              onClick={() => goHome('projects')}
+              onClick={() => {
+                window.location.hash = '#projects'
+                window.scrollTo(0, 0)
+              }}
               className="cursor-pointer transition-colors hover:text-forest"
             >
-              {t('projectPage.portfolio', 'Portfolio')}
+              {t('projectPage.projects', 'Projects')}
             </button>
           </li>
           <ArrowLeftRight className="size-3 text-forest/30" aria-hidden="true" />

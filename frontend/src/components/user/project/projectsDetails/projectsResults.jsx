@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { DotPattern, PillButton } from '../shared'
+import { DotPattern, PillButton } from '@/components/user/shared'
 
 /** Renders `**highlight**` markers as bold text. */
 function RichText({ text }) {

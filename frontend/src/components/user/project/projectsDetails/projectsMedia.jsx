@@ -1,4 +1,4 @@
-import { RemoteImage } from '../shared'
+import { RemoteImage } from '@/components/user/shared'
 
 /** Two supporting images shown side by side. */
 export default function ProjectMedia({ title, images }) {

@@ -1,8 +1,8 @@
 import { MessageCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { faqs, heroAvatars } from './landingData'
-import { scrollToSection } from './animations'
-import { Container, DotPattern, PillButton, SectionHeading } from './shared'
+import { faqs, heroAvatars } from '@/components/user/landingData'
+import { scrollToSection } from '@/components/user/animations'
+import { Container, DotPattern, PillButton, SectionHeading } from '@/components/user/shared'
 import {
   Accordion,
   AccordionContent,

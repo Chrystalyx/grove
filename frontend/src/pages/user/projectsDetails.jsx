@@ -3,20 +3,20 @@ import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
 import { startSmoothScroll } from '@/components/user'
 import {
-  ProjectHeader,
-  ProjectGallery,
-  ProjectOverview,
-  ProjectMedia,
-  ProjectResults,
-  ProjectFooterNav,
-} from '@/components/user/project'
+  ProjectsHeader,
+  ProjectsGallery,
+  ProjectsOverview,
+  ProjectsMedia,
+  ProjectsResults,
+  ProjectsFooterNav,
+} from '@/components/user/project/projectsDetails'
 import { Container, PillButton } from '@/components/user/shared'
 import {
   DEFAULT_PROJECT_SLUG,
   getAdjacentProjects,
   getProjectBySlug,
 } from '@/data/projects'
-import UserLayout from '@/pages/layouts/userLayouts'
+import UserLayout from '@/components/user/layouts/userLayouts'
 
 /** Reads the slug from `#project/<slug>` or `#/project/<slug>` and follows hash changes. */
 function useProjectSlug() {
@@ -57,7 +57,7 @@ function ProjectNotFound() {
   )
 }
 
-export default function ProjectPage() {
+export default function ProjectsDetailsPage() {
   const slug = useProjectSlug()
   const project = getProjectBySlug(slug)
 
@@ -92,22 +92,22 @@ export default function ProjectPage() {
             // whenever the user moves to another project.
             <div key={project.slug} className="space-y-20 sm:space-y-24 lg:space-y-28">
               <div className="space-y-10 sm:space-y-12">
-                <ProjectHeader description={project.description} />
-                <ProjectGallery
+                <ProjectsHeader description={project.description} />
+                <ProjectsGallery
                   title={project.title}
                   images={project.images}
                   info={project.info}
                 />
               </div>
 
-              <ProjectOverview
+              <ProjectsOverview
                 title={project.title}
                 category={project.category}
                 about={project.about}
               />
-              <ProjectMedia title={project.title} images={project.gallery} />
-              <ProjectResults results={project.results} />
-              <ProjectFooterNav
+              <ProjectsMedia title={project.title} images={project.gallery} />
+              <ProjectsResults results={project.results} />
+              <ProjectsFooterNav
                 tags={project.tags}
                 {...getAdjacentProjects(project.slug)}
               />

@@ -19,6 +19,7 @@ import TimePicker from '@/components/ui/timePicker'
 import { calendarService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useToast } from '@/context/toastContext'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const DAYS_OF_WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
@@ -456,9 +457,8 @@ export default function CalendarPage() {
 
       {/* Loading bar */}
       {loading && events.length === 0 && (
-        <div className="flex items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-6 h-6 text-blue-500 animate-spin mr-2" />
-          <span className="text-sm text-zinc-500">Loading events...</span>
+        <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <LiquidWaveSpinner size="md" words={["Loading schedule...", "Syncing events..."]} />
         </div>
       )}
 

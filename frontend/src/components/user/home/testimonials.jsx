@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { testimonials } from './landingData'
-import { gsap, useGsap } from './animations'
-import { Container, RemoteImage, SectionHeading } from './shared'
+import { testimonials } from '@/components/user/landingData'
+import { gsap, useGsap } from '@/components/user/animations'
+import { Container, RemoteImage, SectionHeading } from '@/components/user/shared'
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import { cn } from '@/lib/utils'
 

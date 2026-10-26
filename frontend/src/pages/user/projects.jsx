@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
 import { startSmoothScroll } from '@/components/user'
 import { Container } from '@/components/user/shared'
-import UserLayout from '@/pages/layouts/userLayouts'
+import UserLayout from '@/components/user/layouts/userLayouts'
 import { projects as registeredProjects } from '@/data/projects'
 import { cn } from '@/lib/utils'
 
@@ -208,7 +208,7 @@ export default function ProjectsPage() {
                 Home
               </a>
               <span className="text-forest/35">→</span>
-              <span className="font-semibold text-forest">Portfolio</span>
+              <span className="font-semibold text-forest">Projects</span>
             </nav>
 
             {/* Header Content */}

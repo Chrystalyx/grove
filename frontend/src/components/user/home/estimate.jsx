@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Sparkles, CheckCircle2, Cpu, Terminal, Layers, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Container, SectionHeading } from './shared'
+import { Container, SectionHeading } from '@/components/user/shared'
 import PromptBox from '@/components/ui/promptBox'
 
 // Curated tech stack mentions for the prompt box

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { ArrowRight, Mail, Phone, Headphones } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PillButton } from "@/components/user/shared"
-import UserLayout from "@/pages/layouts/userLayouts"
+import UserLayout from '@/components/user/layouts/userLayouts'
 import * as d3 from "d3"
 import { feature } from "topojson-client"
 

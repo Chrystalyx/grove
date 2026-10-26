@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import logoGrove from '@/assets/Logo_Grove.png'
-import { scrollToSection } from './animations'
+import { scrollToSection } from '@/components/user/animations'
 
 const PRESETS = {
   evergreen: {
@@ -53,6 +53,7 @@ const DEFAULT_COLUMNS = [
       { label: 'Home', href: '#home' },
       { label: 'Services', href: '#services' },
       { label: 'Projects', href: '#projects', badge: 'New' },
+      { label: 'Blog', href: '#blog' },
       { label: 'Contact', href: '#contact' },
     ],
   },
@@ -719,12 +720,12 @@ export function RidgelineDitherFooter({
         return
       }
 
-      if (targetId === 'services') {
+      if (targetId === 'services' || targetId === 'service-web' || targetId === 'service-mobile') {
         if (window.location.hash !== '#home' && window.location.hash !== '') {
           window.location.hash = '#home'
-          setTimeout(() => scrollToSection('services'), 140)
+          setTimeout(() => scrollToSection(targetId), 140)
         } else {
-          scrollToSection('services')
+          scrollToSection(targetId)
         }
         return
       }
@@ -907,10 +908,8 @@ export default function Footer() {
     {
       title: t('footer.colServices', isId ? 'Layanan' : 'Services'),
       links: [
-        { label: 'Web Development', href: '#services' },
-        { label: 'Mobile Apps', href: '#services' },
-        { label: 'Cloud & DevOps', href: '#services' },
-        { label: 'AI & Automation', href: '#services' },
+        { label: 'Web Development', href: '#service-web' },
+        { label: 'Mobile Apps', href: '#service-mobile' },
       ],
     },
     {

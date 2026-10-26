@@ -13,6 +13,7 @@ import {
 import { useToast } from '@/context/toastContext'
 import { websiteContentService } from '@/services/index'
 import useApi from '@/hooks/useApi'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const CONTENT_CONFIG = {
   'content-hero': {
@@ -365,9 +366,8 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
       </div>
 
       {loading && (
-        <div className="flex items-center justify-center p-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-5 h-5 text-blue-500 animate-spin mr-2" />
-          <span className="text-sm text-zinc-500">Loading CMS contents from database...</span>
+        <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <LiquidWaveSpinner size="md" words={["Loading CMS contents...", "Syncing database..."]} />
         </div>
       )}
 

@@ -12,6 +12,7 @@ import { ROLE_CONFIG } from '@/components/admin/users/userConstants'
 import { userService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useAuth } from '@/context/authContext'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 export { ROLE_CONFIG }
 
@@ -182,8 +183,8 @@ export default function UsersPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="flex items-center justify-center p-12">
+        <LiquidWaveSpinner size="md" words={["Loading user data...", "Preparing directory..."]} />
       </div>
     )
   }

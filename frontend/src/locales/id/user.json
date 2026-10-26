@@ -3,19 +3,19 @@
     "home": "Beranda",
     "services": "Layanan",
     "projects": "Proyek",
+    "blog": "Blog",
     "process": "Proses",
     "testimonials": "Testimoni",
     "faq": "FAQ",
     "contact": "Hubungi Kami",
     "menu": "Menu",
-    "megaMenu": {
-      "companyServices": "Layanan Perusahaan",
-      "industries": "Industri",
-      "dontHesitate": "Jangan Ragu Berkolaborasi dengan Kami",
-      "contactUs": "Hubungi kami",
-      "alwaysHere": "Selalu Siap Mendukung Anda",
-      "letsTalk": "Konsultasi",
-      "viewAllIndustries": "Lihat Semua Industri"
+    "servicesDropdown": {
+      "webTitle": "Pengembangan Web",
+      "webDesc": "Aplikasi web berkinerja tinggi, platform SaaS & arsitektur cloud.",
+      "mobileTitle": "Aplikasi Mobile",
+      "mobileDesc": "Pengalaman aplikasi mobile native untuk platform iOS & Android.",
+      "viewAll": "Jelajahi Layanan",
+      "consultPrompt": "Butuh solusi khusus? Diskusikan proyek Anda bersama tim kami."
     }
   },
   "hero": {
@@ -52,10 +52,16 @@
   },
   "services": {
     "eyebrow": "Layanan Kami",
-    "title": "Rekayasa Digital Lengkap yang Disesuaikan dengan Kebutuhan Anda",
-    "subtitle": "Solusi menyeluruh mulai dari penemuan konsep hingga implementasi cloud dan optimasi berkelanjutan.",
+    "title": "Rekayasa Perangkat Lunak Terfokus untuk Produk Digital Unggulan",
+    "subtitle": "Kami berfokus mendalam pada dua pilar rekayasa utama: platform web berkinerja tinggi dan aplikasi mobile berstandar native yang siap bertumbuh jangka panjang.",
+    "keyCapabilities": "Kapabilitas Utama",
+    "techEcosystem": "Ekosistem Teknologi",
+    "consultWeb": "Konsultasi Proyek Web",
+    "consultMobile": "Konsultasi Proyek Mobile",
     "learnMore": "Pelajari selengkapnya",
-    "ctaBanner": "Butuh solusi kustom? Diskusikan arsitektur teknis Anda bersama tim ahli kami."
+    "ctaBannerTitle": "Siap mewujudkan produk web atau mobile impian Anda?",
+    "ctaBannerSubtitle": "Jadwalkan sesi diskusi teknis 30 menit bersama lead engineer kami untuk merancang arsitektur produk Anda.",
+    "ctaBannerButton": "Mulai Diskusi Proyek"
   },
   "portfolio": {
     "eyebrow": "Portofolio Pilihan",
@@ -132,7 +138,8 @@
   },
   "projectPage": {
     "home": "Beranda",
-    "portfolio": "Portofolio",
+    "projects": "Proyek",
+    "portfolio": "Proyek",
     "project": "Proyek",
     "title": "Jelajahi Karya Kami di Berbagai Industri dan Media",
     "industry": "Industri",

@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { processSteps } from './landingData'
-import { gsap, useGsap } from './animations'
-import { Container, PillButton, SectionHeading } from './shared'
+import { processSteps } from '@/components/user/landingData'
+import { gsap, useGsap } from '@/components/user/animations'
+import { Container, PillButton, SectionHeading } from '@/components/user/shared'
 import { cn } from '@/lib/utils'
 
 export default function Process() {

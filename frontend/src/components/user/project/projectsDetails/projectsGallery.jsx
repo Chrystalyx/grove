@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { RemoteImage } from '../shared'
+import { RemoteImage } from '@/components/user/shared'
 import { cn } from '@/lib/utils'
 
 function ArrowButton({ direction, onClick, label }) {

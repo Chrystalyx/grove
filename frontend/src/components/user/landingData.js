@@ -90,44 +90,88 @@ export const features = [
 
 export const services = [
   {
+    id: 'web-development',
+    anchor: 'service-web',
+    badge: 'Full-Stack & Cloud Architecture',
+    badgeId: 'Full-Stack & Arsitektur Cloud',
     icon: Code2,
+    number: '01',
     title: 'Web Development',
-    text: 'Fast, accessible web platforms engineered on modern stacks and built to scale.',
+    titleId: 'Pengembangan Web',
+    tagline: 'Scalable Web Platforms, SaaS & Cloud Systems',
+    taglineId: 'Platform Web Skalabel, SaaS & Arsitektur Cloud',
+    text: 'Enterprise-grade web applications, SaaS platforms, and modern portals engineered with headless architecture, sub-second rendering, resilient cloud backends, and strict accessibility standards.',
+    textId: 'Aplikasi web enterprise, platform SaaS, dan portal modern yang dirancang dengan arsitektur headless, performa loading sub-detik, backend cloud tangguh, dan standar aksesibilitas tinggi.',
+    capabilities: [
+      {
+        title: 'Modern Frontend & SPAs',
+        titleId: 'Frontend Modern & SPAs',
+        desc: 'Next.js & React with lightning-fast SSR, SSG and fluid micro-interactions.',
+        descId: 'Next.js & React dengan SSR/SSG instan serta animasi mikro yang responsif.',
+      },
+      {
+        title: 'Scalable APIs & Microservices',
+        titleId: 'API & Microservices Skalabel',
+        desc: 'Resilient Node.js, Go/Python REST & GraphQL APIs engineered for high transaction volume.',
+        descId: 'Arsitektur REST & GraphQL berkinerja tinggi yang siap menangani lonjakan transaksi.',
+      },
+      {
+        title: 'Cloud-Native & DevOps',
+        titleId: 'Arsitektur Cloud & DevOps',
+        desc: 'Automated CI/CD pipelines, Docker, Kubernetes, and distributed PostgreSQL databases.',
+        descId: 'Pipeline CI/CD otomatis, containerization Docker/K8s, dan database terdistribusi.',
+      },
+      {
+        title: 'Speed, SEO & Security',
+        titleId: 'Kecepatan, SEO & Keamanan',
+        desc: 'Sub-second Core Web Vitals, enterprise OWASP compliance, and end-to-end data encryption.',
+        descId: 'Skor Core Web Vitals optimal, kepatuhan OWASP, dan perlindungan enkripsi data.',
+      },
+    ],
+    techStack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'Docker', 'AWS'],
+    metric: { value: '99.9%', label: 'Uptime & Reliability', labelId: 'Uptime & Keandalan' },
   },
   {
+    id: 'mobile-apps',
+    anchor: 'service-mobile',
+    badge: 'Cross-Platform & Native Engine',
+    badgeId: 'Cross-Platform & Standar Native',
     icon: Smartphone,
+    number: '02',
     title: 'Mobile Apps',
-    text: 'Native-quality iOS and Android experiences from one maintainable codebase.',
-  },
-  {
-    icon: Palette,
-    title: 'UI/UX Design',
-    text: 'Research-led interfaces and design systems that users love and teams can extend.',
-  },
-  {
-    icon: Cloud,
-    title: 'Cloud & DevOps',
-    text: 'Resilient infrastructure, CI/CD and observability that keep releases boringly safe.',
-  },
-  {
-    icon: Bot,
-    title: 'AI & Automation',
-    text: 'Practical AI copilots and workflow automation that remove repetitive work.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Cybersecurity',
-    text: 'Threat modeling, audits and zero-trust architecture to protect what matters.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Data & Analytics',
-    text: 'Pipelines and dashboards that turn raw data into decisions you can trust.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'IT Consulting',
-    text: 'Roadmaps, architecture reviews and fractional CTO guidance for growing teams.',
+    titleId: 'Aplikasi Mobile',
+    tagline: 'Native-Quality iOS & Android Mobile Experiences',
+    taglineId: 'Aplikasi Mobile iOS & Android Berkualitas Native',
+    text: 'End-to-end mobile applications with fluid 60fps animations, intuitive gesture-driven UX, offline-first synchronization, and hardware-level performance across iOS and Android.',
+    textId: 'Aplikasi mobile lengkap dengan animasi 60fps mulus, UX berbasis gestur intuitif, sinkronisasi data offline-first, dan performa tinggi di ekosistem iOS & Android.',
+    capabilities: [
+      {
+        title: 'Cross-Platform & Native Engine',
+        titleId: 'Cross-Platform & Performa Native',
+        desc: 'Unified, cost-effective mobile engineering with React Native and Flutter with native performance.',
+        descId: 'Pengembangan terpadu dan efisien berbasis React Native & Flutter dengan sentuhan native.',
+      },
+      {
+        title: 'Offline-First & Data Sync',
+        titleId: 'Offline-First & Sinkronisasi Data',
+        desc: 'Robust local caching, background sync jobs, and real-time WebSocket events.',
+        descId: 'Penyimpanan lokal tangguh, sinkronisasi otomatis di latar belakang, dan koneksi realtime.',
+      },
+      {
+        title: 'Hardware & OS Features',
+        titleId: 'Integrasi Hardware & Sensor OS',
+        desc: 'Biometric auth, Bluetooth BLE, GPS Geofencing, push notifications, and camera APIs.',
+        descId: 'Autentikasi biometrik, Bluetooth BLE, GPS geofencing, push notification, dan API kamera.',
+      },
+      {
+        title: 'Store Deployment & OTA',
+        titleId: 'Distribusi App Store & OTA Updates',
+        desc: 'Automated Fastlane pipelines, App Store & Google Play compliance, and instant OTA fixes.',
+        descId: 'Pipeline rilis otomatis Fastlane, pemenuhan standar App Store/Play Store, dan update OTA instan.',
+      },
+    ],
+    techStack: ['React Native', 'Flutter', 'Swift (iOS)', 'Kotlin (Android)', 'Expo', 'GraphQL', 'Firebase', 'Fastlane'],
+    metric: { value: '60 FPS', label: 'Fluid Frame Rendering', labelId: 'Render Animasi Mulus' },
   },
 ]
 
@@ -354,10 +398,8 @@ export const footerColumns = [
   {
     title: 'Services',
     links: [
-      { label: 'Web Development', id: 'services' },
-      { label: 'Mobile Apps', id: 'services' },
-      { label: 'Cloud & DevOps', id: 'services' },
-      { label: 'AI & Automation', id: 'services' },
+      { label: 'Web Development', id: 'service-web' },
+      { label: 'Mobile Apps', id: 'service-mobile' },
     ],
   },
   {
