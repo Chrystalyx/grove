@@ -31,7 +31,7 @@ const User = db.define(
       allowNull: false,
     },
     avatar: {
-      type: DataTypes.STRING(500),
+      type: DataTypes.TEXT,
       allowNull: true,
     },
     role: {
@@ -47,11 +47,6 @@ const User = db.define(
       ),
       allowNull: false,
       defaultValue: "Frontend Developer",
-    },
-    department: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-      defaultValue: "Engineering",
     },
     status: {
       type: DataTypes.ENUM("active", "inactive", "suspended"),

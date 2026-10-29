@@ -21,6 +21,7 @@ import AddExpenseModal from '@/components/admin/finance/addExpenseModal'
 import { financeService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useToast } from '@/context/toastContext'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 export default function FinancePage() {
   const toast = useToast()
@@ -194,9 +195,6 @@ export default function FinancePage() {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Finance & Cash Flow
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Operational cash ledger, expense breakdown, and revenue reconciliation
-          </p>
         </div>
 
         {/* Action Controls */}
@@ -241,10 +239,7 @@ export default function FinancePage() {
 
       {isLoadingAll && (
         <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
-          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            Loading financial telemetry...
-          </p>
+          <LiquidWaveSpinner size="md" words={["Loading financial telemetry...", "Analyzing cash flow..."]} />
         </div>
       )}
 
@@ -264,6 +259,7 @@ export default function FinancePage() {
         setTransactionSearch={setTransactionSearch}
         categoryFilter={categoryFilter}
         setCategoryFilter={setCategoryFilter}
+        loading={txLoading}
       />
 
       {/* Add Expense Modal */}

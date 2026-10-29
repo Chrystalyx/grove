@@ -1,0 +1,6 @@
+export { default as HomePage, default as LandingPage } from './home'
+export { default as ContactUs } from './contactUs'
+export { default as ProjectsDetailsPage, default as ProjectPage } from './projectsDetails'
+export { default as ProjectsPage } from './projects'
+export { default as BlogPage } from './blog'
+export { default as BlogDetailsPage } from './blogDetails'

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import Sidebar from '@/components/admin/sidebar'
-import Topbar from '@/components/admin/topbar'
+import Sidebar from './sidebar'
+import Topbar from './topbar'
 import {
   DashboardPage,
   UsersPage,
@@ -155,3 +155,4 @@ function AdminPageRenderer({
   }
 }
 
+export { AdminLayout, Sidebar, Topbar }

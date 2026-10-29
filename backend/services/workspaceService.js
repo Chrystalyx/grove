@@ -115,7 +115,7 @@ const workspaceService = {
             {
               model: User,
               as: "user",
-              attributes: ["id", "username", "name", "email", "avatar", "department"],
+              attributes: ["id", "username", "name", "email", "avatar"],
             },
           ],
         },
@@ -209,7 +209,7 @@ const workspaceService = {
             {
               model: User,
               as: "user",
-              attributes: ["id", "username", "name", "email", "avatar", "department"],
+              attributes: ["id", "username", "name", "email", "avatar"],
             },
           ],
         },

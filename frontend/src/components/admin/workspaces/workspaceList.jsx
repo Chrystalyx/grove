@@ -15,6 +15,7 @@ import {
 import { workspaceService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useToast } from '@/context/toastContext'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
   const toast = useToast()
@@ -162,9 +163,6 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Workspaces
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Manage your collaborative project studios and sprint backlogs
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -195,8 +193,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
       {/* Loading state */}
       {loading && workspaces.length === 0 && (
         <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
-          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Loading workspaces...</p>
+          <LiquidWaveSpinner size="md" words={["Loading workspaces...", "Syncing project data..."]} />
         </div>
       )}
 

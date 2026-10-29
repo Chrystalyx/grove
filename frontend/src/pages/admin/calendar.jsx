@@ -15,9 +15,11 @@ import {
 } from 'lucide-react'
 import CustomDropdown from '@/components/ui/customDropdown'
 import DatePicker from '@/components/ui/datePicker'
+import TimePicker from '@/components/ui/timePicker'
 import { calendarService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useToast } from '@/context/toastContext'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const DAYS_OF_WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
@@ -57,7 +59,7 @@ const CATEGORY_COLORS = {
 
 export default function CalendarPage() {
   const toast = useToast()
-  const [currentDate, setCurrentDate] = useState(new Date(2026, 4, 1))
+  const [currentDate, setCurrentDate] = useState(() => new Date())
 
   const { data: apiData, loading, error, refetch } = useApi(() =>
     calendarService.getEvents()
@@ -184,19 +186,31 @@ export default function CalendarPage() {
   }
 
   // Modal CRUD State
-  const [viewMode, setViewMode] = useState('Month')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingEvent, setEditingEvent] = useState(null)
-  const [formDate, setFormDate] = useState('2026-05-01')
+  const [formDate, setFormDate] = useState(() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })
   const [formTitle, setFormTitle] = useState('')
   const [formCategory, setFormCategory] = useState('Engineering')
-  const [formTime, setFormTime] = useState('10:00 AM')
-  const [formEndTime, setFormEndTime] = useState('11:00 AM')
+  const [formTime, setFormTime] = useState('09:00 AM')
+  const [formEndTime, setFormEndTime] = useState('10:00 AM')
   const [formDesc, setFormDesc] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
+
+  // Real today string for highlighting
+  const today = new Date()
+  const todayDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+  // Count events for currently viewed month
+  const currentMonthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`
+  const monthEventsCount = useMemo(() => {
+    return events.filter((ev) => ev.date && ev.date.startsWith(currentMonthPrefix)).length
+  }, [events, currentMonthPrefix])
 
   // Navigation handlers
   const handlePrevMonth = () => {
@@ -213,8 +227,8 @@ export default function CalendarPage() {
     setFormDate(formattedDateStr)
     setFormTitle('')
     setFormCategory('Engineering')
-    setFormTime('10:00 AM')
-    setFormEndTime('11:00 AM')
+    setFormTime('09:00 AM')
+    setFormEndTime('10:00 AM')
     setFormDesc('')
     setIsModalOpen(true)
   }
@@ -359,9 +373,6 @@ export default function CalendarPage() {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Calendar & Schedule
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Plan sprints, team critiques, and deployment releases
-          </p>
         </div>
 
         {/* View mode toggle + Google Integration + Quick Add button */}
@@ -405,7 +416,7 @@ export default function CalendarPage() {
               type="button"
               onClick={handleConnectGoogle}
               disabled={isGoogleLoading}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-850 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-xl shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xs transition-colors cursor-pointer"
             >
               {isGoogleLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
@@ -433,26 +444,9 @@ export default function CalendarPage() {
             </button>
           )}
 
-          <div className="flex items-center p-1 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700/80 rounded-xl text-xs font-semibold shadow-2xs">
-            {['Month', 'Week', 'Day'].map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  viewMode === mode
-                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-
           <button
             type="button"
-            onClick={() => handleDateClick(`${year}-${String(month + 1).padStart(2, '0')}-15`)}
+            onClick={() => handleDateClick(todayDateStr)}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-xs shadow-blue-600/20 transition-colors shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -463,9 +457,8 @@ export default function CalendarPage() {
 
       {/* Loading bar */}
       {loading && events.length === 0 && (
-        <div className="flex items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-6 h-6 text-blue-500 animate-spin mr-2" />
-          <span className="text-sm text-zinc-500">Loading events...</span>
+        <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <LiquidWaveSpinner size="md" words={["Loading schedule...", "Syncing events..."]} />
         </div>
       )}
 
@@ -493,8 +486,8 @@ export default function CalendarPage() {
             <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
               {MONTH_NAMES[month]} {year}
             </h3>
-            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-              {events.length} Events Total
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+              {monthEventsCount} {monthEventsCount === 1 ? 'Event' : 'Events'} in {MONTH_NAMES[month]}
             </span>
           </div>
 
@@ -526,11 +519,11 @@ export default function CalendarPage() {
         </div>
 
         {/* Days of Week Header */}
-        <div className="grid grid-cols-7 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-850/30">
+        <div className="grid grid-cols-7 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 transition-colors">
           {DAYS_OF_WEEK.map((dayName, idx) => (
             <div
               key={idx}
-              className="py-3 text-center text-xs font-semibold text-zinc-400 dark:text-zinc-500 tracking-wider"
+              className="py-3 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400 tracking-wider"
             >
               {dayName}
             </div>
@@ -541,6 +534,7 @@ export default function CalendarPage() {
         <div className="grid grid-cols-7 divide-x divide-y divide-zinc-100 dark:divide-zinc-800/60 border-b border-zinc-100 dark:border-zinc-800/80">
           {calendarCells.map((cell, idx) => {
             const cellEvents = events.filter((ev) => ev.date === cell.dateStr)
+            const isToday = cell.dateStr === todayDateStr
 
             return (
               <div
@@ -548,15 +542,19 @@ export default function CalendarPage() {
                 onClick={() => handleDateClick(cell.dateStr)}
                 className={`min-h-[110px] p-2 flex flex-col justify-between transition-colors cursor-pointer group hover:bg-blue-50/20 dark:hover:bg-blue-950/10 ${
                   cell.isCurrentMonth
-                    ? 'bg-white dark:bg-zinc-900'
+                    ? isToday
+                      ? 'bg-blue-50/30 dark:bg-blue-950/20 ring-1 ring-inset ring-blue-500/30'
+                      : 'bg-white dark:bg-zinc-900'
                     : 'bg-zinc-50/40 dark:bg-zinc-950/40 text-zinc-300 dark:text-zinc-600'
                 }`}
               >
                 {/* Date Header */}
                 <div className="flex items-center justify-between">
                   <span
-                    className={`inline-flex items-center justify-center text-xs font-medium w-6 h-6 rounded-lg ${
-                      cell.isCurrentMonth
+                    className={`inline-flex items-center justify-center text-xs w-6 h-6 rounded-lg ${
+                      isToday
+                        ? 'bg-blue-600 text-white font-bold shadow-xs'
+                        : cell.isCurrentMonth
                         ? 'text-zinc-700 dark:text-zinc-300 font-semibold group-hover:text-blue-600'
                         : 'text-zinc-400 dark:text-zinc-600'
                     }`}
@@ -646,30 +644,15 @@ export default function CalendarPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                    Date
-                  </label>
-                  <DatePicker
-                    value={formDate}
-                    onChange={(d) => setFormDate(d)}
-                    placeholder="Select Date"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
-                    Category
-                  </label>
-                  <CustomDropdown
-                    value={formCategory}
-                    onChange={setFormCategory}
-                    className="w-full"
-                    popoverWidth="w-full"
-                    options={categoryOptions}
-                  />
-                </div>
+              <div>
+                <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  Date
+                </label>
+                <DatePicker
+                  value={formDate}
+                  onChange={(d) => setFormDate(d)}
+                  placeholder="Select Date"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -677,12 +660,10 @@ export default function CalendarPage() {
                   <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                     Start Time
                   </label>
-                  <input
-                    type="text"
+                  <TimePicker
                     value={formTime}
-                    onChange={(e) => setFormTime(e.target.value)}
-                    placeholder="09:30 AM"
-                    className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
+                    onChange={setFormTime}
+                    placeholder="09:00 AM"
                   />
                 </div>
 
@@ -690,12 +671,10 @@ export default function CalendarPage() {
                   <label className="block font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
                     End Time
                   </label>
-                  <input
-                    type="text"
+                  <TimePicker
                     value={formEndTime}
-                    onChange={(e) => setFormEndTime(e.target.value)}
-                    placeholder="11:00 AM"
-                    className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-zinc-900 dark:text-zinc-100 outline-hidden"
+                    onChange={setFormEndTime}
+                    placeholder="10:00 AM"
                   />
                 </div>
               </div>
@@ -818,7 +797,7 @@ GOOGLE_REDIRECT_URI=http://localhost:5000/api/admin/calendar/google/callback`}
                 </li>
               </ol>
 
-              <div className="p-3 bg-zinc-50 dark:bg-zinc-850/60 border border-zinc-200 dark:border-zinc-750 rounded-2xl text-[11px] text-zinc-600 dark:text-zinc-400">
+              <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-[11px] text-zinc-600 dark:text-zinc-400">
                 <span className="font-semibold text-zinc-800 dark:text-zinc-200">Multi-User Sync: </span>
                 Both administrators (<code className="font-mono text-zinc-700 dark:text-zinc-300">dappkon</code> and <code className="font-mono text-zinc-700 dark:text-zinc-300">chrystalyx</code>) can log in with their respective accounts and independently link their own Google accounts.
               </div>

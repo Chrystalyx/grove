@@ -89,9 +89,6 @@ export default function DashboardPage({ onNavigate = () => {} }) {
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
             Welcome back, {greetingName} 👋
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Realtime overview of workspaces, financial telemetry, and live traffic
-          </p>
         </div>
         <div className="flex items-center gap-2.5">
           <button

@@ -18,6 +18,7 @@ import TaskDetailModal from './taskDetailModal'
 import { useToast } from '@/context/toastContext'
 import { taskService, workspaceService } from '@/services/index'
 import useApi from '@/hooks/useApi'
+import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const getDefaultDueDate = () => {
   const d = new Date()
@@ -355,8 +356,7 @@ export default function TaskView({
       {/* Loading state */}
       {loading && tasks.length === 0 && (
         <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-          <Loader2 className="w-8 h-8 text-blue-500 animate-spin mb-3" />
-          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Loading tasks...</p>
+          <LiquidWaveSpinner size="md" words={["Loading tasks...", "Syncing task board..."]} />
         </div>
       )}
 
