@@ -18,6 +18,8 @@ const {
 } = require("./analyticsModel");
 const WebsiteContent = require("./websiteContentModel");
 const SeoMetadata = require("./seoModel");
+const Project = require("./projectModel");
+const Blog = require("./blogModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -252,4 +254,6 @@ module.exports = {
   DomesticCityTraffic,
   WebsiteContent,
   SeoMetadata,
+  Project,
+  Blog,
 };

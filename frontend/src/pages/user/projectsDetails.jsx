@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
+import { projectService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
 import { startSmoothScroll } from '@/components/user'
@@ -59,7 +61,49 @@ function ProjectNotFound() {
 
 export default function ProjectsDetailsPage() {
   const slug = useProjectSlug()
-  const project = getProjectBySlug(slug)
+  const localProject = getProjectBySlug(slug)
+
+  const { data: apiData } = useApi(
+    () => (localProject ? null : projectService.getProjectBySlug(slug)),
+    { deps: [slug, localProject] }
+  )
+
+  const project = useMemo(() => {
+    if (localProject) return localProject
+    const p = apiData?.data || apiData
+    if (!p || !p.title) return null
+    return {
+      order: p.orderIndex || 1,
+      slug: p.slug,
+      title: p.title,
+      category: p.category,
+      description: p.description || '',
+      info: {
+        industry: p.industry || 'Technology',
+        duration: p.duration || '3 Months',
+        services: p.services || 'Engineering',
+        client: p.client || 'Enterprise Partner',
+      },
+      images: [
+        p.coverImage || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1800',
+        ...(Array.isArray(p.galleryImages) ? p.galleryImages : []),
+      ],
+      about: {
+        challenge: p.challenge || 'Client required modernized cloud infrastructure.',
+        solution: p.solution || 'Grove delivered a scalable high-performance architecture.',
+        process: Array.isArray(p.process) && p.process.length > 0 ? p.process : ['Discovery', 'Architecture', 'Build', 'Deployment'],
+        features: Array.isArray(p.features) && p.features.length > 0 ? p.features : ['Realtime telemetry', 'Automated workflows'],
+      },
+      gallery: Array.isArray(p.galleryImages) && p.galleryImages.length >= 2
+        ? p.galleryImages.slice(0, 2)
+        : [
+            p.coverImage || 'https://images.unsplash.com/photo-1555421689-d68471e189f2?w=1200',
+            'https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200',
+          ],
+      results: Array.isArray(p.results) ? p.results : [],
+      tags: Array.isArray(p.tags) && p.tags.length > 0 ? p.tags : ['Engineering', 'Design'],
+    }
+  }, [localProject, apiData])
 
   // Same light theme + smooth scrolling as the landing page.
   useEffect(() => {

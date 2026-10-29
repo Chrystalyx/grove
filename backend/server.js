@@ -17,6 +17,8 @@ const userRoutes = require("./routes/userRoutes");
 const calendarRoutes = require("./routes/calendarRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
 const websiteContentRoutes = require("./routes/websiteContentRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const blogRoutes = require("./routes/blogRoutes");
 
 const app = express();
 
@@ -46,6 +48,11 @@ app.use("/api/admin/users", userRoutes);
 app.use("/api/admin/calendar", calendarRoutes);
 app.use("/api/admin/analytics", analyticsRoutes);
 app.use("/api/admin/website-content", websiteContentRoutes);
+app.use("/api/website-content", websiteContentRoutes);
+app.use("/api/admin/projects", projectRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/admin/blogs", blogRoutes);
+app.use("/api/blogs", blogRoutes);
 
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);

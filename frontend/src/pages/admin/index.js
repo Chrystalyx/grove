@@ -8,3 +8,6 @@ export { default as FinancePage } from './finance'
 export { default as InvoicesPage } from './invoices'
 export { default as InvoicePage } from './invoice'
 export { default as WebsiteContentPage } from './websiteContent'
+
+export { default as ProjectsPage } from './projects'
+export { default as BlogPage } from './blog'

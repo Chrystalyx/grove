@@ -313,6 +313,118 @@ async function runE2ETests() {
     assert.strictEqual(robotsRes.status, 200);
     assert.ok(robotsRes.body.includes("Sitemap:"), "Robots.txt must declare Sitemap directive");
 
+    // 14. Projects Lifecycle & Catalog Endpoints
+    const createProjectRes = await request("/admin/projects", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        title: "Finora Cloud Dashboard",
+        category: "FinTech · Web App",
+        description: "Enterprise high-throughput financial telemetry cockpit",
+        industry: "FinTech / SaaS",
+        duration: "6 Months",
+        services: "UI/UX Design, Web App",
+        client: "Finora Capital",
+        coverImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1800",
+        tags: ["Fintech", "SaaS", "Web", "AI"],
+        results: ["Reduced manual workload by **65%**", "Increased data accuracy to **99%**"],
+        status: "published",
+      }),
+    });
+    assert.strictEqual(createProjectRes.status, 201, "Project creation must return 201");
+    const testProjectId = createProjectRes.body.data.id;
+    const testProjectSlug = createProjectRes.body.data.slug;
+    assert.ok(testProjectId);
+    assert.ok(testProjectSlug);
+
+    const publicProjectsRes = await request("/projects");
+    assert.strictEqual(publicProjectsRes.status, 200);
+    assert.ok(Array.isArray(publicProjectsRes.body.data.projects));
+
+    const projectDetailRes = await request(`/projects/${testProjectSlug}`);
+    assert.strictEqual(projectDetailRes.status, 200);
+    assert.strictEqual(projectDetailRes.body.data.title, "Finora Cloud Dashboard");
+
+    const updateProjectRes = await request(`/admin/projects/${testProjectId}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        description: "Updated high-throughput financial cockpit",
+      }),
+    });
+    assert.strictEqual(updateProjectRes.status, 200);
+
+    const deleteProjectRes = await request(`/admin/projects/${testProjectId}?force=true`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.strictEqual(deleteProjectRes.status, 200);
+
+    // 15. Blog Articles Lifecycle & Rich Sections Endpoints
+    const createBlogRes = await request("/admin/blogs", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        title: "Crafting Resilient Enterprise Workspaces with Grove",
+        category: "Technology",
+        summary: "An in-depth retrospective on scalable micro-frontends, real-time sync, and code craft.",
+        authorName: "Jack Walsh",
+        authorRole: "Lead Architect",
+        coverImage: "https://images.unsplash.com/photo-1555421689-d68471e189f2?w=1200",
+        sections: [
+          {
+            type: "heading2",
+            text: "Architecting for Zero Technical Debt",
+          },
+          {
+            type: "paragraph",
+            text: "When building enterprise platforms, **simplicity** and **clean boundaries** are essential.",
+          },
+          {
+            type: "quote",
+            text: "The best component library is the one you can inspect and modify without permission.",
+            author: "Jack Walsh",
+          },
+          {
+            type: "image",
+            src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200",
+            alt: "System Architecture Diagram",
+            caption: "Grove Distributed Synchronization Architecture",
+          },
+        ],
+        status: "published",
+      }),
+    });
+    assert.strictEqual(createBlogRes.status, 201, "Blog creation must return 201");
+    const testBlogId = createBlogRes.body.data.id;
+    const testBlogSlug = createBlogRes.body.data.slug;
+    assert.ok(testBlogId);
+    assert.ok(testBlogSlug);
+
+    const publicBlogsRes = await request("/blogs");
+    assert.strictEqual(publicBlogsRes.status, 200);
+    assert.ok(Array.isArray(publicBlogsRes.body.data.blogs));
+
+    const blogDetailRes = await request(`/blogs/${testBlogSlug}`);
+    assert.strictEqual(blogDetailRes.status, 200);
+    assert.strictEqual(blogDetailRes.body.data.title, "Crafting Resilient Enterprise Workspaces with Grove");
+    assert.strictEqual(blogDetailRes.body.data.sections.length, 4);
+
+    const updateBlogRes = await request(`/admin/blogs/${testBlogId}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        summary: "Updated article summary for validation",
+      }),
+    });
+    assert.strictEqual(updateBlogRes.status, 200);
+
+    const deleteBlogRes = await request(`/admin/blogs/${testBlogId}?force=true`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.strictEqual(deleteBlogRes.status, 200);
+
     // 13. Workspace Teardown & Task Cleanup
     await request(`/admin/tasks/${taskId}`, {
       method: "DELETE",
@@ -327,7 +439,7 @@ async function runE2ETests() {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    console.log("All 13 E2E Integration Test suites executed and passed successfully.");
+    console.log("All 15 E2E Integration Test suites executed and passed successfully.");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

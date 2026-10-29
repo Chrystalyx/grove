@@ -370,3 +370,59 @@ CREATE TABLE IF NOT EXISTS `seo_metadata` (
   KEY `idx_seo_is_indexed` (`is_indexed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+
+-- 19. Projects Table (Enterprise Portfolio Case Studies)
+CREATE TABLE IF NOT EXISTS `projects` (
+  `id` VARCHAR(36) NOT NULL,
+  `slug` VARCHAR(150) NOT NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `industry` VARCHAR(100) DEFAULT NULL,
+  `duration` VARCHAR(50) DEFAULT NULL,
+  `services` VARCHAR(255) DEFAULT NULL,
+  `client` VARCHAR(150) DEFAULT NULL,
+  `cover_image` TEXT DEFAULT NULL,
+  `gallery_images` JSON DEFAULT NULL,
+  `challenge` TEXT DEFAULT NULL,
+  `solution` TEXT DEFAULT NULL,
+  `process` JSON DEFAULT NULL,
+  `features` JSON DEFAULT NULL,
+  `results` JSON DEFAULT NULL,
+  `tags` JSON DEFAULT NULL,
+  `order_index` INT NOT NULL DEFAULT 0,
+  `status` ENUM('published', 'draft') NOT NULL DEFAULT 'published',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_projects_slug` (`slug`),
+  KEY `idx_projects_category` (`category`),
+  KEY `idx_projects_status` (`status`),
+  KEY `idx_projects_order` (`order_index`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20. Blogs Table (Insights, Perspectives & Engineering Notes)
+CREATE TABLE IF NOT EXISTS `blogs` (
+  `id` VARCHAR(36) NOT NULL,
+  `slug` VARCHAR(255) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `summary` TEXT DEFAULT NULL,
+  `category` VARCHAR(100) NOT NULL,
+  `read_time` VARCHAR(50) NOT NULL DEFAULT '5 min',
+  `author_name` VARCHAR(100) NOT NULL DEFAULT 'Grove Team',
+  `author_role` VARCHAR(100) DEFAULT 'Engineering Studio',
+  `author_avatar` TEXT DEFAULT NULL,
+  `cover_image` TEXT DEFAULT NULL,
+  `sections` JSON DEFAULT NULL,
+  `status` ENUM('published', 'draft') NOT NULL DEFAULT 'published',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_blogs_slug` (`slug`),
+  KEY `idx_blogs_category` (`category`),
+  KEY `idx_blogs_status` (`status`),
+  KEY `idx_blogs_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

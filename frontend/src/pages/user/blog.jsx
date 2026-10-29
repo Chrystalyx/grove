@@ -1,4 +1,7 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
+import { blogService } from '@/services/index'
+import useApi from '@/hooks/useApi'
+import { DEFAULT_BLOG_POSTS } from '@/components/user/blog/blogPage/blogData'
 import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
 import { startSmoothScroll } from '@/components/user'
@@ -26,6 +29,46 @@ export default function BlogPage() {
       document.title = prevTitle
     }
   }, [])
+
+  const { data: apiData } = useApi(
+    () => blogService.getBlogs({ status: 'published' }),
+    { deps: [] }
+  )
+
+  const dynamicPosts = useMemo(() => {
+    const list = apiData?.data?.blogs || apiData?.blogs
+    if (Array.isArray(list) && list.length > 0) {
+      return list.map((b) => ({
+        id: b.id,
+        title: b.title,
+        summary: b.summary,
+        href: `#blog - ${b.title}`,
+        image: {
+          src: b.coverImage || '/hero-building.png',
+          alt: b.title,
+        },
+        category: b.category,
+        date: b.createdAt
+          ? new Date(b.createdAt).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            })
+          : 'Recent',
+        readTime: b.readTime || '5 min',
+        author: b.authorName,
+        avatar: {
+          src: b.authorAvatar || 'https://cdn.shadcnblocks.com/shadcnblocks/image-set/modern/avatars/avatar1.webp',
+          alt: b.authorName,
+          initials: b.authorName
+            ? b.authorName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()
+            : 'GS',
+        },
+        cta: 'Read article',
+      }))
+    }
+    return DEFAULT_BLOG_POSTS
+  }, [apiData])
 
   return (
     <UserLayout>
@@ -86,6 +129,7 @@ export default function BlogPage() {
 
         {/* Reusable Blog Block Component */}
         <Blog
+          posts={dynamicPosts}
           eyebrow="Grove Insights & Perspectives"
           heading="Engineering, Design & Digital Craft"
           description="Reflections on building world-class products, scalable cloud architecture, design systems, and team craft from our engineers and designers."

@@ -10,10 +10,14 @@ import {
   FinancePage,
   InvoicesPage,
   WebsiteContentPage,
+  ProjectsPage,
+  BlogPage,
 } from '@/pages/admin'
 import LegalViewer from '@/pages/legal/legalViewer'
 
 const CONTENT_TITLES = {
+  'projects': 'Portfolio & Case Studies',
+  'blog': 'Blog & Engineering Notes',
   'content-hero': 'Website Content / Hero Banner',
   'content-about': 'Website Content / About Us',
   'content-excellence': 'Website Content / Excellence',
@@ -134,6 +138,14 @@ function AdminPageRenderer({
     case 'invoice':
     case 'invoices':
       return <InvoicesPage />
+
+    case 'projects':
+    case 'project':
+      return <ProjectsPage />
+
+    case 'blog':
+    case 'blogs':
+      return <BlogPage />
 
     case 'content-hero':
     case 'content-about':

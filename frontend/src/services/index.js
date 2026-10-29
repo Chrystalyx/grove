@@ -263,3 +263,58 @@ export const websiteContentService = {
     return res.data
   },
 }
+
+
+export const projectService = {
+  getProjects: async (params = {}) => {
+    const res = await apiClient.get('/projects', { params })
+    return res.data
+  },
+  getAdminProjects: async (params = {}) => {
+    const res = await apiClient.get('/admin/projects', { params })
+    return res.data
+  },
+  getProjectBySlug: async (slugOrId) => {
+    const res = await apiClient.get(`/projects/${slugOrId}`)
+    return res.data
+  },
+  createProject: async (payload) => {
+    const res = await apiClient.post('/admin/projects', payload)
+    return res.data
+  },
+  updateProject: async (id, payload) => {
+    const res = await apiClient.put(`/admin/projects/${id}`, payload)
+    return res.data
+  },
+  deleteProject: async (id) => {
+    const res = await apiClient.delete(`/admin/projects/${id}`)
+    return res.data
+  },
+}
+
+export const blogService = {
+  getBlogs: async (params = {}) => {
+    const res = await apiClient.get('/blogs', { params })
+    return res.data
+  },
+  getAdminBlogs: async (params = {}) => {
+    const res = await apiClient.get('/admin/blogs', { params })
+    return res.data
+  },
+  getBlogBySlug: async (slugOrId) => {
+    const res = await apiClient.get(`/blogs/${slugOrId}`)
+    return res.data
+  },
+  createBlog: async (payload) => {
+    const res = await apiClient.post('/admin/blogs', payload)
+    return res.data
+  },
+  updateBlog: async (id, payload) => {
+    const res = await apiClient.put(`/admin/blogs/${id}`, payload)
+    return res.data
+  },
+  deleteBlog: async (id) => {
+    const res = await apiClient.delete(`/admin/blogs/${id}`)
+    return res.data
+  },
+}
