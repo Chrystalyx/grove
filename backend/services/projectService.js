@@ -71,9 +71,15 @@ const projectService = {
       throw error;
     }
 
+    const cleanSlug = slugify(slugOrId);
     const project = await Project.findOne({
       where: {
-        [Op.or]: [{ id: slugOrId }, { slug: slugOrId }],
+        [Op.or]: [
+          { id: slugOrId },
+          { slug: slugOrId },
+          { slug: cleanSlug },
+          { title: slugOrId },
+        ],
       },
     });
 

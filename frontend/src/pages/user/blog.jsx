@@ -42,7 +42,7 @@ export default function BlogPage() {
         id: b.id,
         title: b.title,
         summary: b.summary,
-        href: `#blog - ${b.title}`,
+        href: `#blog/${b.slug || b.id}`,
         image: {
           src: b.coverImage || '/hero-building.png',
           alt: b.title,

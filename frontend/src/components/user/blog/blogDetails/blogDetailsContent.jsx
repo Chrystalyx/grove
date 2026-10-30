@@ -10,6 +10,22 @@ import BlogDetailsTable from "./blogDetailsTable"
  * Renders the body content of an article including headings, paragraphs,
  * lists, quotes, code snippets, tables, and images with captions.
  */
+/** Parses inline markdown bold formatting (**text**) into semantic strong elements */
+function renderFormattedText(text) {
+  if (!text || typeof text !== "string") return text
+  const parts = text.split(/(\*\*.*?\*\*)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+      return (
+        <strong key={i} className="font-semibold text-forest dark:text-zinc-100">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    return part
+  })
+}
+
 export default function BlogDetailsContent({
   sections = [],
   className,
@@ -26,7 +42,7 @@ export default function BlogDetailsContent({
                 key={idx}
                 className="mt-12 mb-4 text-2xl font-bold tracking-tight text-forest sm:text-3xl dark:text-zinc-100"
               >
-                {section.text}
+                {renderFormattedText(section.text)}
               </h2>
             )
 
@@ -36,7 +52,7 @@ export default function BlogDetailsContent({
                 key={idx}
                 className="mt-8 mb-3 text-lg font-bold tracking-tight text-forest sm:text-xl dark:text-zinc-100"
               >
-                {section.text}
+                {renderFormattedText(section.text)}
               </h3>
             )
 
@@ -46,7 +62,7 @@ export default function BlogDetailsContent({
                 key={idx}
                 className="mb-5 text-sm sm:text-base leading-relaxed text-forest/75 dark:text-zinc-300 font-normal"
               >
-                {section.text}
+                {renderFormattedText(section.text)}
               </p>
             )
 
@@ -93,7 +109,7 @@ export default function BlogDetailsContent({
             return (
               <BlogDetailsQuote
                 key={idx}
-                text={section.text}
+                text={renderFormattedText(section.text)}
                 author={section.author}
               />
             )
@@ -141,7 +157,7 @@ export default function BlogDetailsContent({
                 key={idx}
                 className="mt-10 border-t border-forest/10 pt-4 text-xs text-forest/50 italic dark:text-zinc-500"
               >
-                {section.text}
+                {renderFormattedText(section.text)}
               </p>
             )
 

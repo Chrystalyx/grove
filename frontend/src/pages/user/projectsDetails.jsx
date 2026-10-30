@@ -64,14 +64,14 @@ export default function ProjectsDetailsPage() {
   const localProject = getProjectBySlug(slug)
 
   const { data: apiData } = useApi(
-    () => (localProject ? null : projectService.getProjectBySlug(slug)),
-    { deps: [slug, localProject] }
+    () => (slug ? projectService.getProjectBySlug(slug) : null),
+    { deps: [slug] }
   )
 
   const project = useMemo(() => {
-    if (localProject) return localProject
+    // Live database is authoritative single source of truth
     const p = apiData?.data || apiData
-    if (!p || !p.title) return null
+    if (!p || !p.title) return localProject || null
     return {
       order: p.orderIndex || 1,
       slug: p.slug,

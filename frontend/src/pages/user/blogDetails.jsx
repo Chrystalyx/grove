@@ -40,14 +40,14 @@ export default function BlogDetailsPage() {
   const localArticle = getArticleById(articleId)
 
   const { data: apiData } = useApi(
-    () => (localArticle ? null : blogService.getBlogBySlug(articleId)),
-    { deps: [articleId, localArticle] }
+    () => (articleId ? blogService.getBlogBySlug(articleId) : null),
+    { deps: [articleId] }
   )
 
   const article = useMemo(() => {
-    if (localArticle) return localArticle
+    // Live database is authoritative single source of truth
     const b = apiData?.data || apiData
-    if (!b || !b.title) return null
+    if (!b || !b.title) return localArticle || null
     return {
       id: b.slug || b.id,
       title: b.title,

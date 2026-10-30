@@ -87,9 +87,15 @@ const blogService = {
       throw error;
     }
 
+    const cleanSlug = slugify(slugOrId);
     const blog = await Blog.findOne({
       where: {
-        [Op.or]: [{ id: slugOrId }, { slug: slugOrId }],
+        [Op.or]: [
+          { id: slugOrId },
+          { slug: slugOrId },
+          { slug: cleanSlug },
+          { title: slugOrId },
+        ],
       },
     });
 
