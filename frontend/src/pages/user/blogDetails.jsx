@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useMemo } from "react"
+import { blogService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 import { useTranslation } from "react-i18next"
 import "lenis/dist/lenis.css"
 import { startSmoothScroll } from "@/components/user"
@@ -35,7 +37,43 @@ function useArticleId() {
 export default function BlogDetailsPage() {
   const { t } = useTranslation()
   const articleId = useArticleId()
-  const article = getArticleById(articleId)
+  const localArticle = getArticleById(articleId)
+
+  const { data: apiData } = useApi(
+    () => (articleId ? blogService.getBlogBySlug(articleId) : null),
+    { deps: [articleId] }
+  )
+
+  const article = useMemo(() => {
+    // Live database is authoritative single source of truth
+    const b = apiData?.data || apiData
+    if (!b || !b.title) return localArticle || null
+    return {
+      id: b.slug || b.id,
+      title: b.title,
+      date: b.createdAt
+        ? new Date(b.createdAt).toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          })
+        : 'Recent',
+      readTime: b.readTime || '5 min read',
+      author: {
+        name: b.authorName || 'Grove Team',
+        role: b.authorRole || 'Engineering Studio',
+        avatar: b.authorAvatar || 'https://cdn.shadcnblocks.com/shadcnblocks/image-set/modern/avatars/avatar1.webp',
+        initials: b.authorName
+          ? b.authorName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()
+          : 'GS',
+      },
+      heroImage: {
+        src: b.coverImage || '/hero-building.png',
+        alt: b.title,
+      },
+      sections: Array.isArray(b.sections) ? b.sections : [],
+    }
+  }, [localArticle, apiData])
 
   // Initialize Lenis smooth scroll and update document title
   useEffect(() => {

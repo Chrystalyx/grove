@@ -2,17 +2,27 @@ import React from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { Button, buttonVariants } from '@/components/ui/button'
+
 import logoGrove from '@/assets/Logo_Grove.png'
+import useApi from '@/hooks/useApi'
+import { websiteContentService } from '@/services/index'
 
 export default function AboutUs({ className }) {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const isId = i18n.language?.startsWith('id')
+  const { data: cmsData } = useApi(
+    () => websiteContentService.getContent({ section: 'content-about' }),
+    { deps: [] }
+  )
+  const aboutCms =
+    cmsData?.data?.sections?.['content-about'] ||
+    cmsData?.sections?.['content-about'] ||
+    {}
 
-  const heading = isId ? 'Tentang Grove' : 'About Grove'
-  const description = isId
+  const heading = aboutCms.about_title?.value || (isId ? 'Tentang Grove' : 'About Grove')
+  const description = aboutCms.about_story?.value || (isId
     ? 'Kami adalah studio rekayasa perangkat lunak modern yang merancang, membangun, dan menskalakan aplikasi web dan mobile berkinerja tinggi untuk perusahaan yang siap bertumbuh.'
-    : 'We are a modern software engineering studio that designs, builds, and scales high-performance web platforms and native mobile applications for ambitious companies.'
+    : 'We are a modern software engineering studio that designs, builds, and scales high-performance web platforms and native mobile applications for ambitious companies.')
 
   const images = [
     {

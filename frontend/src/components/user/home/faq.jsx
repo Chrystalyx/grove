@@ -1,7 +1,10 @@
+import React, { useMemo } from 'react'
 import { MessageCircle } from 'lucide-react'
+import useApi from '@/hooks/useApi'
+import { websiteContentService } from '@/services/index'
 import { useTranslation } from 'react-i18next'
 import { faqs, heroAvatars } from '@/components/user/landingData'
-import { scrollToSection } from '@/components/user/animations'
+
 import { Container, DotPattern, PillButton, SectionHeading } from '@/components/user/shared'
 import {
   Accordion,
@@ -12,6 +15,25 @@ import {
 
 export default function Faq() {
   const { t } = useTranslation()
+  const { data: cmsData } = useApi(
+    () => websiteContentService.getContent({ section: 'content-faq' }),
+    { deps: [] }
+  )
+  const faqCms =
+    cmsData?.data?.sections?.['content-faq'] ||
+    cmsData?.sections?.['content-faq'] ||
+    {}
+
+  const dynamicFaqs = useMemo(() => {
+    const list = []
+    if (faqCms.q1?.value && faqCms.a1?.value) {
+      list.push({ q: faqCms.q1.value, a: faqCms.a1.value })
+    }
+    if (faqCms.q2?.value && faqCms.a2?.value) {
+      list.push({ q: faqCms.q2.value, a: faqCms.a2.value })
+    }
+    return list.length > 0 ? list : faqs
+  }, [faqCms])
 
   return (
     <section id="faq" className="bg-white py-20 sm:py-28">
@@ -69,7 +91,7 @@ export default function Faq() {
 
           <div data-reveal="right" className="lg:col-span-7">
             <Accordion defaultValue={['faq-0']} className="gap-3">
-              {faqs.map(({ q, a }, i) => (
+              {dynamicFaqs.map(({ q, a }, i) => (
                 <AccordionItem
                   key={q}
                   value={`faq-${i}`}

@@ -7,6 +7,8 @@ import { Container } from '@/components/user/shared'
 import UserLayout from '@/components/user/layouts/userLayouts'
 import { projects as registeredProjects } from '@/data/projects'
 import { cn } from '@/lib/utils'
+import { projectService } from '@/services/index'
+import useApi from '@/hooks/useApi'
 
 // Comprehensive catalog matching the reference design layout & tech tags
 const ALL_PROJECTS = [
@@ -129,15 +131,35 @@ export default function ProjectsPage() {
     }
   }, [])
 
+  const { data: apiData } = useApi(
+    () => projectService.getProjects({ status: 'published' }),
+    { deps: [] }
+  )
+
+  const activeProjectsList = useMemo(() => {
+    const list = apiData?.data?.projects || apiData?.projects
+    if (Array.isArray(list) && list.length > 0) {
+      return list.map((p) => ({
+        id: p.id,
+        title: p.title,
+        category: p.category,
+        tags: Array.isArray(p.tags) ? p.tags : [],
+        slug: p.slug,
+        year: p.duration || '2026',
+      }))
+    }
+    return ALL_PROJECTS
+  }, [apiData])
+
   // Filter projects by active category
   const filteredProjects = useMemo(() => {
     if (selectedCategory === 'All Works') {
-      return ALL_PROJECTS
+      return activeProjectsList
     }
-    return ALL_PROJECTS.filter(
+    return activeProjectsList.filter(
       (item) => item.category.toLowerCase() === selectedCategory.toLowerCase(),
     )
-  }, [selectedCategory])
+  }, [selectedCategory, activeProjectsList])
 
   // Reset to first page when category changes
   const handleCategorySelect = (category) => {

@@ -1,0 +1,212 @@
+const { Op } = require("sequelize");
+const { Blog } = require("../models");
+
+function slugify(text) {
+  return String(text)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9 -]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function calculateReadTime(sections = [], summary = "") {
+  let wordCount = summary ? summary.split(/\s+/).length : 0;
+  if (Array.isArray(sections)) {
+    sections.forEach((sec) => {
+      if (sec.text) wordCount += sec.text.split(/\s+/).length;
+      if (sec.body) wordCount += sec.body.split(/\s+/).length;
+      if (Array.isArray(sec.items)) {
+        sec.items.forEach((item) => {
+          if (item.text) wordCount += item.text.split(/\s+/).length;
+          if (item.title) wordCount += item.title.split(/\s+/).length;
+          if (item.body) wordCount += item.body.split(/\s+/).length;
+        });
+      }
+    });
+  }
+  const minutes = Math.max(1, Math.ceil(wordCount / 180));
+  return `${minutes} min read`;
+}
+
+const blogService = {
+  "read-BlogsList": async ({
+    category = null,
+    status = null,
+    search = null,
+    page = 1,
+    limit = 20,
+    sort = "created_at",
+    order = "DESC",
+  } = {}) => {
+    const where = {};
+
+    if (category && category !== "All Articles" && category !== "All") {
+      where.category = { [Op.like]: `%${category}%` };
+    }
+
+    if (status) {
+      where.status = status;
+    }
+
+    if (search && search.trim()) {
+      const term = `%${search.trim()}%`;
+      where[Op.or] = [
+        { title: { [Op.like]: term } },
+        { summary: { [Op.like]: term } },
+        { authorName: { [Op.like]: term } },
+        { category: { [Op.like]: term } },
+      ];
+    }
+
+    const offset = Math.max(0, (Number(page) - 1) * Number(limit));
+    const safeLimit = Math.max(1, Math.min(100, Number(limit)));
+
+    const { count, rows } = await Blog.findAndCountAll({
+      where,
+      order: [[sort, order.toUpperCase() === "ASC" ? "ASC" : "DESC"]],
+      offset,
+      limit: safeLimit,
+    });
+
+    return {
+      blogs: rows,
+      total: count,
+      page: Number(page),
+      limit: safeLimit,
+      totalPages: Math.ceil(count / safeLimit),
+    };
+  },
+
+  "read-BlogDetail": async (slugOrId) => {
+    if (!slugOrId) {
+      const error = new Error("Blog slug or ID is required");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const cleanSlug = slugify(slugOrId);
+    const blog = await Blog.findOne({
+      where: {
+        [Op.or]: [
+          { id: slugOrId },
+          { slug: slugOrId },
+          { slug: cleanSlug },
+          { title: slugOrId },
+        ],
+      },
+    });
+
+    if (!blog) {
+      const error = new Error(`Blog article '${slugOrId}' not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return blog;
+  },
+
+  "create-Blog": async (payload) => {
+    const {
+      title,
+      slug,
+      summary = null,
+      category,
+      readTime = null,
+      authorName = "Grove Team",
+      authorRole = "Engineering Studio",
+      authorAvatar = null,
+      coverImage = null,
+      sections = [],
+      status = "published",
+    } = payload;
+
+    if (!title || !title.trim()) {
+      const error = new Error("Article title is required");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (!category || !category.trim()) {
+      const error = new Error("Article category is required");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    let finalSlug = slug && slug.trim() ? slugify(slug) : slugify(title);
+    if (!finalSlug) {
+      finalSlug = `article-${Date.now()}`;
+    }
+
+    // Check slug collision (including soft-deleted rows)
+    let existing = await Blog.findOne({ where: { slug: finalSlug }, paranoid: false });
+    while (existing) {
+      finalSlug = `${finalSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+      existing = await Blog.findOne({ where: { slug: finalSlug }, paranoid: false });
+    }
+
+    const normalizedSections = Array.isArray(sections) ? sections : [];
+    const finalReadTime = readTime && readTime.trim()
+      ? readTime.trim()
+      : calculateReadTime(normalizedSections, summary);
+
+    return await Blog.create({
+      title: title.trim(),
+      slug: finalSlug,
+      summary,
+      category: category.trim(),
+      readTime: finalReadTime,
+      authorName: authorName.trim(),
+      authorRole: authorRole ? authorRole.trim() : "Engineering Studio",
+      authorAvatar,
+      coverImage,
+      sections: normalizedSections,
+      status: status === "draft" ? "draft" : "published",
+    });
+  },
+
+  "update-Blog": async (id, payload) => {
+    const blog = await Blog.findByPk(id);
+    if (!blog) {
+      const error = new Error(`Article with ID '${id}' not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (payload.slug && payload.slug !== blog.slug) {
+      const slugCandidate = slugify(payload.slug);
+      const collision = await Blog.findOne({
+        where: { slug: slugCandidate, id: { [Op.ne]: id } },
+      });
+      if (collision) {
+        const error = new Error(`Article slug '${slugCandidate}' is already in use`);
+        error.statusCode = 409;
+        throw error;
+      }
+      payload.slug = slugCandidate;
+    }
+
+    if (payload.sections && (!payload.readTime || payload.readTime === blog.readTime)) {
+      payload.readTime = calculateReadTime(payload.sections, payload.summary || blog.summary);
+    }
+
+    await blog.update(payload);
+    return blog;
+  },
+
+  "delete-Blog": async (id, { force = false } = {}) => {
+    const blog = await Blog.findByPk(id, { paranoid: false });
+    if (!blog) {
+      const error = new Error(`Article with ID '${id}' not found`);
+      error.statusCode = 404;
+      throw error;
+    }
+
+    await blog.destroy({ force: Boolean(force) });
+    return { success: true, message: "Article deleted successfully" };
+  },
+};
+
+module.exports = blogService;

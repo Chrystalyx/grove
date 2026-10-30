@@ -21,6 +21,7 @@ import {
   Building2,
   ShieldCheck,
   Scale,
+  Newspaper,
 } from 'lucide-react'
 
 const menuItems = [
@@ -58,6 +59,16 @@ const menuItems = [
     id: 'invoice',
     label: 'Invoice',
     icon: Receipt,
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    icon: Briefcase,
+  },
+  {
+    id: 'blog',
+    label: 'Blog',
+    icon: Newspaper,
   },
 ]
 

@@ -5,6 +5,8 @@ import { useScroll, useTransform, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { heroImage } from '@/components/user/landingData'
 import { DotPattern, RemoteImage } from '@/components/user/shared'
+import useApi from '@/hooks/useApi'
+import { websiteContentService } from '@/services/index'
 
 /* -------------------------------------------------------------------------- */
 /*             3D Tilt Scroll Animation Components (Aceternity UI)            */
@@ -123,6 +125,14 @@ export const Card = ({
 
 export default function Hero() {
   const { t } = useTranslation()
+  const { data: cmsData } = useApi(
+    () => websiteContentService.getContent({ section: 'content-hero' }),
+    { deps: [] }
+  )
+  const heroCms =
+    cmsData?.data?.sections?.['content-hero'] ||
+    cmsData?.sections?.['content-hero'] ||
+    {}
 
   return (
     <section
@@ -160,7 +170,11 @@ export default function Hero() {
         titleComponent={
           <div className="mx-auto max-w-4xl px-4 text-center">
             <h1 className="text-3xl font-semibold leading-[1.08] tracking-tight text-forest sm:text-5xl lg:text-6xl">
-              <span className="block">{t('hero.titleLine1')}</span>
+              {heroCms.headline?.value ? (
+                <span className="block">{heroCms.headline.value}</span>
+              ) : (
+                <span className="block">{t('hero.titleLine1')}</span>
+              )}
               <span className="mt-1 block sm:mt-2">
                 {t('hero.titleLine2').split(' ')[0]}{' '}
                 <span className="relative inline-block">
@@ -177,7 +191,7 @@ export default function Hero() {
             </h1>
 
             <p className="mx-auto mt-4 sm:mt-5 max-w-2xl text-sm leading-relaxed text-forest/70 sm:text-base md:text-lg">
-              {t('hero.subtitle')}
+              {heroCms.subtext?.value || t('hero.subtitle')}
             </p>
           </div>
         }
