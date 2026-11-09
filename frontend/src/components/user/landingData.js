@@ -129,6 +129,7 @@ export const services = [
       },
     ],
     techStack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'Docker', 'AWS'],
+    mockupImage: unsplash('photo-1551288049-bebda4e38f71', 1200),
     metric: { value: '99.9%', label: 'Uptime & Reliability', labelId: 'Uptime & Keandalan' },
   },
   {
@@ -171,6 +172,7 @@ export const services = [
       },
     ],
     techStack: ['React Native', 'Flutter', 'Swift (iOS)', 'Kotlin (Android)', 'Expo', 'GraphQL', 'Firebase', 'Fastlane'],
+    mockupImage: unsplash('photo-1563986768609-322da13575f3', 800),
     metric: { value: '60 FPS', label: 'Fluid Frame Rendering', labelId: 'Render Animasi Mulus' },
   },
 ]

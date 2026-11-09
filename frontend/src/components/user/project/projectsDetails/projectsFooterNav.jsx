@@ -1,51 +1,80 @@
+import React from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getProjectHash } from '@/data/projects'
 
-function NavLink({ project, direction }) {
+function PaginationButton({ project, direction }) {
   const { t } = useTranslation()
-  if (!project) return <span />
-
   const isNext = direction === 'next'
-  const Icon = isNext ? ArrowRight : ArrowLeft
   const fallbackLabel = isNext ? 'Next project' : 'Previous project'
 
+  if (!project) {
+    return (
+      <div className={`flex min-w-0 ${isNext ? 'justify-end' : 'justify-start'}`}>
+        <span className="flex size-9 sm:size-10 cursor-not-allowed items-center justify-center rounded-full border border-dashed border-forest/25 opacity-30">
+          {isNext ? <ArrowRight className="size-4 text-forest/40" /> : <ArrowLeft className="size-4 text-forest/40" />}
+        </span>
+      </div>
+    )
+  }
+
   return (
-    <a
-      href={getProjectHash(project.slug)}
-      aria-label={`${t(isNext ? 'projectPage.next' : 'projectPage.prev', fallbackLabel)}: ${project.title}`}
-      className="group inline-flex items-center gap-2.5 text-sm sm:text-base font-semibold text-forest transition-colors hover:text-forest/70"
-    >
-      {!isNext && (
-        <Icon className="size-4.5 transition-transform duration-300 group-hover:-translate-x-1" />
-      )}
-      {isNext && <span>{project.title}</span>}
-      {!isNext && <span>{project.title}</span>}
-      {isNext && (
-        <Icon className="size-4.5 transition-transform duration-300 group-hover:translate-x-1" />
-      )}
-    </a>
+    <div className={`flex min-w-0 ${isNext ? 'justify-end' : 'justify-start'}`}>
+      <a
+        href={getProjectHash(project.slug)}
+        aria-label={`${t(isNext ? 'projectPage.next' : 'projectPage.prev', fallbackLabel)}: ${project.title}`}
+        className="group flex min-w-0 items-center gap-2.5 sm:gap-4 transition-colors hover:text-forest"
+      >
+        {!isNext && (
+          <span className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
+            <ArrowLeft className="size-4" />
+          </span>
+        )}
+        <span className="line-clamp-1 max-w-[150px] sm:max-w-[260px] text-xs sm:text-sm md:text-base font-semibold text-forest transition-opacity group-hover:opacity-70">
+          {project.title}
+        </span>
+        {isNext && (
+          <span className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
+            <ArrowRight className="size-4" />
+          </span>
+        )}
+      </a>
+    </div>
   )
 }
 
-/** Tag chips plus previous / next project links. */
-export default function ProjectFooterNav({ tags, prev, next }) {
+/**
+ * ProjectFooterNav - Veltro Layout
+ * Centered category tag badges and clean border-y pagination bar.
+ */
+export default function ProjectFooterNav({ tags = [], prev, next }) {
+  const defaultTags = ['Python', 'SaaS', 'AWS', 'AI & Automation']
+  const tagList = Array.isArray(tags) && tags.length > 0 ? tags : defaultTags
+
   return (
-    <footer className="animate-fade-in pt-4">
-      <ul className="flex flex-wrap justify-center gap-3">
-        {tags.map((tag) => (
-          <li
+    <footer className="animate-fade-in pt-8 sm:pt-12">
+      {/* Centered Category Tags */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+        {tagList.map((tag) => (
+          <span
             key={tag}
-            className="rounded-full bg-lime-100/80 border border-lime-300/60 px-5 py-2 text-xs sm:text-sm font-semibold text-forest"
+            className="rounded-md border border-forest/15 bg-lime-400/20 px-5 py-1.5 text-xs sm:text-sm font-semibold text-forest transition-colors hover:bg-lime-400/35"
           >
             {tag}
-          </li>
+          </span>
         ))}
-      </ul>
+      </div>
 
-      <div className="mt-10 flex items-center justify-between border-t border-forest/10 pt-8">
-        <NavLink project={prev} direction="prev" />
-        <NavLink project={next} direction="next" />
+      {/* Pagination Navigation */}
+      <div className="mt-10 sm:mt-14 border-y border-forest/15 py-5 sm:py-6">
+        <nav
+          id="pagination"
+          className="relative grid w-full grid-cols-2 gap-3 sm:gap-6 items-center"
+          aria-label="Pagination"
+        >
+          <PaginationButton project={prev} direction="prev" />
+          <PaginationButton project={next} direction="next" />
+        </nav>
       </div>
     </footer>
   )

@@ -1,18 +1,29 @@
+import React from 'react'
 import { RemoteImage } from '@/components/user/shared'
 
-/** Two supporting images shown side by side. */
-export default function ProjectMedia({ title, images }) {
+/**
+ * ProjectsMedia - Veltro Layout
+ * Two large supporting showcase images presented side-by-side.
+ *
+ * Media dimensions matching Veltro portfolio-1:
+ *  - Mobile: h-[288px] (h-72 = 72 * 4px)
+ *  - Desktop: md:h-[500px] (md:h-125 = 125 * 4px)
+ *  - Border radius: rounded-[10px] md:rounded-2xl
+ */
+export default function ProjectMedia({ title, images = [] }) {
+  if (!images || images.length === 0) return null
+
   return (
-    <section className="grid animate-fade-in gap-6 sm:grid-cols-2 sm:gap-8">
+    <section className="mt-8 grid animate-fade-in grid-cols-1 gap-6 sm:gap-8 md:mt-16 lg:grid-cols-2">
       {images.map((src, i) => (
         <div
-          key={src}
-          className="group aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-forest/5 shadow-sm"
+          key={src + i}
+          className="group overflow-hidden rounded-[10px] md:rounded-2xl bg-forest/5 shadow-md ring-1 ring-forest/10"
         >
           <RemoteImage
             src={src}
             alt={`${title} — preview ${i + 1}`}
-            className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+            className="h-[288px] md:h-[500px] w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </div>
       ))}

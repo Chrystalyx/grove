@@ -130,20 +130,26 @@ export default function ProjectsDetailsPage() {
   return (
     <UserLayout>
       <main className="bg-white pb-24 pt-36 sm:pt-40 lg:pb-32 lg:pt-44">
-        <Container className="max-w-7xl px-4 sm:px-8 lg:px-10">
-          {project ? (
-            // `key` remounts the whole page content (slider index, animations)
-            // whenever the user moves to another project.
-            <div key={project.slug} className="space-y-20 sm:space-y-24 lg:space-y-28">
-              <div className="space-y-10 sm:space-y-12">
-                <ProjectsHeader description={project.description} />
-                <ProjectsGallery
-                  title={project.title}
-                  images={project.images}
-                  info={project.info}
-                />
-              </div>
+        {project ? (
+          // `key` remounts the whole page content (slider index, animations)
+          // whenever the user moves to another project.
+          <div key={project.slug} className="space-y-12 sm:space-y-16 lg:space-y-20">
+            {/* Veltro Header & Breadcrumb (max-w-7xl) */}
+            <Container className="max-w-7xl px-4 sm:px-8 lg:px-10">
+              <ProjectsHeader title={project.title} description={project.description} />
+            </Container>
 
+            {/* Veltro Expansive Hero Slider (max-w-[1520px] container-hero) */}
+            <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+              <ProjectsGallery
+                title={project.title}
+                images={project.images}
+                info={project.info}
+              />
+            </div>
+
+            {/* Veltro Editorial Body Sections (max-w-7xl) */}
+            <Container className="max-w-7xl px-4 sm:px-8 lg:px-10 space-y-20 sm:space-y-24 lg:space-y-28">
               <ProjectsOverview
                 title={project.title}
                 category={project.category}
@@ -155,11 +161,13 @@ export default function ProjectsDetailsPage() {
                 tags={project.tags}
                 {...getAdjacentProjects(project.slug)}
               />
-            </div>
-          ) : (
+            </Container>
+          </div>
+        ) : (
+          <Container className="max-w-7xl px-4 sm:px-8 lg:px-10">
             <ProjectNotFound />
-          )}
-        </Container>
+          </Container>
+        )}
       </main>
     </UserLayout>
   )
