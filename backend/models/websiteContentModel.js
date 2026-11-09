@@ -31,7 +31,7 @@ const WebsiteContent = db.define(
       field: "field_type",
     },
     fieldValue: {
-      type: DataTypes.TEXT,
+      type: DataTypes.TEXT('long'),
       allowNull: false,
       field: "field_value",
     },

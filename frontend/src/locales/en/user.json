@@ -176,7 +176,9 @@
     "emailAddress": "Email Address",
     "message": "Message",
     "submit": "Submit",
-    "success": "Thank you! Your message has been received. We will get back to you shortly."
+    "success": "Thank you! Your message has been received. We will get back to you shortly.",
+    "phoneNumber": "Phone Number",
+    "tellUsYourProject": "Tell Us Your Project"
   },
   "footer": {
     "tagline": "We design, build and scale future-ready software, cloud and AI products for ambitious teams around the world.",

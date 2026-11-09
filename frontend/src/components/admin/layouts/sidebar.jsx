@@ -74,9 +74,6 @@ const menuItems = [
 
 const websiteSubItems = [
   { id: 'content-hero', label: 'Hero Banner', icon: LayoutTemplate },
-  { id: 'content-about', label: 'About Us', icon: Info },
-  { id: 'content-excellence', label: 'Excellence', icon: Award },
-  { id: 'content-project', label: 'Project', icon: Briefcase },
   { id: 'content-client-brand', label: 'Client & Brand', icon: Building2 },
   { id: 'content-faq', label: 'FAQ', icon: HelpCircle },
   { id: 'content-legal', label: 'Legal & PDP Compliance', icon: ShieldCheck },

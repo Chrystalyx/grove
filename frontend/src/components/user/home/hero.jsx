@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { ShieldCheck, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useScroll, useTransform, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
@@ -100,16 +99,21 @@ export const Card = ({
         rotateX: rotate,
         scale,
         boxShadow:
-          '0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003',
+          '0 24px 70px -15px rgba(15, 47, 36, 0.22), 0 0 1px 1px rgba(15, 47, 36, 0.08)',
       }}
       className={cn(
-        'mx-auto mt-2 sm:mt-4 h-[28rem] sm:h-[34rem] md:h-[40rem] lg:h-[44rem] w-full max-w-6xl xl:max-w-7xl rounded-[30px] border-4 border-[#6C6C6C] bg-[#222222] p-2 shadow-2xl md:p-5',
+        'relative mx-auto mt-2 sm:mt-4 h-[28rem] sm:h-[34rem] md:h-[40rem] lg:h-[44rem] w-full max-w-6xl xl:max-w-7xl rounded-[1.8rem] sm:rounded-[2.4rem] border border-forest/15 bg-white/70 p-2 sm:p-3 backdrop-blur-md shadow-2xl',
         className,
       )}
     >
+      {/* Ambient Backlight Glow behind card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-3 sm:-inset-5 -z-10 rounded-[2.2rem] sm:rounded-[2.8rem] bg-linear-to-r from-emerald-500/20 via-lime-400/25 to-teal-500/20 blur-2xl opacity-75"
+      />
       <div
         className={cn(
-          'size-full overflow-hidden rounded-2xl bg-gray-100 md:rounded-2xl md:p-4 dark:bg-zinc-900',
+          'size-full overflow-hidden rounded-[1.4rem] sm:rounded-[2rem] bg-zinc-950',
           innerClassName,
         )}
       >
@@ -162,11 +166,11 @@ export default function Hero() {
         />
       </div>
 
-      {/* 3D Perspective Scroll Container with wider frame and no subtitle cutoff */}
+      {/* 3D Perspective Scroll Container with Studio Viewport Frame */}
       <ContainerScroll
         className="h-[56rem] md:h-[78rem] p-2 md:p-8"
-        cardClassName="border-4 sm:border-[6px] border-forest/20 bg-forest p-2 sm:p-4 md:p-5 rounded-[2.2rem] sm:rounded-[2.8rem] shadow-2xl shadow-forest/30 max-w-6xl xl:max-w-7xl"
-        innerClassName="p-0 bg-transparent rounded-[1.8rem] sm:rounded-[2.4rem] border-0"
+        cardClassName="border border-forest/15 bg-white/70 p-2 sm:p-3 backdrop-blur-md rounded-[1.8rem] sm:rounded-[2.4rem] shadow-2xl max-w-6xl xl:max-w-7xl"
+        innerClassName="p-0 bg-transparent rounded-[1.4rem] sm:rounded-[2rem] border-0"
         titleComponent={
           <div className="mx-auto max-w-4xl px-4 text-center">
             <h1 className="text-3xl font-semibold leading-[1.08] tracking-tight text-forest sm:text-5xl lg:text-6xl">
@@ -196,64 +200,45 @@ export default function Hero() {
           </div>
         }
       >
-        {/* Visual Card with expansive horizontal layout */}
-        <div className="relative size-full overflow-hidden rounded-2xl sm:rounded-3xl bg-forest">
-          {/* Subtle dots & glow in the bezel */}
-          <DotPattern color="rgba(255,255,255,0.18)" size={22} />
-          <div className="absolute -bottom-20 left-1/4 size-80 rounded-full bg-lime-400/20 blur-3xl" />
-          <div className="absolute -left-10 -top-10 size-64 rounded-full bg-emerald-400/20 blur-2xl" />
+        {/* Studio Viewport Card */}
+        <div className="relative flex size-full flex-col overflow-hidden rounded-[1.4rem] sm:rounded-[2rem] bg-zinc-950 border border-zinc-800/80 shadow-2xl">
+          {/* Subtle Ambient Backlight Glow inside container corners */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-emerald-500/10 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-lime-400/10 blur-3xl"
+          />
 
-          {/* Photo frame */}
-          <div className="relative size-full overflow-hidden rounded-xl sm:rounded-2xl border-[4px] sm:border-[6px] border-white bg-forest shadow-xl">
+          {/* Minimalist Studio Top Bar (macOS / Linear inspired) */}
+          <div className="relative z-10 flex h-10 sm:h-12 w-full shrink-0 items-center justify-between border-b border-white/10 bg-zinc-900/90 px-3.5 sm:px-5 backdrop-blur-md">
+            {/* Left: Window Controls (Subtle soft dots) */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <span className="size-2.5 sm:size-3 rounded-full bg-[#FF5F56]/85 ring-1 ring-white/10" />
+              <span className="size-2.5 sm:size-3 rounded-full bg-[#FFBD2E]/85 ring-1 ring-white/10" />
+              <span className="size-2.5 sm:size-3 rounded-full bg-[#27C93F]/85 ring-1 ring-white/10" />
+            </div>
+
+            {/* Center: Clean URL Pill */}
+            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 sm:px-4 py-1 text-[11px] sm:text-xs font-medium text-zinc-300">
+              <span className="size-1.5 rounded-full bg-lime-400 animate-pulse" />
+              <span className="font-mono text-zinc-200">grove.co.id</span>
+            </div>
+
+            {/* Right: Spacer to balance window controls */}
+            <div className="w-10 sm:w-14" aria-hidden="true" />
+          </div>
+
+          {/* Clean Unobstructed Photo Viewport */}
+          <div className="relative flex-1 w-full overflow-hidden bg-zinc-950">
             <RemoteImage
-              src={heroImage}
+              src={heroCms.hero_image?.value || heroImage}
               alt="The Grove team collaborating"
               priority
-              className="size-full object-cover"
+              className="size-full object-cover object-center"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-forest/40 via-transparent to-transparent"
-            />
-          </div>
-
-          {/* Floating Chip 1: 250+ Projects Shipped */}
-          <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl bg-white p-2.5 sm:p-3 pr-4 sm:pr-5 shadow-xl shadow-forest/25">
-            <span className="grid size-9 sm:size-11 place-items-center rounded-lg sm:rounded-xl bg-lime-300 text-forest">
-              <TrendingUp className="size-4 sm:size-5" />
-            </span>
-            <div>
-              <p className="text-base sm:text-xl font-semibold leading-none text-forest">
-                250+
-              </p>
-              <p className="mt-1 text-[10px] sm:text-xs text-forest/65">
-                {t('hero.chipProjects')}
-              </p>
-            </div>
-          </div>
-
-          {/* Floating Chip 2: 98% Satisfaction */}
-          <div className="absolute right-4 top-4 sm:right-6 sm:top-6 flex items-center gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl bg-white p-2.5 sm:p-3 pr-4 sm:pr-5 shadow-xl shadow-forest/25">
-            <span className="grid size-9 sm:size-11 place-items-center rounded-xl bg-forest text-lime-400">
-              <ShieldCheck className="size-4 sm:size-5" />
-            </span>
-            <div>
-              <p className="text-base sm:text-xl font-semibold leading-none text-forest">
-                98%
-              </p>
-              <p className="mt-1 text-[10px] sm:text-xs text-forest/65">
-                {t('hero.chipSatisfaction')}
-              </p>
-            </div>
-          </div>
-
-          {/* Floating Chip 3: 40+ Engineers Live badge */}
-          <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 hidden sm:flex items-center gap-2 rounded-full bg-lime-400 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-forest shadow-lg">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-forest/60" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-forest" />
-            </span>
-            {t('hero.chipSpecialists')}
           </div>
         </div>
       </ContainerScroll>

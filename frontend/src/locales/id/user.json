@@ -176,7 +176,9 @@
     "emailAddress": "Alamat Email",
     "message": "Pesan",
     "submit": "Kirim",
-    "success": "Terima kasih! Pesan Anda telah kami terima. Tim kami akan segera menghubungi Anda."
+    "success": "Terima kasih! Pesan Anda telah kami terima. Tim kami akan segera menghubungi Anda.",
+    "phoneNumber": "Nomor Telepon",
+    "tellUsYourProject": "Ceritakan Proyek Anda"
   },
   "footer": {
     "tagline": "Kami merancang, membangun, dan menskalakan produk perangkat lunak, cloud, dan AI masa depan untuk tim ambisius di seluruh dunia.",

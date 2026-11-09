@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAnimationFrame } from 'motion/react'
 import {
@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/LogoMarquee/logos'
 import { Marquee } from '@/components/ui/LogoMarquee/marquee'
 import { Container } from '@/components/user/shared'
+import useApi from '@/hooks/useApi'
+import { websiteContentService } from '@/services/index'
 
 const BEAM_DURATION = 14 // 14 seconds for a calm, graceful perimeter loop
 
@@ -24,7 +26,7 @@ const BEAM_LAYERS = [
   { length: 1.0, color: '#a3e635', opacity: 1.00 }, // Head tip (vibrant brand lime)
 ]
 
-const LOGOS = [Logo01, Logo02, Logo03, Logo04, Logo05, Logo06, Logo07, Logo08]
+const DEFAULT_FALLBACK_LOGOS = [Logo01, Logo02, Logo03, Logo04, Logo05, Logo06, Logo07, Logo08]
 
 const TEXT_GRADIENT_STYLE = {
   backgroundImage:
@@ -46,6 +48,30 @@ export default function LogoCloud({ text }) {
   const layerRefs = useRef([])
   const isVisibleRef = useRef(true)
   const layoutGeometryRef = useRef({ textStartPercent: 0, textEndPercent: 0 })
+
+  // Fetch dynamic Client & Brand partners from CMS database
+  const { data: cmsData } = useApi(
+    () => websiteContentService.getContent({ section: 'content-client-brand' }),
+    { deps: [] }
+  )
+
+  const dynamicBrands = useMemo(() => {
+    const sections = cmsData?.data?.sections || cmsData?.sections || {}
+    const brandSection = sections['content-client-brand'] || {}
+    const rawVal = brandSection['brands_list']?.value
+
+    if (rawVal) {
+      try {
+        const parsed = JSON.parse(rawVal)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+        }
+      } catch {
+        // Ignored, falls back
+      }
+    }
+    return []
+  }, [cmsData])
 
   // 1. Cache dimensions and update only on resize (eliminates layout thrashing)
   useEffect(() => {
@@ -174,9 +200,30 @@ export default function LogoCloud({ text }) {
                 slowOnHover
                 slowRate={0.2}
               >
-                {LOGOS.map((Logo, idx) => (
-                  <Logo key={idx} />
-                ))}
+                {dynamicBrands.length > 0 ? (
+                  dynamicBrands.map((brand) => (
+                    <div
+                      key={brand.id}
+                      className="flex items-center gap-3 mr-16 shrink-0 transition-transform duration-200 hover:scale-105"
+                    >
+                      {brand.logo ? (
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          className="h-10 sm:h-12 max-w-[160px] object-contain drop-shadow-2xs"
+                        />
+                      ) : (
+                        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs sm:text-sm font-semibold text-zinc-800">
+                          <span>{brand.name}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  DEFAULT_FALLBACK_LOGOS.map((Logo, idx) => (
+                    <Logo key={idx} />
+                  ))
+                )}
               </Marquee>
             </div>
           </div>
