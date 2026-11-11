@@ -142,6 +142,16 @@
     "portfolio": "Projects",
     "project": "Project",
     "title": "Explore Our Work Across Industries and Mediums",
+    "subtitle": "Selected Projects (2013-2026)",
+    "quote": "Where imagination meets execution, and concepts turn into powerful digital experiences.",
+    "sideRail": "Our Works",
+    "emptyCategory": "No projects found in this category.",
+    "prevPage": "Prev",
+    "nextPage": "Next",
+    "catAll": "All Works",
+    "catDevelopment": "Development",
+    "catRetail": "Retail",
+    "catDesign": "Design",
     "industry": "Industry",
     "duration": "Duration",
     "services": "Services",
@@ -161,6 +171,15 @@
     "goToSlide": "Go to image",
     "notFoundTitle": "Project not found",
     "notFoundText": "The project you are looking for does not exist or has been moved."
+  },
+  "blogPage": {
+    "home": "Home",
+    "blog": "Blog",
+    "sideRail": "Grove Journal",
+    "eyebrow": "Grove Insights & Perspectives",
+    "heading": "Engineering, Design & Digital Craft",
+    "description": "Practical notes on web and mobile app development, scalable cloud architecture, design systems, and engineering craft from our team.",
+    "readArticle": "Read article"
   },
   "contactPage": {
     "backToHome": "Back to Home",

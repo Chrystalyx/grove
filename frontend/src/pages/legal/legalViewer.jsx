@@ -22,6 +22,7 @@ import {
   HelpCircle,
 } from 'lucide-react'
 import logoGrove from '@/assets/Logo_Grove.png'
+import { usePageSeo } from '@/lib/seo'
 import { PRIVACY_POLICY, TERMS_AND_CONDITIONS } from './legalContent'
 
 export default function LegalViewer({
@@ -67,6 +68,21 @@ export default function LegalViewer({
   }
 
   const documentData = activeTab === 'privacy' ? PRIVACY_POLICY : TERMS_AND_CONDITIONS
+
+  usePageSeo({
+    titleId:
+      activeTab === 'privacy'
+        ? 'Kebijakan Privasi & Perlindungan Data | Grove'
+        : 'Syarat & Ketentuan Layanan | Grove',
+    titleEn:
+      activeTab === 'privacy'
+        ? 'Privacy Policy & Data Protection | Grove'
+        : 'Terms of Service | Grove',
+    descriptionId: documentData.subtitle,
+    descriptionEn: documentData.subtitle,
+    path: activeTab === 'privacy' ? '/privacy' : '/terms',
+    noindex: isEmbedded,
+  })
 
   // Filter sections based on search query
   const filteredSections = useMemo(() => {
@@ -331,10 +347,10 @@ export default function LegalViewer({
                   rectification, or security reports.
                 </p>
                 <a
-                  href="mailto:dpo@grove.dev"
+                  href="mailto:dpo@grove.co.id"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
                 >
-                  <span>dpo@grove.dev</span>
+                  <span>dpo@grove.co.id</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

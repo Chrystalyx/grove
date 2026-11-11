@@ -7,6 +7,7 @@ import { ArrowRight, Mail, Phone, Headphones } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PillButton } from "@/components/user/shared"
 import UserLayout from '@/components/user/layouts/userLayouts'
+import { usePageSeo, SITE_URL } from '@/lib/seo'
 import * as d3 from "d3"
 import { feature } from "topojson-client"
 
@@ -15,14 +16,14 @@ const smoothEase = [0.25, 0.1, 0.25, 1]
 const CONTACT_LINKS = [
   {
     icon: Mail,
-    label: "contact@grove.id",
-    href: "mailto:contact@grove.id",
+    label: "contact@grove.co.id",
+    href: "mailto:contact@grove.co.id",
   },
   { icon: Phone, label: "+62 858-6584-0194", href: "tel:+6285865840194" },
   {
     icon: Headphones,
-    label: "support@grove.id",
-    href: "mailto:support@grove.id",
+    label: "support@grove.co.id",
+    href: "mailto:support@grove.co.id",
   },
 ]
 
@@ -653,7 +654,7 @@ export function ContactWithGlobe({
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col items-center text-center gap-4 mb-12">
-          <motion.h2
+          <motion.h1
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -661,7 +662,7 @@ export function ContactWithGlobe({
             className="text-4xl md:text-5xl lg:text-6xl font-bold text-zinc-900 dark:text-white"
           >
             {displayTitle}
-          </motion.h2>
+          </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -849,10 +850,27 @@ export function ContactWithGlobe({
 }
 
 export default function ContactUs() {
-  const { t } = useTranslation()
+  usePageSeo({
+    titleId: 'Hubungi Grove: Konsultasi Jasa Pembuatan Website & Aplikasi Mobile',
+    titleEn: 'Contact Grove: Start Your Web or Mobile App Project',
+    descriptionId:
+      'Diskusikan kebutuhan proyek website, aplikasi mobile iOS & Android, atau sistem cloud Anda bersama tim engineer Grove. Konsultasi gratis dan respons dalam 1 hari kerja.',
+    descriptionEn:
+      'Have a web, mobile app, or cloud project in mind? Contact Grove engineering leads for a free technical discovery session and project estimate.',
+    path: '/contact',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      '@id': `${SITE_URL}/contact#contactpage`,
+      name: 'Contact Grove',
+      url: `${SITE_URL}/contact`,
+      mainEntity: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+    },
+  })
 
   useEffect(() => {
-    document.title = 'Contact Us — Grove'
     window.scrollTo(0, 0)
   }, [])
 

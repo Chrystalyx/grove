@@ -214,15 +214,18 @@ export default function Navbar() {
               : 'border-white/60 bg-white/60',
           )}
         >
-          <button
-            type="button"
-            onClick={() => go('home')}
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault()
+              go('home')
+            }}
             className="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-forest/40 cursor-pointer"
-            aria-label="Grove — back to top"
+            aria-label="Grove — Home"
           >
             <img
               src={logoGrove}
-              alt=""
+              alt="Grove — Jasa Pembuatan Website & Aplikasi Mobile"
               className="size-9 object-contain"
               width={36}
               height={36}
@@ -230,7 +233,7 @@ export default function Navbar() {
             <span className="text-lg font-semibold tracking-tight text-forest">
               Grove
             </span>
-          </button>
+          </a>
 
           <nav
             aria-label="Primary"
@@ -246,9 +249,12 @@ export default function Navbar() {
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
-                    <button
-                      type="button"
-                      onClick={() => go(id)}
+                    <a
+                      href={`#${id}`}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        go(id)
+                      }}
                       className={cn(
                         'group flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium outline-none transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-forest/40',
                         isActive || dropdownOpen
@@ -265,7 +271,7 @@ export default function Navbar() {
                           dropdownOpen && 'rotate-180',
                         )}
                       />
-                    </button>
+                    </a>
 
                     {/* Compact Services Dropdown */}
                     <div
@@ -281,10 +287,13 @@ export default function Navbar() {
                           {serviceDropdownItems.map((item) => {
                             const Icon = item.icon
                             return (
-                              <button
+                              <a
                                 key={item.id}
-                                type="button"
-                                onClick={() => go(item.targetId)}
+                                href={`#${item.targetId}`}
+                                onClick={(e) => {
+                                  e.preventDefault()
+                                  go(item.targetId)
+                                }}
                                 className="group flex w-full items-start gap-3.5 rounded-2xl p-3 text-left transition-all duration-200 hover:bg-forest/[0.04] cursor-pointer"
                               >
                                 <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-forest/5 text-forest transition-all duration-200 group-hover:bg-forest group-hover:text-lime-400 group-hover:scale-105 shadow-xs">
@@ -304,21 +313,24 @@ export default function Navbar() {
                                     {item.badge}
                                   </span>
                                 </div>
-                              </button>
+                              </a>
                             )
                           })}
                         </div>
 
                         {/* Bottom link to view services section */}
                         <div className="mt-1 border-t border-forest/5 px-2 pt-2 pb-0.5">
-                          <button
-                            type="button"
-                            onClick={() => go('services')}
+                          <a
+                            href="#services"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              go('services')
+                            }}
                             className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-medium text-forest/70 hover:bg-forest/5 hover:text-forest transition-colors cursor-pointer"
                           >
                             <span>{t('nav.servicesDropdown.viewAll', 'Explore Services Overview')}</span>
                             <span className="font-semibold text-forest text-[11px]">→</span>
-                          </button>
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -327,10 +339,13 @@ export default function Navbar() {
               }
 
               return (
-                <button
+                <a
                   key={id}
-                  type="button"
-                  onClick={() => go(id)}
+                  href={`#${id}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    go(id)
+                  }}
                   className={cn(
                     'rounded-full px-4 py-2 text-sm font-medium outline-none transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-forest/40',
                     isActive
@@ -339,7 +354,7 @@ export default function Navbar() {
                   )}
                 >
                   {label}
-                </button>
+                </a>
               )
             })}
           </nav>

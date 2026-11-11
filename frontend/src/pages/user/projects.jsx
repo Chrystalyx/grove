@@ -1,20 +1,20 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Share2 } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
 import { startSmoothScroll } from '@/components/user'
 import { Container } from '@/components/user/shared'
 import UserLayout from '@/components/user/layouts/userLayouts'
-import { projects as registeredProjects } from '@/data/projects'
 import { cn } from '@/lib/utils'
 import { projectService } from '@/services/index'
 import useApi from '@/hooks/useApi'
+import { usePageSeo, SITE_URL } from '@/lib/seo'
 
-// Comprehensive catalog matching the reference design layout & tech tags
+// Comprehensive catalog matching the reference design layout & tech tags (unique slugs per project)
 const ALL_PROJECTS = [
   {
     id: 1,
-    title: 'AI-Based Task Automation Platform',
+    title: 'VisionAI Studio: AI-Based Task Automation Platform',
     category: 'Development',
     tags: ['Python', 'SaaS', 'AWS', 'AI'],
     slug: 'visionai-studio',
@@ -22,114 +22,58 @@ const ALL_PROJECTS = [
   },
   {
     id: 2,
-    title: 'Health & Wellness App',
+    title: 'MediCare Connect: Telehealth & Wellness App',
     category: 'Design',
-    tags: ['Flutter', 'UX Design', 'Firebase'],
+    tags: ['Flutter', 'UX Design', 'Firebase', 'Healthcare'],
     slug: 'medicare-connect',
     year: '2024',
   },
   {
     id: 3,
-    title: 'Legacy System Revamp',
+    title: 'RouteIQ Logistics: Autonomous Fleet & Cloud Revamp',
     category: 'Development',
-    tags: ['Cloud', 'Web App', 'DevOps'],
+    tags: ['Cloud', 'Web App', 'Maps API', 'DevOps'],
     slug: 'routeiq-logistics',
     year: '2024',
   },
   {
     id: 4,
-    title: 'Digital Wallet & Payment System',
+    title: 'Pulse Mobile Banking: Digital Wallet & Payment Suite',
     category: 'Development',
-    tags: ['Fintech', 'Security', 'Blockchain'],
+    tags: ['Fintech', 'iOS/Android', 'Biometrics', 'Security'],
     slug: 'pulse-mobile-banking',
     year: '2024',
   },
   {
     id: 5,
-    title: 'Predictive Analytics for eCommerce',
+    title: 'Shoplane Commerce: Omnichannel Retail & Predictive Analytics',
     category: 'Retail',
-    tags: ['eCommerce', 'Big Data', 'AI'],
+    tags: ['Next.js', 'eCommerce', 'Stripe', 'Big Data'],
     slug: 'shoplane-commerce',
-    year: '2023',
+    year: '2024',
   },
   {
     id: 6,
-    title: 'Smart Home Control Center',
-    category: 'Design',
-    tags: ['IoT', 'UX/UI', 'Automation'],
-    slug: 'finora-dashboard',
-    year: '2023',
-  },
-  {
-    id: 7,
-    title: 'Finora Institutional Capital Portal',
+    title: 'Finora Dashboard: Institutional Capital & Analytics Portal',
     category: 'Development',
     tags: ['FinTech', 'React', 'Analytics', 'Enterprise'],
     slug: 'finora-dashboard',
     year: '2024',
   },
-  {
-    id: 8,
-    title: 'Omnichannel Retail Ecosystem',
-    category: 'Retail',
-    tags: ['Next.js', 'Stripe', 'GraphQL', 'Cloud'],
-    slug: 'shoplane-commerce',
-    year: '2024',
-  },
-  {
-    id: 9,
-    title: 'Autonomous Route & Fleet Optimizer',
-    category: 'Development',
-    tags: ['Maps API', 'Fleet AI', 'Node.js', 'DevOps'],
-    slug: 'routeiq-logistics',
-    year: '2024',
-  },
-  {
-    id: 10,
-    title: 'Cross-Border Telehealth Network',
-    category: 'Design',
-    tags: ['Healthcare', 'WebRTC', 'HIPAA', 'Mobile'],
-    slug: 'medicare-connect',
-    year: '2023',
-  },
-  {
-    id: 11,
-    title: 'Next-Gen Mobile Banking Suite',
-    category: 'Development',
-    tags: ['Fintech', 'iOS/Android', 'Biometrics', 'Microservices'],
-    slug: 'pulse-mobile-banking',
-    year: '2024',
-  },
-  {
-    id: 12,
-    title: 'Computer Vision Quality Inspection',
-    category: 'Development',
-    tags: ['Machine Learning', 'Python', 'Edge Computing', 'Robotics'],
-    slug: 'visionai-studio',
-    year: '2025',
-  },
 ]
 
-const CATEGORIES = ['All Works', 'Development', 'Retail', 'Design']
+const CATEGORIES = [
+  { value: 'All Works', labelKey: 'projectPage.catAll' },
+  { value: 'Development', labelKey: 'projectPage.catDevelopment' },
+  { value: 'Retail', labelKey: 'projectPage.catRetail' },
+  { value: 'Design', labelKey: 'projectPage.catDesign' },
+]
 const ITEMS_PER_PAGE = 6
 
 export default function ProjectsPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [selectedCategory, setSelectedCategory] = useState('All Works')
   const [currentPage, setCurrentPage] = useState(1)
-
-  // Initialize Lenis smooth scroll and update document title
-  useEffect(() => {
-    window.scrollTo(0, 0)
-    const prevTitle = document.title
-    document.title = 'Explore Our Work Across Industries — Grove'
-    const stopScroll = startSmoothScroll()
-
-    return () => {
-      stopScroll()
-      document.title = prevTitle
-    }
-  }, [])
 
   const { data: apiData } = useApi(
     () => projectService.getProjects({ status: 'published' }),
@@ -137,7 +81,7 @@ export default function ProjectsPage() {
   )
 
   const activeProjectsList = useMemo(() => {
-    const list = apiData?.data?.projects || apiData?.projects
+    const list = apiData?.data?.projects || apiData?.blogs || apiData?.projects
     if (Array.isArray(list) && list.length > 0) {
       return list.map((p) => ({
         id: p.id,
@@ -150,6 +94,46 @@ export default function ProjectsPage() {
     }
     return ALL_PROJECTS
   }, [apiData])
+
+  const projectsSchema = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/projects#collection`,
+      name: 'Portofolio Proyek Web & Aplikasi Mobile Grove',
+      url: `${SITE_URL}/projects`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: activeProjectsList.map((proj, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: proj.title,
+          url: `${SITE_URL}/project/${proj.slug}`,
+        })),
+      },
+    }),
+    [activeProjectsList],
+  )
+
+  usePageSeo({
+    titleId: 'Portofolio Jasa Pembuatan Website & Aplikasi Mobile | Grove',
+    titleEn: 'Software & Mobile App Case Studies | Grove',
+    descriptionId:
+      'Jelajahi studi kasus dan portofolio Grove dalam pembuatan website enterprise, aplikasi mobile iOS & Android, fintech, e-commerce, dan sistem AI.',
+    descriptionEn:
+      'Explore Grove case studies across fintech, e-commerce, healthcare, logistics, and AI. See how we build scalable web platforms and mobile applications.',
+    path: '/projects',
+    schema: projectsSchema,
+  })
+
+  // Initialize Lenis smooth scroll
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const stopScroll = startSmoothScroll()
+    return () => {
+      stopScroll()
+    }
+  }, [])
 
   // Filter projects by active category
   const filteredProjects = useMemo(() => {
@@ -190,27 +174,27 @@ export default function ProjectsPage() {
               className="pointer-events-auto absolute right-0 top-0 hidden flex-col items-center gap-6 lg:flex"
             >
               <div className="flex items-center gap-3 [writing-mode:vertical-rl] text-xs font-semibold uppercase tracking-widest text-forest/70">
-                <span>Our Works</span>
+                <span>{t('projectPage.sideRail', 'Our Works')}</span>
                 <span className="h-10 w-px bg-forest/20" />
               </div>
               <div className="flex flex-col items-center gap-2.5 pt-2">
                 <a
-                  href="#home"
-                  aria-label="Grove Facebook"
+                  href="#contact"
+                  aria-label="Contact Grove"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
                   <span className="font-serif font-bold text-xs">f</span>
                 </a>
                 <a
-                  href="#home"
+                  href="#contact"
                   aria-label="Grove X / Twitter"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
                   <span className="font-sans font-bold text-[11px]">𝕏</span>
                 </a>
                 <a
-                  href="#home"
-                  aria-label="Grove Instagram"
+                  href="#contact"
+                  aria-label="Grove LinkedIn"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
                   <span className="font-serif text-xs">in</span>
@@ -227,28 +211,29 @@ export default function ProjectsPage() {
                 href="#home"
                 className="transition-colors hover:text-forest"
               >
-                Home
+                {t('projectPage.home', 'Home')}
               </a>
               <span className="text-forest/35">→</span>
-              <span className="font-semibold text-forest">Projects</span>
+              <span className="font-semibold text-forest">{t('projectPage.projects', 'Projects')}</span>
             </nav>
 
             {/* Header Content */}
             <div className="mt-8 max-w-4xl lg:pr-24">
               <h1 className="text-3xl font-bold tracking-tight text-forest sm:text-5xl lg:text-6xl lg:leading-[1.12]">
-                Explore Our Work Across
-                <br />
-                Industries and Mediums
+                {t('projectPage.title', 'Explore Our Work Across Industries and Mediums')}
               </h1>
 
               <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-forest/70 sm:text-sm">
-                Selected Projects (2013-2026)
+                {t('projectPage.subtitle', 'Selected Projects (2013-2026)')}
               </p>
 
               {/* Quote block with accent line */}
               <div className="mt-6 flex items-start gap-4 border-l-2 border-forest/35 py-1 pl-4 sm:pl-5">
                 <p className="text-xs text-forest/70 italic sm:text-sm md:text-base leading-relaxed">
-                  Where imagination meets execution, and concepts turn into powerful experiences.
+                  {t(
+                    'projectPage.quote',
+                    'Where imagination meets execution, and concepts turn into powerful digital experiences.',
+                  )}
                 </p>
               </div>
             </div>
@@ -256,13 +241,13 @@ export default function ProjectsPage() {
 
           {/* Filter Tabs */}
           <div className="mt-12 flex flex-wrap items-center gap-2.5 sm:mt-16 sm:gap-3">
-            {CATEGORIES.map((category) => {
-              const isActive = selectedCategory === category
+            {CATEGORIES.map(({ value, labelKey }) => {
+              const isActive = selectedCategory === value
               return (
                 <button
-                  key={category}
+                  key={value}
                   type="button"
-                  onClick={() => handleCategorySelect(category)}
+                  onClick={() => handleCategorySelect(value)}
                   className={cn(
                     'rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 sm:px-5 sm:py-2.5 sm:text-sm cursor-pointer',
                     isActive
@@ -270,7 +255,7 @@ export default function ProjectsPage() {
                       : 'border border-forest/15 bg-white text-forest/70 hover:border-forest/40 hover:text-forest hover:bg-forest/5',
                   )}
                 >
-                  {category}
+                  {t(labelKey, value)}
                 </button>
               )
             })}
@@ -286,15 +271,21 @@ export default function ProjectsPage() {
                 <article
                   key={project.id}
                   onClick={() => navigateToProject(project.slug)}
-                  onKeyDown={(e) => e.key === 'Enter' && navigateToProject(project.slug)}
-                  tabIndex={0}
-                  role="button"
-                  className="group flex flex-col justify-between gap-4 py-7 transition-all duration-300 hover:bg-forest/[0.02] sm:flex-row sm:items-center sm:gap-6 sm:py-8 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 rounded-xl px-2 sm:px-4 -mx-2 sm:-mx-4"
+                  className="group flex flex-col justify-between gap-4 py-7 transition-all duration-300 hover:bg-forest/[0.02] sm:flex-row sm:items-center sm:gap-6 sm:py-8 cursor-pointer rounded-xl px-2 sm:px-4 -mx-2 sm:-mx-4"
                 >
-                  {/* Left: Title */}
+                  {/* Left: Crawl-friendly Anchor Title */}
                   <div className="min-w-0 sm:max-w-[42%] lg:max-w-[46%]">
                     <h2 className="text-lg font-bold text-forest transition-colors duration-200 group-hover:text-emerald-700 sm:text-xl md:text-2xl">
-                      {project.title}
+                      <a
+                        href={`#project/${project.slug}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          navigateToProject(project.slug)
+                        }}
+                        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 rounded-md"
+                      >
+                        {project.title}
+                      </a>
                     </h2>
                   </div>
 
@@ -312,18 +303,25 @@ export default function ProjectsPage() {
 
                   {/* Right: Arrow Button */}
                   <div className="flex justify-end sm:w-16">
-                    <span
-                      aria-hidden="true"
+                    <a
+                      href={`#project/${project.slug}`}
+                      aria-label={project.title}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        navigateToProject(project.slug)
+                      }}
                       className="flex size-10 items-center justify-center rounded-full border border-forest/20 text-forest transition-all duration-300 group-hover:border-forest group-hover:bg-forest group-hover:text-lime-300 group-hover:rotate-45 sm:size-11"
                     >
                       <ArrowUpRight className="size-4.5 sm:size-5 transition-transform" />
-                    </span>
+                    </a>
                   </div>
                 </article>
               ))
             ) : (
               <div className="py-20 text-center">
-                <p className="text-forest/60">Tidak ada proyek dalam kategori ini.</p>
+                <p className="text-forest/60">
+                  {t('projectPage.emptyCategory', 'Tidak ada proyek dalam kategori ini.')}
+                </p>
               </div>
             )}
           </section>
@@ -342,7 +340,7 @@ export default function ProjectsPage() {
                 className="flex items-center gap-1 rounded-full bg-zinc-700 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-forest disabled:opacity-30 disabled:pointer-events-none sm:px-5 sm:py-2.5 sm:text-sm cursor-pointer shadow-xs"
               >
                 <ChevronLeft className="size-4" />
-                <span>Prev</span>
+                <span>{t('projectPage.prevPage', 'Prev')}</span>
               </button>
 
               {/* Page Number Buttons */}
@@ -375,7 +373,7 @@ export default function ProjectsPage() {
                 disabled={currentPage === totalPages}
                 className="flex items-center gap-1 rounded-full bg-forest px-4 py-2 text-xs font-medium text-white transition-all hover:bg-forest-soft disabled:opacity-30 disabled:pointer-events-none sm:px-5 sm:py-2.5 sm:text-sm cursor-pointer shadow-xs"
               >
-                <span>Next</span>
+                <span>{t('projectPage.nextPage', 'Next')}</span>
                 <ChevronRight className="size-4" />
               </button>
             </nav>
