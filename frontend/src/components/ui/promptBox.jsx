@@ -1,89 +1,5 @@
 import * as React from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
-
-const CARET_PROPS = [
-  'boxSizing', 'width', 'height', 'overflowX', 'overflowY',
-  'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
-  'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
-  'fontStyle', 'fontVariant', 'fontWeight', 'fontStretch', 'fontSize',
-  'lineHeight', 'fontFamily', 'textAlign', 'textTransform', 'textIndent',
-  'letterSpacing', 'wordSpacing', 'tabSize', 'whiteSpace', 'wordWrap', 'wordBreak',
-]
-
-function caretCoords(el, pos) {
-  const doc = document.createElement('div')
-  const s = doc.style
-  const cs = window.getComputedStyle(el)
-  s.position = 'absolute'
-  s.visibility = 'hidden'
-  s.whiteSpace = 'pre-wrap'
-  s.wordWrap = 'break-word'
-  s.top = '0'
-  s.left = '-9999px'
-  for (const p of CARET_PROPS) {
-    s[p] = cs[p]
-  }
-  s.height = 'auto'
-  s.overflow = 'hidden'
-  doc.textContent = el.value.slice(0, pos)
-  const marker = document.createElement('span')
-  marker.textContent = el.value.slice(pos) || '.'
-  doc.appendChild(marker)
-  document.body.appendChild(doc)
-  const x = marker.offsetLeft
-  const y = marker.offsetTop
-  document.body.removeChild(doc)
-  return { x, y, lineHeight: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4 }
-}
-
-function detectTrigger(text, caret) {
-  let i = caret - 1
-  while (i >= 0) {
-    const ch = text[i]
-    if (ch === '@' || ch === '/') {
-      const before = i === 0 ? ' ' : text[i - 1]
-      if (i === 0 || /\s/.test(before)) {
-        const query = text.slice(i + 1, caret)
-        if (!/\s/.test(query)) return { type: ch, start: i, query }
-      }
-      return null
-    }
-    if (/\s/.test(ch)) return null
-    i--
-  }
-  return null
-}
-
-function escapeRe(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function segment(text, mentionForms, commandForms) {
-  const forms = [
-    ...mentionForms.map((f) => ({ f, kind: 'mention' })),
-    ...commandForms.map((f) => ({ f, kind: 'command' })),
-  ].sort((a, b) => b.f.length - a.f.length)
-  if (forms.length === 0) return [{ text, kind: 'text' }]
-
-  const kindOf = new Map(forms.map((x) => [x.f, x.kind]))
-  const re = new RegExp(
-    `(${forms.map((x) => escapeRe(x.f)).join('|')})(?=$|[^\\w])`,
-    'g',
-  )
-  const out = []
-  let last = 0
-  let m
-  while ((m = re.exec(text))) {
-    const prev = m.index === 0 ? '' : text[m.index - 1]
-    if (prev && /\w/.test(prev)) continue
-    if (m.index > last) out.push({ text: text.slice(last, m.index), kind: 'text' })
-    out.push({ text: m[0], kind: kindOf.get(m[0]) ?? 'mention' })
-    last = m.index + m[0].length
-  }
-  if (last < text.length) out.push({ text: text.slice(last), kind: 'text' })
-  return out.length ? out : [{ text, kind: 'text' }]
-}
 
 const TYPO = 'text-[15px] leading-[1.6] font-normal tracking-normal'
 
@@ -164,25 +80,84 @@ export function PromptBox({
   defaultValue = '',
   onChange,
   onSubmit,
-  onCommand,
-  mentions = [],
-  commands = [],
-  placeholder = 'Describe your project or requirement… press @ for tech, / for scopes',
+  placeholder = 'Describe your project or requirement…',
+  placeholders = [],
+  typingSpeed = 42,
+  deletingSpeed = 20,
+  pauseDuration = 2200,
   maxLength,
   submitLabel = 'Estimate Project',
+  loadingLabel = 'Analyzing Scope…',
+  footerNote,
+  isLoading = false,
   autoFocus = false,
   className,
   'aria-label': ariaLabel = 'Project Requirement Prompt',
 }) {
-  const uid = React.useId().replace(/[:]/g, '')
-  const reduce = useReducedMotion()
   const taRef = React.useRef(null)
-  const backdropRef = React.useRef(null)
-  const pendingCaret = React.useRef(null)
-  const flashTimer = React.useRef(null)
 
   const [internal, setInternal] = React.useState(defaultValue)
   const text = value ?? internal
+
+  // Typewriter animated placeholder state
+  const promptList = React.useMemo(
+    () => (Array.isArray(placeholders) && placeholders.length > 0 ? placeholders : [placeholder]),
+    [placeholders, placeholder],
+  )
+  const [promptIndex, setPromptIndex] = React.useState(0)
+  const [displayedPlaceholder, setDisplayedPlaceholder] = React.useState('')
+  const [isDeleting, setIsDeleting] = React.useState(false)
+
+  React.useEffect(() => {
+    setDisplayedPlaceholder('')
+    setIsDeleting(false)
+    setPromptIndex(0)
+  }, [promptList])
+
+  React.useEffect(() => {
+    // Pause typewriter when user has typed something
+    if (text.length > 0) return
+
+    // Respect prefers-reduced-motion
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayedPlaceholder(promptList[0] || placeholder)
+      return
+    }
+
+    const currentFullText = promptList[promptIndex % promptList.length] || ''
+
+    let timeoutId
+    if (!isDeleting && displayedPlaceholder.length < currentFullText.length) {
+      timeoutId = window.setTimeout(() => {
+        setDisplayedPlaceholder(currentFullText.slice(0, displayedPlaceholder.length + 1))
+      }, typingSpeed)
+    } else if (!isDeleting && displayedPlaceholder.length === currentFullText.length) {
+      timeoutId = window.setTimeout(() => {
+        if (promptList.length > 1) {
+          setIsDeleting(true)
+        }
+      }, pauseDuration)
+    } else if (isDeleting && displayedPlaceholder.length > 0) {
+      timeoutId = window.setTimeout(() => {
+        setDisplayedPlaceholder(currentFullText.slice(0, displayedPlaceholder.length - 1))
+      }, deletingSpeed)
+    } else if (isDeleting && displayedPlaceholder.length === 0) {
+      setIsDeleting(false)
+      setPromptIndex((prev) => (prev + 1) % promptList.length)
+    }
+
+    return () => window.clearTimeout(timeoutId)
+  }, [
+    text,
+    displayedPlaceholder,
+    isDeleting,
+    promptIndex,
+    promptList,
+    placeholder,
+    typingSpeed,
+    deletingSpeed,
+    pauseDuration,
+  ])
 
   React.useEffect(() => {
     if (autoFocus) {
@@ -195,30 +170,6 @@ export function PromptBox({
     }
   }, [autoFocus])
 
-  const [trigger, setTrigger] = React.useState(null)
-  const [menu, setMenu] = React.useState({ x: 0, top: 0, bottom: 0, flip: false })
-  const [active, setActive] = React.useState(0)
-  const [flash, setFlash] = React.useState(null)
-
-  const mentionForms = React.useMemo(() => mentions.map((m) => '@' + m.label), [mentions])
-  const commandForms = React.useMemo(() => commands.map((c) => '/' + c.label), [commands])
-  const segs = React.useMemo(
-    () => segment(text, mentionForms, commandForms),
-    [text, mentionForms, commandForms],
-  )
-  const popIndex = React.useMemo(() => {
-    if (!flash) return -1
-    return segs.findIndex((s) => s.kind !== 'text' && s.text.trim() === flash)
-  }, [segs, flash])
-
-  const results = React.useMemo(() => {
-    if (!trigger) return []
-    const q = trigger.query.toLowerCase()
-    if (trigger.type === '@')
-      return mentions.filter((m) => m.label.toLowerCase().includes(q)).slice(0, 6)
-    return commands.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 6)
-  }, [trigger, mentions, commands])
-
   const setText = React.useCallback(
     (next) => {
       if (value === undefined) setInternal(next)
@@ -227,79 +178,20 @@ export function PromptBox({
     [value, onChange],
   )
 
-  const refreshTrigger = React.useCallback(() => {
-    const ta = taRef.current
-    if (!ta) return
-    const caret = ta.selectionStart ?? 0
-    const t = detectTrigger(ta.value, caret)
-    setTrigger(t)
-    if (t) {
-      const c = caretCoords(ta, caret)
-      const caretLineTop = c.y - ta.scrollTop
-      const rect = ta.getBoundingClientRect()
-      const lineBottomVp = rect.top + caretLineTop + c.lineHeight
-      const flip = window.innerHeight - lineBottomVp < 252 && caretLineTop > 120
-      setMenu({
-        x: c.x - ta.scrollLeft,
-        top: caretLineTop + c.lineHeight + 6,
-        bottom: ta.offsetHeight - caretLineTop + 6,
-        flip,
-      })
-      setActive(0)
-    }
-  }, [])
-
-  React.useLayoutEffect(() => {
-    if (pendingCaret.current != null && taRef.current) {
-      const pos = pendingCaret.current
-      pendingCaret.current = null
-      taRef.current.focus()
-      taRef.current.setSelectionRange(pos, pos)
-      refreshTrigger()
-    }
-  }, [text, refreshTrigger])
-
-  React.useEffect(() => () => { if (flashTimer.current) window.clearTimeout(flashTimer.current) }, [])
-
-  const insert = React.useCallback(
-    (choice) => {
-      const ta = taRef.current
-      if (!ta || !trigger) return
-      const caret = ta.selectionStart ?? 0
-      const token = (trigger.type === '@' ? '@' : '/') + choice.label
-      const next = ta.value.slice(0, trigger.start) + token + ' ' + ta.value.slice(caret)
-      pendingCaret.current = trigger.start + token.length + 1
-      setText(next)
-      setTrigger(null)
-      setFlash(token)
-      if (flashTimer.current) window.clearTimeout(flashTimer.current)
-      flashTimer.current = window.setTimeout(() => setFlash(null), 480)
-      if (trigger.type === '/') onCommand?.(choice)
-    },
-    [trigger, setText, onCommand],
-  )
-
-  const NAV_KEYS = ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape']
-  const onKeyUp = (e) => {
-    if (trigger && results.length && NAV_KEYS.includes(e.key)) return
-    refreshTrigger()
-  }
-
   const onKeyDown = (e) => {
-    if (trigger && results.length) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % results.length); return }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + results.length) % results.length); return }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); insert(results[active]); return }
-      if (e.key === 'Escape') { e.preventDefault(); setTrigger(null); return }
-    }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault()
-      if (text.trim()) onSubmit?.(text)
+      if (!isLoading && text.trim()) onSubmit?.(text)
     }
   }
 
   const submit = () => {
-    if (text.trim()) onSubmit?.(text)
+    if (overLimit || isLoading) return
+    if (text.trim()) {
+      onSubmit?.(text)
+    } else {
+      taRef.current?.focus()
+    }
   }
 
   const overLimit = maxLength != null && text.length > maxLength
@@ -308,216 +200,95 @@ export function PromptBox({
     <div className={cn('compose-root relative isolate w-full', className)}>
       <style>{STYLE}</style>
 
-      <div aria-hidden className="compose-ring pointer-events-none absolute -inset-[2px] -z-10 rounded-[20px] blur-[2px]" />
-
       <div className="relative rounded-2xl border border-forest/15 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_16px_40px_-24px_rgba(24,24,27,0.18)] dark:border-white/10 dark:bg-zinc-900">
         <div className="relative">
-          <div
-            ref={backdropRef}
-            aria-hidden
-            className={cn('pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-5 py-4 text-transparent', TYPO)}
-          >
-            {segs.map((s, i) => {
-              if (s.kind === 'text') return <span key={i}>{s.text}</span>
-              return (
-                <span
-                  key={i}
-                  className={cn(
-                    'box-decoration-clone rounded-[6px] px-1 py-[2px] font-medium bg-forest/10 text-transparent dark:bg-white/[0.14]',
-                    i === popIndex ? 'compose-pop' : '',
-                  )}
-                >
-                  {s.text}
-                </span>
-              )
-            })}
-            {'\n'}
-          </div>
+          {/* Animated Typewriter Placeholder Overlay */}
+          {text.length === 0 && (
+            <div
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute inset-0 select-none overflow-hidden px-5 py-4 text-forest dark:text-zinc-100',
+                TYPO,
+              )}
+            >
+              <span>{displayedPlaceholder}</span>
+              <span className="ml-0.5 inline-block h-[1.1em] w-[1.5px] translate-y-[2px] animate-pulse bg-forest dark:bg-zinc-100" />
+            </div>
+          )}
 
           <textarea
             ref={taRef}
             value={text}
             rows={3}
             maxLength={maxLength}
-            placeholder={placeholder}
             aria-label={ariaLabel}
-            role="combobox"
-            aria-expanded={!!(trigger && results.length)}
-            aria-controls={`${uid}-list`}
-            aria-activedescendant={trigger && results.length ? `${uid}-opt-${active}` : undefined}
             spellCheck
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
-            onKeyUp={onKeyUp}
-            onClick={refreshTrigger}
-            onScroll={(e) => {
-              if (backdropRef.current) {
-                backdropRef.current.scrollTop = e.currentTarget.scrollTop
-                backdropRef.current.scrollLeft = e.currentTarget.scrollLeft
-              }
-            }}
-            onBlur={() => setTimeout(() => setTrigger(null), 140)}
             className={cn(
-              'compose-scroll relative block max-h-64 min-h-[112px] w-full resize-none bg-transparent px-5 py-4 text-forest caret-forest outline-none placeholder:text-forest/35 dark:text-zinc-100 dark:caret-zinc-100 dark:placeholder:text-zinc-500',
+              'compose-scroll relative block max-h-64 min-h-[112px] w-full resize-none bg-transparent px-5 py-4 text-forest caret-forest outline-none dark:text-zinc-100 dark:caret-zinc-100',
               TYPO,
             )}
           />
-
-          <AnimatePresence>
-            {trigger && results.length > 0 && (
-              <motion.ul
-                key="picker"
-                id={`${uid}-list`}
-                role="listbox"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: menu.flip ? 6 : -6, scale: 0.97 }}
-                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: menu.flip ? 4 : -4, scale: 0.98 }}
-                transition={reduce ? { duration: 0.12 } : { type: 'spring', stiffness: 620, damping: 36, mass: 0.6 }}
-                className="compose-scroll absolute z-30 max-h-[236px] w-[250px] overflow-auto rounded-xl border border-forest/15 bg-white/95 p-1.5 shadow-[0_10px_36px_-10px_rgba(24,24,27,0.25)] backdrop-blur-xl dark:border-white/10 dark:bg-zinc-800/95"
-                style={{
-                  left: Math.max(8, menu.x),
-                  transformOrigin: menu.flip ? 'bottom left' : 'top left',
-                  ...(menu.flip ? { bottom: menu.bottom } : { top: menu.top }),
-                }}
-              >
-                {results.map((r, i) => {
-                  const isMention = trigger.type === '@'
-                  const on = i === active
-                  return (
-                    <li key={r.id} role="option" id={`${uid}-opt-${i}`} aria-selected={on} className="relative">
-                      {on && (
-                        <motion.div
-                          layoutId={`${uid}-hl`}
-                          className="absolute inset-0 rounded-lg bg-forest/5 dark:bg-white/[0.08]"
-                          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 650, damping: 40, mass: 0.5 }}
-                        />
-                      )}
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onMouseEnter={() => setActive(i)}
-                        onMouseDown={(e) => { e.preventDefault(); insert(r) }}
-                        className="relative z-10 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left cursor-pointer"
-                      >
-                        {isMention ? (
-                          <>
-                            <Avatar mention={r} />
-                            <span className="min-w-0 flex-1 leading-tight">
-                              <span className="block truncate text-[13px] font-semibold text-forest dark:text-zinc-100">{r.label}</span>
-                              {r.sublabel && <span className="block truncate text-[11px] text-forest/50 dark:text-zinc-500">{r.sublabel}</span>}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-[8px] bg-forest/5 text-forest shadow-xs ring-1 ring-inset ring-forest/10 dark:from-white/[0.09] dark:to-white/[0.04] dark:text-zinc-200 dark:ring-white/10 [&>svg]:h-4 [&>svg]:w-4">
-                              {r.icon ?? <span className="font-mono text-[13px] font-medium">/</span>}
-                            </span>
-                            <span className="min-w-0 flex-1 leading-tight">
-                              <span className="block truncate text-[13px] font-semibold text-forest dark:text-zinc-100">{r.label}</span>
-                              {r.hint && <span className="block truncate text-[11px] text-forest/50 dark:text-zinc-500">{r.hint}</span>}
-                            </span>
-                          </>
-                        )}
-                        <span className={cn('flex-none transition-opacity text-forest/60', on ? 'opacity-100' : 'opacity-0')}>
-                          <Kbd>↵</Kbd>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </motion.ul>
-            )}
-          </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-forest/8 px-4 py-3 dark:border-white/[0.06]">
-          <div className="flex items-center gap-1.5 text-[11px] text-forest/50 dark:text-zinc-500">
-            <Kbd>@</Kbd><span>tech & stack</span>
-            <span className="mx-0.5 text-forest/30 dark:text-zinc-600">·</span>
-            <Kbd>/</Kbd><span>scope & type</span>
-          </div>
-          <div className="flex items-center gap-3">
-            {maxLength != null && text.length > 0 && <CounterRing value={text.length} max={maxLength} />}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-forest/8 px-4 py-3 dark:border-white/[0.06]">
+          {footerNote ? (
+            <div className="flex items-center gap-2 pl-1 text-xs font-medium text-forest/75 dark:text-zinc-400">
+              <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span>{footerNote}</span>
+            </div>
+          ) : (
+            <span />
+          )}
+          <div className="flex items-center gap-3 ml-auto">
             <button
               type="button"
               onClick={submit}
-              disabled={!text.trim() || overLimit}
-              className="group inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:bg-forest/90 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+              disabled={overLimit}
+              aria-busy={isLoading}
+              className="group inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-all duration-150 hover:bg-forest-soft active:scale-[0.97] cursor-pointer"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
-                <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>{submitLabel}</span>
-              <span className="ml-0.5 hidden items-center gap-0.5 opacity-60 sm:inline-flex">
-                <Kbd tone="invert">⌘</Kbd><Kbd tone="invert">↵</Kbd>
-              </span>
+              {isLoading ? (
+                <>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="animate-spin text-lime-400"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="9"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      className="opacity-25"
+                    />
+                    <path
+                      d="M21 12a9 9 0 0 0-9-9"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span>{loadingLabel}</span>
+                </>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
+                    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>{submitLabel}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
       </div>
     </div>
-  )
-}
-
-function CounterRing({ value, max }) {
-  const pct = Math.min(1, value / max)
-  const r = 7
-  const circ = 2 * Math.PI * r
-  const over = value > max
-  const near = value >= max * 0.8
-  const color = over ? '#ef4444' : near ? '#f59e0b' : '#0f2f24'
-  const remaining = max - value
-  return (
-    <span className="flex items-center gap-1.5">
-      {value / max >= 0.86 && (
-        <span className="tabular-nums text-[11px] font-medium" style={{ color }}>
-          {remaining}
-        </span>
-      )}
-      <svg width="18" height="18" viewBox="0 0 18 18" className="-rotate-90">
-        <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2" className="stroke-zinc-200 dark:stroke-white/10" />
-        <circle
-          cx="9" cy="9" r={r} fill="none" strokeWidth="2" stroke={color} strokeLinecap="round"
-          strokeDasharray={circ} strokeDashoffset={circ * (1 - pct)}
-          style={{ transition: 'stroke-dashoffset .25s ease, stroke .25s ease' }}
-        />
-      </svg>
-    </span>
-  )
-}
-
-function Avatar({ mention }) {
-  if (mention.avatar) {
-    return (
-      <img
-        src={mention.avatar}
-        alt=""
-        aria-hidden
-        className="size-6 flex-none rounded-full object-cover ring-1 ring-black/10 dark:ring-white/10"
-      />
-    )
-  }
-  const parts = mention.label.trim().split(/\s+/)
-  const initials = (parts.length === 1 ? parts[0].slice(0, 2) : parts.slice(0, 2).map((w) => w[0]).join('')).toUpperCase()
-  return (
-    <span className="flex size-6 flex-none items-center justify-center rounded-full bg-forest/10 text-[10px] font-semibold text-forest ring-1 ring-black/5 dark:bg-white/10 dark:text-zinc-300">
-      {initials}
-    </span>
-  )
-}
-
-function Kbd({ children, tone }) {
-  return (
-    <kbd
-      className={cn(
-        'inline-flex h-4 min-w-4 items-center justify-center rounded border px-1 font-sans text-[10px] leading-none',
-        tone === 'invert'
-          ? 'border-white/25 text-white/90'
-          : 'border-forest/15 bg-forest/5 text-forest/70 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400',
-      )}
-    >
-      {children}
-    </kbd>
   )
 }
 

@@ -50,8 +50,16 @@ export default function Faq() {
   }, [cmsData])
 
   return (
-    <section id="faq" className="bg-white py-20 sm:py-28">
-      <Container>
+    <section id="faq" className="relative bg-transparent py-20 sm:py-28">
+      {/* Soft unclipped splash easing into the footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-16 bottom-0 -z-10"
+      >
+        <div className="absolute -left-24 top-12 size-96 rounded-full bg-emerald-100/25 blur-[120px]" />
+      </div>
+
+      <Container className="relative z-10">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5 lg:sticky lg:top-32 h-fit">
             <SectionHeading

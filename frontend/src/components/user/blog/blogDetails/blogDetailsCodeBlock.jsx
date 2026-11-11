@@ -29,7 +29,7 @@ export default function BlogDetailsCodeBlock({
   return (
     <div
       className={cn(
-        "relative my-8 overflow-hidden rounded-xl border border-zinc-800 bg-[#141b24] p-5 text-sm font-mono text-zinc-100 shadow-lg",
+        "relative my-8 overflow-hidden rounded-xl border border-zinc-800 bg-[#141b24] p-5 text-sm font-user-body text-zinc-100 shadow-lg",
         className
       )}
     >

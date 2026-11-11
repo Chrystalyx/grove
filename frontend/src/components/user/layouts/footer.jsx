@@ -91,8 +91,8 @@ const SOCIAL_NAMES = {
   youtube: 'YouTube',
 }
 
-const SANS_STACK = '"Geist Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-const MONO_STACK = '"JetBrains Mono", "Geist Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace'
+const SANS_STACK = '"Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+const HEADING_STACK = '"Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
 
 export function rdfHex(hex) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex || '').trim())
@@ -225,7 +225,7 @@ const RDF_CSS = `
 .rdf-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .rdf-logo {
   display: inline-flex; align-items: center; gap: 12px; color: var(--rdf-ink); text-decoration: none;
-  font-size: 24px; font-weight: 600; letter-spacing: -.035em; line-height: 1;
+  font-family: var(--rdf-heading); font-size: 24px; font-weight: 600; letter-spacing: -.035em; line-height: 1;
 }
 .rdf-tag { margin: 0; max-width: 32ch; font-size: 13.5px; line-height: 1.55; color: var(--rdf-muted); text-wrap: pretty; }
 .rdf-social { display: flex; gap: 8px; margin: 2px 0 0 -4px; padding: 0; list-style: none; }
@@ -241,7 +241,7 @@ const RDF_CSS = `
 .rdf-social svg { width: 16px; height: 16px; display: block; }
 
 .rdf-col h3 {
-  margin: 4px 0 18px; font: 600 11px/1 var(--rdf-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--rdf-muted);
+  margin: 4px 0 18px; font: 600 11px/1 var(--rdf-heading); letter-spacing: .12em; text-transform: uppercase; color: var(--rdf-muted);
 }
 .rdf-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .rdf-link {
@@ -256,7 +256,7 @@ const RDF_CSS = `
 .rdf-link:hover { color: #0f2f24; transform: translateX(7px); }
 .rdf-link:hover::before { transform: scaleX(1); }
 .rdf-badge {
-  font: 600 9px/1 var(--rdf-mono); letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 99px;
+  font: 600 9px/1 var(--rdf-sans); letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border-radius: 99px;
   color: #0f2f24; background: #bef264;
 }
 .rdf-link:focus-visible, .rdf-logo:focus-visible, .rdf-social a:focus-visible, .rdf-credit:focus-visible {
@@ -287,7 +287,7 @@ const RDF_CSS = `
 }
 .rdf-alt {
   position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0;
-  transition: opacity .35s ease; font: 500 10px/1 var(--rdf-mono); letter-spacing: .08em; color: var(--rdf-ink);
+  transition: opacity .35s ease; font: 500 10px/1 var(--rdf-sans); letter-spacing: .08em; color: var(--rdf-ink);
 }
 .rdf-alt i {
   position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
@@ -335,7 +335,7 @@ export function RidgelineDitherFooter({
   altimeter = true,
   maxWidth = '1200px',
   fontFamily = SANS_STACK,
-  monoFamily = MONO_STACK,
+  headingFamily = HEADING_STACK,
   height = '640px',
   sceneMinHeight = '260px',
   className = '',
@@ -751,7 +751,7 @@ export function RidgelineDitherFooter({
         '--rdf-n': columns.length,
         '--rdf-max': maxWidth,
         '--rdf-sans': fontFamily,
-        '--rdf-mono': monoFamily,
+        '--rdf-heading': headingFamily,
       }}
     >
       <style>{RDF_CSS}</style>

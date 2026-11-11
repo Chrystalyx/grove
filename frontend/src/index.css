@@ -39,8 +39,9 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Landing page brand palette (forest green + lime accent) */
+/* Landing page brand palette (forest green + lime accent + egg white canvas) */
 @theme {
+  --color-eggwhite: #FDFDFD;
   --color-forest: #0f2f24;
   --color-forest-soft: #17402f;
   --color-mist: #eaf3fb;
@@ -50,6 +51,8 @@
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
+  --font-user-heading: 'Outfit', sans-serif;
+  --font-user-body: 'Lexend', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -128,17 +131,34 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   html,
   body,
   #root {
     @apply w-full min-h-screen m-0 p-0 text-left;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
+}
+
+/* User-scoped Typography (Outfit + Lexend) & Egg White (#FDFDFD) White Override */
+.user-layout {
+  --color-white: #FDFDFD;
+  font-family: var(--font-user-body);
+}
+
+.user-layout :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-user-heading);
+}
+
+.user-layout :is(.font-sans, .font-mono, code, kbd, pre, samp) {
+  font-family: var(--font-user-body);
 }
 
 @keyframes fade-in {
@@ -146,6 +166,7 @@
     opacity: 0;
     transform: translateY(-2px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -160,6 +181,7 @@
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(calc(-100% - var(--gap, 1rem)));
   }
@@ -169,6 +191,7 @@
   from {
     transform: translateY(0);
   }
+
   to {
     transform: translateY(calc(-100% - var(--gap, 1rem)));
   }
@@ -186,6 +209,7 @@
   0% {
     offset-distance: 0%;
   }
+
   100% {
     offset-distance: 100%;
   }
@@ -195,6 +219,7 @@
   from {
     stroke-dashoffset: 0;
   }
+
   to {
     stroke-dashoffset: -100;
   }
@@ -238,6 +263,7 @@
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
+
 @media print {
   @page {
     size: A4 portrait;
@@ -268,7 +294,7 @@
     box-shadow: none !important;
   }
 
-  div[role="dialog"] > div {
+  div[role="dialog"]>div {
     position: static !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -284,12 +310,12 @@
   }
 
   /* Hide modal header bar toolbar during print */
-  div[role="dialog"] > div > div:first-child {
+  div[role="dialog"]>div>div:first-child {
     display: none !important;
   }
 
   /* Hide application shell elements outside dialog during print */
-  body > #root > *:not(div[role="dialog"]) {
+  body>#root>*:not(div[role="dialog"]) {
     display: none !important;
   }
 

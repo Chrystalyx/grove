@@ -114,8 +114,8 @@ export default function LegalViewer({
 
   return (
     <div
-      className={`min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans transition-colors duration-200 ${
-        isEmbedded ? 'p-0' : 'p-4 sm:p-6 lg:p-10'
+      className={`min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-200 ${
+        isEmbedded ? 'p-0 font-sans' : 'user-layout font-user-body p-4 sm:p-6 lg:p-10'
       }`}
     >
       {/* Top Header & Navigation Bar */}

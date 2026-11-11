@@ -183,21 +183,21 @@ export default function ProjectsPage() {
                   aria-label="Contact Grove"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
-                  <span className="font-serif font-bold text-xs">f</span>
+                  <span className="font-user-heading font-bold text-xs">f</span>
                 </a>
                 <a
                   href="#contact"
                   aria-label="Grove X / Twitter"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
-                  <span className="font-sans font-bold text-[11px]">𝕏</span>
+                  <span className="font-user-heading font-bold text-[11px]">𝕏</span>
                 </a>
                 <a
                   href="#contact"
                   aria-label="Grove LinkedIn"
                   className="flex size-8 items-center justify-center rounded-full border border-forest/15 text-xs text-forest/70 transition-all hover:border-forest hover:bg-forest hover:text-lime-300"
                 >
-                  <span className="font-serif text-xs">in</span>
+                  <span className="font-user-heading font-semibold text-xs">in</span>
                 </a>
               </div>
             </aside>
