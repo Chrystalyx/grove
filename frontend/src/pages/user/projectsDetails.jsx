@@ -19,19 +19,32 @@ import {
   getProjectBySlug,
 } from '@/data/projects'
 import UserLayout from '@/components/user/layouts/userLayouts'
+import { usePageSeo, SITE_URL } from '@/lib/seo'
 
-/** Reads the slug from `#project/<slug>` or `#/project/<slug>` and follows hash changes. */
+/** Reads the slug from `#project/<slug>`, `#/project/<slug>`, or `/project/<slug>`. */
 function useProjectSlug() {
   const read = () => {
-    const raw = (window.location.hash || '').replace(/^#\/?project\/?/i, '').split('?')[0]
-    return decodeURIComponent(raw).trim()
+    const hashRaw = (window.location.hash || '').replace(/^#\/?projects?\/?/i, '').split('?')[0]
+    const hashClean = decodeURIComponent(hashRaw).trim()
+    if (hashClean && !['home', 'projects', 'blog', 'contact', 'admin', 'login'].includes(hashClean.toLowerCase())) {
+      return hashClean
+    }
+    const pathMatch = (window.location.pathname || '').match(/^\/projects?\/([^/?#]+)/i)
+    if (pathMatch && pathMatch[1]) {
+      return decodeURIComponent(pathMatch[1]).trim()
+    }
+    return ''
   }
   const [slug, setSlug] = useState(read)
 
   useEffect(() => {
-    const onHashChange = () => setSlug(read())
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    const onLocationChange = () => setSlug(read())
+    window.addEventListener('hashchange', onLocationChange)
+    window.addEventListener('popstate', onLocationChange)
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange)
+      window.removeEventListener('popstate', onLocationChange)
+    }
   }, [])
 
   return slug || DEFAULT_PROJECT_SLUG
@@ -105,10 +118,74 @@ export default function ProjectsDetailsPage() {
     }
   }, [localProject, apiData])
 
+  const projectSchema = useMemo(() => {
+    if (!project) return null
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CreativeWork',
+          '@id': `${SITE_URL}/project/${project.slug}#casestudy`,
+          name: project.title,
+          description: project.description || project.about?.solution,
+          url: `${SITE_URL}/project/${project.slug}`,
+          image: project.images?.[0],
+          creator: {
+            '@id': `${SITE_URL}/#organization`,
+          },
+          keywords: (project.tags || []).join(', '),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: `${SITE_URL}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Projects',
+              item: `${SITE_URL}/projects`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: project.title,
+              item: `${SITE_URL}/project/${project.slug}`,
+            },
+          ],
+        },
+      ],
+    }
+  }, [project])
+
+  usePageSeo({
+    titleId: project
+      ? `${project.title}: Studi Kasus ${project.category || 'Digital'} | Grove`
+      : 'Studi Kasus Proyek | Grove',
+    titleEn: project
+      ? `${project.title}: ${project.category || 'Software'} Case Study | Grove`
+      : 'Project Case Study | Grove',
+    descriptionId:
+      project?.description ||
+      project?.about?.solution ||
+      'Pelajari bagaimana Grove merancang dan mengembangkan solusi aplikasi web serta mobile berkinerja tinggi.',
+    descriptionEn:
+      project?.description ||
+      project?.about?.solution ||
+      'Discover how Grove engineered a scalable web and mobile product solution for measurable business impact.',
+    path: project?.slug ? `/project/${project.slug}` : '/projects',
+    image: project?.images?.[0],
+    noindex: !project,
+    schema: projectSchema,
+  })
+
   // Same light theme + smooth scrolling as the landing page.
   useEffect(() => {
     const html = document.documentElement
-    const previousTitle = document.title
     const hadDarkMode = html.classList.contains('dark')
 
     html.classList.remove('dark')
@@ -116,15 +193,13 @@ export default function ProjectsDetailsPage() {
 
     return () => {
       stopSmoothScroll()
-      document.title = previousTitle
       if (hadDarkMode) html.classList.add('dark')
     }
   }, [])
 
-  // Every project starts at the top and gets its own document title.
+  // Every project starts at the top.
   useEffect(() => {
     window.scrollTo(0, 0)
-    if (project) document.title = `${project.title} — Grove`
   }, [project])
 
   return (

@@ -1,42 +1,78 @@
-import React, { useState, useEffect } from 'react'
-import AdminLayout from '@/components/admin/layouts/adminLayouts'
-import LoginPage from '@/pages/auth/login'
-import { HomePage, ContactUs, ProjectsDetailsPage, ProjectsPage, BlogPage, BlogDetailsPage } from '@/pages/user'
+import React, { useState, useEffect, Suspense, lazy } from 'react'
+import {
+  HomePage,
+  ContactUs,
+  ProjectsDetailsPage,
+  ProjectsPage,
+  BlogPage,
+  BlogDetailsPage,
+} from '@/pages/user'
 import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
 import { AuthProvider, useAuth } from '@/context/authContext'
 import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
+const AdminLayout = lazy(() => import('@/components/admin/layouts/adminLayouts'))
+const LoginPage = lazy(() => import('@/pages/auth/login'))
+
 function resolveRoute() {
   const rawHash = (window.location.hash || '').toLowerCase()
-  const decoded = decodeURIComponent(rawHash).replace(/^#\//, '#')
+  const decodedHash = decodeURIComponent(rawHash).replace(/^#\//, '#')
   const hash = rawHash.replace(/^#\//, '#')
+  const pathname = decodeURIComponent(window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/'
 
-  if (hash === '#privacy' || hash.startsWith('#privacy?') || hash.startsWith('#privacy/') || hash.startsWith('#privacy-')) return 'privacy'
-  if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
-  if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
-  if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
-  if (hash === '#projects' || hash.startsWith('#projects/') || hash.startsWith('#projects?')) return 'projects'
-  if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
+  // 1. Check hash first (if present and not a home section anchor)
+  if (hash) {
+    if (hash === '#privacy' || hash.startsWith('#privacy?') || hash.startsWith('#privacy/') || hash.startsWith('#privacy-')) return 'privacy'
+    if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
+    if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
+    if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
+    if (hash === '#projects' || hash.startsWith('#projects/') || hash.startsWith('#projects?')) return 'projects'
+    if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
 
-  // Exact blog list match
-  if (decoded === '#blog' || decoded === '#blog?' || hash === '#blog' || hash === '#blog?') return 'blog'
+    if (decodedHash === '#blog' || decodedHash === '#blog?' || hash === '#blog' || hash === '#blog?') return 'blog'
 
-  // Blog article detail match: e.g. #blog - Title, #blog-Title, #blog/Title, #blog-details
-  if (
-    decoded.startsWith('#blog -') ||
-    decoded.startsWith('#blog-') ||
-    decoded.startsWith('#blog/') ||
-    hash.startsWith('#blog-') ||
-    hash.startsWith('#blog/') ||
-    hash.startsWith('#blog%20')
-  ) {
-    return 'blog-details'
+    if (
+      decodedHash.startsWith('#blog -') ||
+      decodedHash.startsWith('#blog-') ||
+      decodedHash.startsWith('#blog/') ||
+      hash.startsWith('#blog-') ||
+      hash.startsWith('#blog/') ||
+      hash.startsWith('#blog%20')
+    ) {
+      return 'blog-details'
+    }
+
+    if (hash === '#admin' || hash.startsWith('#admin/') || hash.startsWith('#admin?')) return 'admin'
   }
 
-  if (hash === '#admin' || hash.startsWith('#admin/') || hash.startsWith('#admin?')) return 'admin'
+  // 2. Support clean SEO URLs (/projects, /project/:slug, /blog, /blog/:slug, /contact, /privacy, /terms)
+  if (pathname === '/privacy') return 'privacy'
+  if (pathname === '/terms') return 'terms'
+  if (pathname === '/login') return 'login'
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin'
+  if (pathname === '/contact' || pathname === '/contact-us') return 'contact'
+  if (pathname === '/projects') return 'projects'
+  if (pathname === '/project' || pathname.startsWith('/project/') || pathname.startsWith('/projects/')) return 'project'
+  if (pathname === '/blog') return 'blog'
+  if (pathname === '/blog-details' || pathname.startsWith('/blog/')) return 'blog-details'
 
   return 'home'
+}
+
+function AdminLoadingScreen() {
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      <LiquidWaveSpinner
+        size="lg"
+        words={[
+          'Loading Grove Studio ...',
+          'Preparing experience ...',
+          'Loading assets ...',
+        ]}
+      />
+    </div>
+  )
 }
 
 function AppContent() {
@@ -44,11 +80,15 @@ function AppContent() {
   const [currentRoute, setCurrentRoute] = useState(resolveRoute)
 
   useEffect(() => {
-    const handleHashChange = () => {
+    const handleLocationChange = () => {
       setCurrentRoute(resolveRoute())
     }
-    window.addEventListener('hashchange', handleHashChange)
-    return () => window.removeEventListener('hashchange', handleHashChange)
+    window.addEventListener('hashchange', handleLocationChange)
+    window.addEventListener('popstate', handleLocationChange)
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange)
+      window.removeEventListener('popstate', handleLocationChange)
+    }
   }, [])
 
   useEffect(() => {
@@ -63,19 +103,9 @@ function AppContent() {
     }
   }, [isAuthenticated, isLoading, currentRoute])
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-        <LiquidWaveSpinner
-          size="lg"
-          words={[
-            "Loading Grove Studio ...",
-            "Preparing experience ...",
-            "Loading assets ...",
-          ]}
-        />
-      </div>
-    )
+  // Only show full-page auth loading spinner on protected/auth routes so public pages render immediately for SEO crawlers
+  if (isLoading && (currentRoute === 'admin' || currentRoute === 'login')) {
+    return <AdminLoadingScreen />
   }
 
   if (currentRoute === 'privacy' || currentRoute === 'terms') {
@@ -119,34 +149,40 @@ function AppContent() {
 
   if (currentRoute === 'login') {
     return (
-      <LoginPage
-        onLogin={() => {
-          window.location.hash = '#admin'
-          setCurrentRoute('admin')
-        }}
-      />
-    )
-  }
-
-  if (currentRoute === 'admin') {
-    if (!isAuthenticated) {
-      return (
+      <Suspense fallback={<AdminLoadingScreen />}>
         <LoginPage
           onLogin={() => {
             window.location.hash = '#admin'
             setCurrentRoute('admin')
           }}
         />
+      </Suspense>
+    )
+  }
+
+  if (currentRoute === 'admin') {
+    if (!isAuthenticated) {
+      return (
+        <Suspense fallback={<AdminLoadingScreen />}>
+          <LoginPage
+            onLogin={() => {
+              window.location.hash = '#admin'
+              setCurrentRoute('admin')
+            }}
+          />
+        </Suspense>
       )
     }
     return (
-      <AdminLayout
-        onSignOut={async () => {
-          await logout()
-          window.location.hash = '#login'
-          setCurrentRoute('login')
-        }}
-      />
+      <Suspense fallback={<AdminLoadingScreen />}>
+        <AdminLayout
+          onSignOut={async () => {
+            await logout()
+            window.location.hash = '#login'
+            setCurrentRoute('login')
+          }}
+        />
+      </Suspense>
     )
   }
 

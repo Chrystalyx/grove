@@ -1,29 +1,40 @@
 import React, { useEffect, useState, useMemo } from "react"
 import { blogService } from '@/services/index'
 import useApi from '@/hooks/useApi'
-import { useTranslation } from "react-i18next"
 import "lenis/dist/lenis.css"
 import { startSmoothScroll } from "@/components/user"
 import UserLayout from '@/components/user/layouts/userLayouts'
 import { BlogDetails, getArticleById } from "@/components/user/blog/blogDetails"
+import { usePageSeo, SITE_URL } from '@/lib/seo'
 
-/** Reads the article id, slug, or title from the current hash (e.g. #blog - Title or #blog-details) */
+/** Reads the article id, slug, or title from the current hash or pathname */
 function useArticleId() {
   const read = () => {
-    const decoded = decodeURIComponent(window.location.hash || "")
-    const clean = decoded
+    const decodedHash = decodeURIComponent(window.location.hash || "")
+    const cleanHash = decodedHash
       .replace(/^#\/?(blog-details|blog-detail|blog)[\s\-_/]*/i, "")
       .split("?")[0]
       .trim()
-    return clean || "default"
+    if (cleanHash && !["home", "projects", "blog", "contact"].includes(cleanHash.toLowerCase())) {
+      return cleanHash
+    }
+    const pathMatch = (window.location.pathname || "").match(/^\/blog\/([^/?#]+)/i)
+    if (pathMatch && pathMatch[1]) {
+      return decodeURIComponent(pathMatch[1]).trim()
+    }
+    return "default"
   }
 
   const [id, setId] = useState(read)
 
   useEffect(() => {
-    const onHashChange = () => setId(read())
-    window.addEventListener("hashchange", onHashChange)
-    return () => window.removeEventListener("hashchange", onHashChange)
+    const onLocationChange = () => setId(read())
+    window.addEventListener("hashchange", onLocationChange)
+    window.addEventListener("popstate", onLocationChange)
+    return () => {
+      window.removeEventListener("hashchange", onLocationChange)
+      window.removeEventListener("popstate", onLocationChange)
+    }
   }, [])
 
   return id
@@ -35,7 +46,6 @@ function useArticleId() {
  * wrapped in UserLayout with Lenis smooth scroll and responsive typography.
  */
 export default function BlogDetailsPage() {
-  const { t } = useTranslation()
   const articleId = useArticleId()
   const localArticle = getArticleById(articleId)
 
@@ -51,6 +61,7 @@ export default function BlogDetailsPage() {
     return {
       id: b.slug || b.id,
       title: b.title,
+      summary: b.summary || '',
       date: b.createdAt
         ? new Date(b.createdAt).toLocaleDateString('en-US', {
             month: 'long',
@@ -58,6 +69,7 @@ export default function BlogDetailsPage() {
             year: 'numeric',
           })
         : 'Recent',
+      isoDate: b.createdAt || new Date().toISOString(),
       readTime: b.readTime || '5 min read',
       author: {
         name: b.authorName || 'Grove Team',
@@ -75,21 +87,84 @@ export default function BlogDetailsPage() {
     }
   }, [localArticle, apiData])
 
-  // Initialize Lenis smooth scroll and update document title
+  const articleSlug = article?.id || articleId || 'default'
+
+  const articleSchema = useMemo(() => {
+    if (!article?.title) return null
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          '@id': `${SITE_URL}/blog/${articleSlug}#article`,
+          headline: article.title,
+          description:
+            article.summary ||
+            article.sections?.[0]?.paragraphs?.[0] ||
+            `${article.title} - Artikel teknis dari tim rekayasa perangkat lunak Grove.`,
+          image: article.heroImage?.src?.startsWith('http')
+            ? article.heroImage.src
+            : `${SITE_URL}${article.heroImage?.src || '/hero-building.png'}`,
+          author: {
+            '@type': 'Person',
+            name: article.author?.name || 'Grove Engineering Team',
+          },
+          publisher: {
+            '@id': `${SITE_URL}/#organization`,
+          },
+          mainEntityOfPage: `${SITE_URL}/blog/${articleSlug}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: `${SITE_URL}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Blog',
+              item: `${SITE_URL}/blog`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: article.title,
+              item: `${SITE_URL}/blog/${articleSlug}`,
+            },
+          ],
+        },
+      ],
+    }
+  }, [article, articleSlug])
+
+  usePageSeo({
+    titleId: article?.title ? `${article.title} | Grove` : 'Artikel Blog | Grove',
+    titleEn: article?.title ? `${article.title} | Grove` : 'Blog Article | Grove',
+    descriptionId:
+      article?.summary ||
+      article?.sections?.[0]?.paragraphs?.[0] ||
+      'Artikel seputar pengembangan website, aplikasi mobile, dan arsitektur cloud oleh tim Grove.',
+    descriptionEn:
+      article?.summary ||
+      article?.sections?.[0]?.paragraphs?.[0] ||
+      'Engineering insights on web development, mobile applications, and cloud architecture by Grove.',
+    path: `/blog/${articleSlug}`,
+    image: article?.heroImage?.src,
+    type: 'article',
+    schema: articleSchema,
+  })
+
+  // Initialize Lenis smooth scroll
   useEffect(() => {
     window.scrollTo(0, 0)
-    const prevTitle = document.title
-    if (article?.title) {
-      document.title = `${article.title} — Grove`
-    } else {
-      document.title = "Blog Article — Grove"
-    }
-
     const stopScroll = startSmoothScroll()
 
     return () => {
       stopScroll()
-      document.title = prevTitle
     }
   }, [article])
 
