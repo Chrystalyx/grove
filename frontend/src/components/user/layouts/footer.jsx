@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import logoGrove from '@/assets/Logo_Grove.png'
-import { scrollToSection } from '@/components/user/animations'
 
 const PRESETS = {
   evergreen: {
@@ -720,13 +719,9 @@ export function RidgelineDitherFooter({
         return
       }
 
-      if (targetId === 'services' || targetId === 'service-web' || targetId === 'service-mobile') {
-        if (window.location.hash !== '#home' && window.location.hash !== '') {
-          window.location.hash = '#home'
-          setTimeout(() => scrollToSection(targetId), 140)
-        } else {
-          scrollToSection(targetId)
-        }
+      if (targetId === 'service' || targetId === 'services' || targetId === 'service-web' || targetId === 'service-mobile') {
+        window.location.hash = `#${targetId}`
+        window.scrollTo(0, 0)
         return
       }
 
