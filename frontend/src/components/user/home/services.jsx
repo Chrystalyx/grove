@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { services } from '@/components/user/landingData'
 import { Container, DotPattern, PillButton, SectionHeading } from '@/components/user/shared'
@@ -17,9 +17,14 @@ export default function Services() {
     }
   }
 
+  const handleOpenServicePage = (hashTarget) => {
+    window.location.hash = `#${hashTarget}`
+    window.scrollTo(0, 0)
+  }
+
   return (
     <section
-      id="services"
+      id="home-services"
       className="relative bg-transparent py-20 sm:py-32"
     >
       {/* Seamless unclipped radial dot grid & soft splashes */}
@@ -50,13 +55,27 @@ export default function Services() {
                 'We focus deeply on two core engineering disciplines: high-performance web applications and native-quality mobile products built for long-term scale.',
               )}
             </p>
-            <PillButton
-              tone="dark"
-              className="mt-6"
-              onClick={() => { window.location.hash = '#contact' }}
-            >
-              {t('hero.ctaPrimary', 'Get in Touch')}
-            </PillButton>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <PillButton
+                type="button"
+                tone="dark"
+                onClick={() => handleOpenServicePage('services')}
+              >
+                {t('services.exploreCatalog', 'Explore Service Catalog')}
+              </PillButton>
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault()
+                  window.location.hash = '#contact'
+                  window.scrollTo(0, 0)
+                }}
+                className="inline-flex h-12 items-center gap-1.5 rounded-full border border-forest/15 bg-paper px-5 text-sm font-semibold text-forest transition-colors hover:border-forest/35 hover:bg-forest/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+              >
+                <span>{t('hero.ctaPrimary', 'Get in Touch')}</span>
+                <ArrowUpRight className="size-4 text-forest/65" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -71,7 +90,7 @@ export default function Services() {
             return (
               <article
                 key={service.id}
-                id={service.anchor}
+                id={`home-${service.anchor}`}
                 data-reveal
                 className="group relative flex flex-col justify-between overflow-hidden rounded-[2.5rem] border border-forest/10 bg-white p-7 sm:p-9 shadow-xl shadow-forest/[0.03] transition-all duration-500 hover:border-forest/25 hover:shadow-2xl hover:shadow-forest/10"
               >
@@ -158,9 +177,26 @@ export default function Services() {
                   </div>
                 </div>
 
-                {/* Bottom Footer & CTA (Clean without metric badge clutter) */}
-                <div className="mt-8 flex items-center justify-end border-t border-forest/10 pt-5">
+                {/* Bottom Footer & CTA (Catalog Page Link + Direct Consult) */}
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-5">
+                  <a
+                    href={`#${service.anchor}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleOpenServicePage(service.anchor)
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs sm:text-sm font-semibold text-forest/80 transition-colors hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                  >
+                    <span>
+                      {isWeb
+                        ? t('services.exploreWeb', 'Web Catalog Details')
+                        : t('services.exploreMobile', 'Mobile Catalog Details')}
+                    </span>
+                    <ArrowUpRight className="size-4 text-forest/65" aria-hidden="true" />
+                  </a>
+
                   <PillButton
+                    type="button"
                     tone="dark"
                     onClick={() => handleConsult(service.anchor)}
                     className="w-full sm:w-auto text-xs sm:text-sm"

@@ -74,13 +74,27 @@ export default function Navbar() {
   useEffect(() => {
     const syncActiveRoute = () => {
       const hash = (window.location.hash || '').toLowerCase()
-      if (hash === '#projects' || hash.startsWith('#projects/')) {
+      const pathname = (window.location.pathname || '/').toLowerCase()
+      if (hash === '#projects' || hash.startsWith('#projects/') || pathname === '/projects' || pathname.startsWith('/projects/')) {
         setActive('projects')
-      } else if (hash === '#blog' || hash.startsWith('#blog')) {
+      } else if (hash === '#blog' || hash.startsWith('#blog') || pathname === '/blog' || pathname.startsWith('/blog/')) {
         setActive('blog')
-      } else if (hash === '#contact' || hash.startsWith('#contact')) {
+      } else if (hash === '#contact' || hash.startsWith('#contact') || pathname === '/contact') {
         setActive('contact')
-      } else if (hash === '#services' || hash === '#service-web' || hash === '#service-mobile') {
+      } else if (
+        hash === '#service' ||
+        hash === '#services' ||
+        hash.startsWith('#service-web') ||
+        hash.startsWith('#service-mobile') ||
+        hash.startsWith('#service/') ||
+        hash.startsWith('#service?') ||
+        hash.startsWith('#services/') ||
+        hash.startsWith('#services?') ||
+        pathname === '/service' ||
+        pathname === '/services' ||
+        pathname.startsWith('/services/') ||
+        pathname.startsWith('/service/')
+      ) {
         setActive('services')
       } else if (hash === '#home' || hash === '') {
         if (window.scrollY < 320) {
@@ -90,7 +104,11 @@ export default function Navbar() {
     }
     syncActiveRoute()
     window.addEventListener('hashchange', syncActiveRoute)
-    return () => window.removeEventListener('hashchange', syncActiveRoute)
+    window.addEventListener('popstate', syncActiveRoute)
+    return () => {
+      window.removeEventListener('hashchange', syncActiveRoute)
+      window.removeEventListener('popstate', syncActiveRoute)
+    }
   }, [])
 
   // Slide the bar in on load + scroll-spy for the active link
@@ -104,7 +122,8 @@ export default function Navbar() {
         delay: 0.15,
       })
 
-      const servicesSection = document.getElementById('services')
+      const servicesSection =
+        document.getElementById('home-services') || document.getElementById('services')
       if (servicesSection) {
         ScrollTrigger.create({
           trigger: servicesSection,
@@ -168,13 +187,9 @@ export default function Navbar() {
       return
     }
 
-    if (id === 'services' || id === 'service-web' || id === 'service-mobile') {
-      if (window.location.hash && window.location.hash !== '#home' && window.location.hash !== '') {
-        window.location.hash = '#home'
-        setTimeout(() => scrollToSection(id), 140)
-      } else {
-        scrollToSection(id)
-      }
+    if (id === 'service' || id === 'services' || id === 'service-web' || id === 'service-mobile') {
+      window.location.hash = `#${id}`
+      window.scrollTo(0, 0)
       setActive('services')
       return
     }
@@ -443,6 +458,14 @@ export default function Navbar() {
                                 </button>
                               )
                             })}
+                            <button
+                              type="button"
+                              onClick={() => go('services')}
+                              className="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-xs font-semibold text-forest/75 hover:bg-forest/10 hover:text-forest transition-colors cursor-pointer"
+                            >
+                              <span>{t('nav.servicesDropdown.viewAll', 'Explore Services Overview')}</span>
+                              <ArrowUpRight className="size-3.5 text-forest/50 shrink-0" />
+                            </button>
                           </div>
                         )}
                       </div>

@@ -6,6 +6,9 @@ import {
   ProjectsPage,
   BlogPage,
   BlogDetailsPage,
+  ServicePage,
+  WebServicePage,
+  MobileServicePage,
 } from '@/pages/user'
 import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
@@ -27,6 +30,34 @@ function resolveRoute() {
     if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
     if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
     if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
+    if (
+      hash === '#service-web' ||
+      hash.startsWith('#service-web?') ||
+      hash.startsWith('#service-web/') ||
+      hash === '#services/web-development' ||
+      hash.startsWith('#services/web-development?')
+    ) {
+      return 'service-web'
+    }
+    if (
+      hash === '#service-mobile' ||
+      hash.startsWith('#service-mobile?') ||
+      hash.startsWith('#service-mobile/') ||
+      hash === '#services/mobile-apps' ||
+      hash.startsWith('#services/mobile-apps?')
+    ) {
+      return 'service-mobile'
+    }
+    if (
+      hash === '#service' ||
+      hash === '#services' ||
+      hash.startsWith('#service/') ||
+      hash.startsWith('#service?') ||
+      hash.startsWith('#services/') ||
+      hash.startsWith('#services?')
+    ) {
+      return 'service'
+    }
     if (hash === '#projects' || hash.startsWith('#projects/') || hash.startsWith('#projects?')) return 'projects'
     if (hash === '#project' || hash.startsWith('#project/') || hash.startsWith('#project?')) return 'project'
 
@@ -52,6 +83,20 @@ function resolveRoute() {
   if (pathname === '/login') return 'login'
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin'
   if (pathname === '/contact' || pathname === '/contact-us') return 'contact'
+  if (pathname === '/services/web-development' || pathname === '/service/web-development') {
+    return 'service-web'
+  }
+  if (pathname === '/services/mobile-apps' || pathname === '/service/mobile-apps') {
+    return 'service-mobile'
+  }
+  if (
+    pathname === '/service' ||
+    pathname === '/services' ||
+    pathname.startsWith('/services/') ||
+    pathname.startsWith('/service/')
+  ) {
+    return 'service'
+  }
   if (pathname === '/projects') return 'projects'
   if (pathname === '/project' || pathname.startsWith('/project/') || pathname.startsWith('/projects/')) return 'project'
   if (pathname === '/blog') return 'blog'
@@ -129,6 +174,18 @@ function AppContent() {
 
   if (currentRoute === 'contact') {
     return <ContactUs />
+  }
+
+  if (currentRoute === 'service-web') {
+    return <WebServicePage />
+  }
+
+  if (currentRoute === 'service-mobile') {
+    return <MobileServicePage />
+  }
+
+  if (currentRoute === 'service') {
+    return <ServicePage />
   }
 
   if (currentRoute === 'project') {

@@ -4,3 +4,6 @@ export { default as ProjectsDetailsPage, default as ProjectPage } from './projec
 export { default as ProjectsPage } from './projects'
 export { default as BlogPage } from './blog'
 export { default as BlogDetailsPage } from './blogDetails'
+export { default as ServicePage } from './service'
+export { default as WebServicePage } from './serviceWeb'
+export { default as MobileServicePage } from './serviceMobile'

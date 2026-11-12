@@ -61,9 +61,17 @@ export default function HomePage() {
 
     // The landing page is designed as a light theme; park the admin dark mode meanwhile.
     html.classList.remove('dark')
-    window.scrollTo(0, 0)
 
     const stopSmoothScroll = startSmoothScroll()
+
+    const hashTarget = decodeURIComponent(window.location.hash || '').replace(/^#\/?/, '').toLowerCase()
+    if (hashTarget && hashTarget !== 'home' && document.getElementById(hashTarget)) {
+      setTimeout(() => {
+        document.getElementById(hashTarget)?.scrollIntoView({ behavior: 'smooth' })
+      }, 160)
+    } else {
+      window.scrollTo(0, 0)
+    }
 
     // Remote images can shift layout once loaded; keep trigger positions accurate.
     const refresh = () => ScrollTrigger.refresh()
