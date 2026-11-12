@@ -88,7 +88,7 @@ export default function HomePage() {
   return (
     <div ref={rootRef}>
       <UserLayout>
-        <main>
+        <main className="relative isolate overflow-x-clip bg-eggwhite">
           <Hero />
           <AboutUs />
           <LogoCloud />

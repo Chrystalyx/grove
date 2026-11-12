@@ -141,12 +141,12 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate overflow-hidden bg-white pt-24 sm:pt-28 md:pt-32"
+      className="relative bg-transparent pt-24 sm:pt-28 md:pt-32"
     >
-      {/* Background ambient lighting & faint grid */}
+      {/* Background ambient lighting & faint radial-masked grid (fades smoothly to 0% before bottom edge) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 -z-10"
       >
         <div className="absolute -left-24 top-16 size-120 rounded-full bg-linear-to-br from-emerald-100/35 via-lime-100/20 to-transparent blur-3xl" />
         <div
@@ -224,7 +224,7 @@ export default function Hero() {
             {/* Center: Clean URL Pill */}
             <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 sm:px-4 py-1 text-[11px] sm:text-xs font-medium text-zinc-300">
               <span className="size-1.5 rounded-full bg-lime-400 animate-pulse" />
-              <span className="font-mono text-zinc-200">grove.co.id</span>
+              <span className="font-user-body text-zinc-200">grove.co.id</span>
             </div>
 
             {/* Right: Spacer to balance window controls */}

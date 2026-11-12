@@ -5,7 +5,7 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Autoplay, EffectFade, Keyboard } from 'swiper/modules'
 import { testimonials } from '@/components/user/landingData'
 import { gsap, useGsap } from '@/components/user/animations'
-import { Container, RemoteImage, SectionHeading } from '@/components/user/shared'
+import { Container, DotPattern, RemoteImage, SectionHeading } from '@/components/user/shared'
 import { cn } from '@/lib/utils'
 
 // Swiper official styles
@@ -42,8 +42,22 @@ export default function Testimonials() {
   )
 
   return (
-    <section id="testimonials" ref={rootRef} className="bg-white py-20 sm:py-28">
-      <Container>
+    <section id="testimonials" ref={rootRef} className="relative bg-transparent py-20 sm:py-28">
+      {/* Subtle unclipped dot & color accent bridging smoothly across sections */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-20 -bottom-20 -z-10"
+      >
+        <div className="absolute -left-32 top-16 size-104 rounded-full bg-lime-100/25 blur-[120px]" />
+        <div className="absolute -right-28 bottom-10 size-96 rounded-full bg-emerald-100/25 blur-[120px]" />
+        <DotPattern
+          color="rgba(15,47,36,0.045)"
+          size={28}
+          className="mask-[radial-gradient(ellipse_60%_50%_at_18%_45%,black_15%,transparent_75%)]"
+        />
+      </div>
+
+      <Container className="relative z-10">
         <SectionHeading
           eyebrow={t('testimonials.eyebrow')}
           title={t('testimonials.title')}

@@ -96,7 +96,7 @@ export default function BlogDetailsContent({
                   <li key={itemIdx} className="leading-relaxed">
                     <span>{item.text}</span>
                     {item.code && (
-                      <code className="rounded-md border border-forest/10 bg-forest/[0.04] px-1.5 py-0.5 font-mono text-xs text-forest font-medium">
+                      <code className="rounded-md border border-forest/10 bg-forest/[0.04] px-1.5 py-0.5 font-user-body text-xs text-forest font-medium">
                         {item.code}
                       </code>
                     )}

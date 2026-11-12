@@ -20,24 +20,21 @@ export default function Services() {
   return (
     <section
       id="services"
-      className="relative overflow-hidden bg-paper/40 py-20 sm:py-32 border-t border-forest/5"
+      className="relative bg-transparent py-20 sm:py-32"
     >
-      {/* Brand dot pattern aligned with other sections */}
-      <DotPattern
-        color="rgba(15,47,36,0.06)"
-        size={26}
-        className="mask-[linear-gradient(to_bottom,black,transparent_80%)]"
-      />
-
-      {/* Ambient background glows matching Hero & AboutUs */}
+      {/* Seamless unclipped radial dot grid & soft splashes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-36 -top-36 size-128 rounded-full bg-emerald-100/40 blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-36 bottom-12 size-128 rounded-full bg-lime-100/35 blur-[130px]"
-      />
+        className="pointer-events-none absolute inset-x-0 -top-24 -bottom-24 -z-10"
+      >
+        <DotPattern
+          color="rgba(15,47,36,0.055)"
+          size={28}
+          className="mask-[radial-gradient(ellipse_75%_60%_at_50%_50%,black_20%,transparent_75%)]"
+        />
+        <div className="absolute -right-36 top-10 size-128 rounded-full bg-emerald-100/35 blur-[130px]" />
+        <div className="absolute -left-36 bottom-10 size-128 rounded-full bg-lime-100/30 blur-[130px]" />
+      </div>
 
       <Container className="relative z-10">
         {/* Section Header */}
@@ -87,7 +84,7 @@ export default function Services() {
                 <div>
                   {/* Top Row: Clean Number Only */}
                   <div className="flex items-center justify-end">
-                    <span className="font-mono text-xl font-bold tabular-nums text-forest/25">
+                    <span className="font-user-heading text-xl font-bold tabular-nums text-forest/25">
                       {service.number}
                     </span>
                   </div>
@@ -178,49 +175,6 @@ export default function Services() {
               </article>
             )
           })}
-        </div>
-
-        {/* Discovery Session Banner */}
-        <div
-          data-reveal
-          className="mt-12 rounded-[2rem] border border-forest/15 bg-forest text-white p-7 sm:p-9 shadow-2xl shadow-forest/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden"
-        >
-          <DotPattern
-            color="rgba(255,255,255,0.08)"
-            size={22}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-lime-400/15 blur-3xl"
-          />
-
-          <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-lime-300">
-              <Sparkles className="size-3.5 text-lime-400" />
-              <span>Technical Discovery</span>
-            </span>
-            <h4 className="mt-2 text-lg sm:text-xl font-bold text-white">
-              {t(
-                'services.ctaBannerTitle',
-                'Ready to build your next web or mobile breakthrough?',
-              )}
-            </h4>
-            <p className="mt-1 text-sm text-white/70 leading-relaxed">
-              {t(
-                'services.ctaBannerSubtitle',
-                'Schedule a 30-minute discovery session with our engineering leads to blueprint your product architecture.',
-              )}
-            </p>
-          </div>
-
-          <div className="relative z-10 shrink-0">
-            <PillButton
-              tone="lime"
-              onClick={() => { window.location.hash = '#contact' }}
-            >
-              <span>{t('services.ctaBannerButton', 'Start Project Discussion')}</span>
-            </PillButton>
-          </div>
         </div>
       </Container>
     </section>

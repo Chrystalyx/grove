@@ -145,8 +145,8 @@ export default function LogoCloud({ text }) {
   })
 
   return (
-    <section className="relative overflow-hidden bg-white py-12 sm:py-16">
-      <Container>
+    <section className="relative bg-transparent py-12 sm:py-16">
+      <Container className="relative z-10">
         <div
           ref={cardRef}
           data-reveal
@@ -184,7 +184,7 @@ export default function LogoCloud({ text }) {
           <div className="absolute inset-x-0 top-0 z-20 flex -translate-y-1/2 items-center justify-center px-4 sm:px-10">
             <p
               ref={textRef}
-              className="bg-white px-4 text-center text-xs font-semibold tracking-tight text-forest/85 select-none sm:text-sm"
+              className="rounded-full bg-eggwhite px-4 text-center text-xs font-semibold tracking-tight text-forest/85 select-none sm:text-sm"
             >
               <span ref={waveSpanRef} style={TEXT_GRADIENT_STYLE}>
                 {text || t('logoCloud.tagline', 'Trusted by selected partners & clients')}

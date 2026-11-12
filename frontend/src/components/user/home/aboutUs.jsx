@@ -2,6 +2,7 @@ import React from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { DotPattern } from '@/components/user/shared'
 
 import logoGrove from '@/assets/Logo_Grove.png'
 import useApi from '@/hooks/useApi'
@@ -68,8 +69,22 @@ export default function AboutUs({ className }) {
   }
 
   return (
-    <section id="about" className={cn('py-20 sm:py-28', className)}>
-      <div className="container mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <section id="about" className={cn('relative bg-transparent py-20 sm:py-28', className)}>
+      {/* Subtle unclipped transition wash + feathered dot grid accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-16 -bottom-20 -z-10"
+      >
+        <div className="absolute -right-32 top-16 size-112 rounded-full bg-lime-100/25 blur-[120px]" />
+        <div className="absolute -left-32 bottom-8 size-96 rounded-full bg-emerald-100/25 blur-[120px]" />
+        <DotPattern
+          color="rgba(15,47,36,0.05)"
+          size={28}
+          className="mask-[radial-gradient(ellipse_55%_45%_at_82%_28%,black_15%,transparent_75%)]"
+        />
+      </div>
+
+      <div className="container relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Header */}
         <div className="mb-14 flex flex-col gap-5 lg:w-2/3">
           <div className="inline-flex items-center gap-2 rounded-full border border-forest/10 bg-forest/5 px-3.5 py-1 text-xs font-semibold tracking-wide text-forest w-fit">

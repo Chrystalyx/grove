@@ -3,7 +3,7 @@ import { Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { processSteps } from '@/components/user/landingData'
 import { gsap, useGsap } from '@/components/user/animations'
-import { Container, PillButton, SectionHeading } from '@/components/user/shared'
+import { Container, DotPattern, PillButton, SectionHeading } from '@/components/user/shared'
 import { cn } from '@/lib/utils'
 
 export default function Process() {
@@ -107,14 +107,27 @@ export default function Process() {
     <section
       id="process"
       ref={rootRef}
-      className="relative bg-mist"
+      className="relative bg-transparent"
     >
       {/* Pinned Viewport Container */}
       <div
         data-process-pin-trigger
-        className="min-h-screen flex flex-col justify-center py-12 lg:py-16 overflow-hidden"
+        className="relative min-h-screen flex flex-col justify-center py-12 lg:py-16 overflow-x-clip"
       >
-        <Container>
+        {/* Subtle feathered ambient backdrop kept steady inside pinned stage */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+        >
+          <div className="absolute right-10 top-1/2 -translate-y-1/2 size-112 rounded-full bg-emerald-100/25 blur-[130px]" />
+          <DotPattern
+            color="rgba(15,47,36,0.05)"
+            size={28}
+            className="mask-[radial-gradient(ellipse_55%_60%_at_70%_50%,black_15%,transparent_75%)]"
+          />
+        </div>
+
+        <Container className="relative z-10">
           <div className="grid gap-10 items-center lg:grid-cols-12 lg:gap-14">
             {/* Left 5 Columns: Header & Stepper Indicators */}
             <div className="lg:col-span-5 flex flex-col justify-between">
@@ -129,7 +142,7 @@ export default function Process() {
                 <div className="mt-8 space-y-3">
                   <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-forest/50 mb-2">
                     <span>Delivery Phases</span>
-                    <span className="font-mono text-forest font-semibold">
+                    <span className="font-user-heading text-forest font-semibold">
                       Phase {activeStepIndex + 1} of {processSteps.length}
                     </span>
                   </div>
@@ -155,8 +168,8 @@ export default function Process() {
                             isActive
                               ? 'bg-forest text-white border-forest shadow-md shadow-forest/10'
                               : isPast
-                                ? 'bg-white/90 text-forest border-forest/20'
-                                : 'bg-white/40 text-forest/50 border-forest/5',
+                                ? 'bg-paper text-forest border-forest/20'
+                                : 'bg-paper/60 text-forest/55 border-forest/10',
                           )}
                         >
                           <span
@@ -215,7 +228,7 @@ export default function Process() {
                               <Icon className="size-6 stroke-[2]" />
                             </span>
                             <div>
-                              <span className="text-xs font-bold uppercase tracking-wider text-forest/50 font-mono">
+                              <span className="text-xs font-bold uppercase tracking-wider text-forest/50 font-user-heading">
                                 Step {item.step}
                               </span>
                               <h3 className="text-2xl font-bold text-forest tracking-tight">
