@@ -1,9 +1,11 @@
 const express = require("express");
+const http = require("http");
 const path = require("path");
 const fs = require("fs");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const { db } = require("./models");
+const { initSocketServer } = require("./socket/socketServer");
 const securityMiddleware = require("./middleware/securityMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const loggerMiddleware = require("./middleware/loggerMiddleware");
@@ -19,6 +21,10 @@ const analyticsRoutes = require("./routes/analyticsRoutes");
 const websiteContentRoutes = require("./routes/websiteContentRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const blogRoutes = require("./routes/blogRoutes");
+const aiAgentRoutes = require("./routes/aiAgentRoutes");
+const { registerOfficeMentionListener } = require("./services/ai/agentRuntime");
+const { startOfficeLifeSim, stopOfficeLifeSim } = require("./services/ai/officeLifeSim");
+const { startTelegramBridge, stopTelegramBridge } = require("./services/channels/telegramBridge");
 
 const app = express();
 
@@ -53,6 +59,7 @@ app.use("/api/admin/projects", projectRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/admin/blogs", blogRoutes);
 app.use("/api/blogs", blogRoutes);
+app.use("/api/admin/virtual-office", aiAgentRoutes);
 
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);
@@ -67,9 +74,23 @@ if (require.main === module) {
       await db.authenticate();
       console.log("[Database] MySQL Connection established successfully.");
 
-      app.listen(PORT, () => {
-        console.log(`[Server] Grove Backend running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
+      const server = http.createServer(app);
+      initSocketServer(server);
+      registerOfficeMentionListener();
+      startOfficeLifeSim();
+      startTelegramBridge();
+
+      server.listen(PORT, () => {
+        console.log(`[Server] Grove Backend + Socket.io running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
       });
+
+      const shutdown = () => {
+        stopOfficeLifeSim();
+        stopTelegramBridge();
+        server.close(() => process.exit(0));
+      };
+      process.once("SIGINT", shutdown);
+      process.once("SIGTERM", shutdown);
     } catch (error) {
       console.error("[Database] Failed to connect to MySQL database:", error.message);
       process.exit(1);
@@ -78,4 +99,5 @@ if (require.main === module) {
 }
 
 // Grove Backend Server Entrypoint
+app.initSocketServer = initSocketServer;
 module.exports = app;

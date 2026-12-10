@@ -136,35 +136,39 @@ function AppContent() {
     }
   }, [])
 
+  const activeRoute =
+    !isLoading && currentRoute === 'admin' && !isAuthenticated
+      ? 'login'
+      : !isLoading && currentRoute === 'login' && isAuthenticated
+        ? 'admin'
+        : currentRoute
+
   useEffect(() => {
-    if (!isLoading) {
-      if (currentRoute === 'admin' && !isAuthenticated) {
-        window.location.hash = '#login'
-        setCurrentRoute('login')
-      } else if (currentRoute === 'login' && isAuthenticated) {
-        window.location.hash = '#admin'
-        setCurrentRoute('admin')
-      }
+    if (isLoading) return
+    if (currentRoute === 'admin' && !isAuthenticated) {
+      window.history.replaceState(null, '', '/login')
+    } else if (currentRoute === 'login' && isAuthenticated) {
+      window.history.replaceState(null, '', '/admin/dashboard')
     }
   }, [isAuthenticated, isLoading, currentRoute])
 
   // Only show full-page auth loading spinner on protected/auth routes so public pages render immediately for SEO crawlers
-  if (isLoading && (currentRoute === 'admin' || currentRoute === 'login')) {
+  if (isLoading && (activeRoute === 'admin' || activeRoute === 'login')) {
     return <AdminLoadingScreen />
   }
 
-  if (currentRoute === 'privacy' || currentRoute === 'terms') {
+  if (activeRoute === 'privacy' || activeRoute === 'terms') {
     return (
       <LegalViewer
-        initialTab={currentRoute}
+        initialTab={activeRoute}
         onBack={() => {
           if (window.history.length > 1) {
             window.history.back()
           } else if (isAuthenticated) {
-            window.location.hash = '#admin'
+            window.history.pushState(null, '', '/admin/dashboard')
             setCurrentRoute('admin')
           } else {
-            window.location.hash = '#home'
+            window.history.pushState(null, '', '/')
             setCurrentRoute('home')
           }
         }}
@@ -172,15 +176,15 @@ function AppContent() {
     )
   }
 
-  if (currentRoute === 'contact') {
+  if (activeRoute === 'contact') {
     return <ContactUs />
   }
 
-  if (currentRoute === 'service-web') {
+  if (activeRoute === 'service-web') {
     return <WebServicePage />
   }
 
-  if (currentRoute === 'service-mobile') {
+  if (activeRoute === 'service-mobile') {
     return <MobileServicePage />
   }
 
@@ -192,24 +196,24 @@ function AppContent() {
     return <ProjectsDetailsPage />
   }
 
-  if (currentRoute === 'projects') {
+  if (activeRoute === 'projects') {
     return <ProjectsPage />
   }
 
-  if (currentRoute === 'blog') {
+  if (activeRoute === 'blog') {
     return <BlogPage />
   }
 
-  if (currentRoute === 'blog-details') {
+  if (activeRoute === 'blog-details') {
     return <BlogDetailsPage />
   }
 
-  if (currentRoute === 'login') {
+  if (activeRoute === 'login') {
     return (
       <Suspense fallback={<AdminLoadingScreen />}>
         <LoginPage
           onLogin={() => {
-            window.location.hash = '#admin'
+            window.history.pushState(null, '', '/admin/dashboard')
             setCurrentRoute('admin')
           }}
         />
@@ -217,25 +221,13 @@ function AppContent() {
     )
   }
 
-  if (currentRoute === 'admin') {
-    if (!isAuthenticated) {
-      return (
-        <Suspense fallback={<AdminLoadingScreen />}>
-          <LoginPage
-            onLogin={() => {
-              window.location.hash = '#admin'
-              setCurrentRoute('admin')
-            }}
-          />
-        </Suspense>
-      )
-    }
+  if (activeRoute === 'admin') {
     return (
       <Suspense fallback={<AdminLoadingScreen />}>
         <AdminLayout
           onSignOut={async () => {
             await logout()
-            window.location.hash = '#login'
+            window.history.pushState(null, '', '/login')
             setCurrentRoute('login')
           }}
         />

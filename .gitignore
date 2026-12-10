@@ -71,3 +71,6 @@ desktop.ini
 AGENTS.md
 .agents/
 
+# Local reference & helper tool checkouts (not part of production bundle)
+/TinyFloor-master/
+/tools/

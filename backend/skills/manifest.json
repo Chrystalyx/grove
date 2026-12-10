@@ -1,0 +1,86 @@
+{
+  "social": {
+    "displayName": "Social Media Content",
+    "packageSlug": "coreyhaines31/marketingskills@social",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/social",
+    "category": "Marketing & Social",
+    "recommendedRoles": ["Social Media Manager", "Marketing"]
+  },
+  "content-strategy": {
+    "displayName": "Content Strategy",
+    "packageSlug": "coreyhaines31/marketingskills@content-strategy",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/content-strategy",
+    "category": "Marketing & Social",
+    "recommendedRoles": ["Social Media Manager", "Content & SEO Writer", "Marketing"]
+  },
+  "short-form-video-script": {
+    "displayName": "Short-Form Video Script",
+    "packageSlug": "social-media-skills/skills@short-form-video-script",
+    "skillsShUrl": "https://skills.sh/social-media-skills/skills/short-form-video-script",
+    "category": "Marketing & Social",
+    "recommendedRoles": ["Social Media Manager", "Marketing"]
+  },
+  "seo-audit": {
+    "displayName": "SEO Audit",
+    "packageSlug": "coreyhaines31/marketingskills@seo-audit",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/seo-audit",
+    "category": "SEO & Content",
+    "recommendedRoles": ["Content & SEO Writer", "Content"]
+  },
+  "ai-seo": {
+    "displayName": "AI SEO & GEO",
+    "packageSlug": "coreyhaines31/marketingskills@ai-seo",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/ai-seo",
+    "category": "SEO & Content",
+    "recommendedRoles": ["Content & SEO Writer", "Content"]
+  },
+  "copywriting": {
+    "displayName": "Copywriting",
+    "packageSlug": "coreyhaines31/marketingskills@copywriting",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/copywriting",
+    "category": "SEO & Content",
+    "recommendedRoles": ["Content & SEO Writer", "Social Media Manager", "Content", "Marketing"]
+  },
+  "task-management": {
+    "displayName": "Task Management",
+    "packageSlug": "anthropics/knowledge-work-plugins@task-management",
+    "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/task-management",
+    "category": "Project & Operations",
+    "recommendedRoles": ["AI Project Manager", "Operations"]
+  },
+  "sprint-planning": {
+    "displayName": "Sprint Planning",
+    "packageSlug": "anthropics/knowledge-work-plugins@sprint-planning",
+    "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/sprint-planning",
+    "category": "Project & Operations",
+    "recommendedRoles": ["AI Project Manager", "Operations"]
+  },
+  "standup": {
+    "displayName": "Daily Standup & Progress",
+    "packageSlug": "anthropics/knowledge-work-plugins@standup",
+    "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/standup",
+    "category": "Project & Operations",
+    "recommendedRoles": ["AI Project Manager", "Operations"]
+  },
+  "financial-statements": {
+    "displayName": "Financial Statements",
+    "packageSlug": "anthropics/knowledge-work-plugins@financial-statements",
+    "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/financial-statements",
+    "category": "Finance & Billing",
+    "recommendedRoles": ["Finance Analyst", "Finance"]
+  },
+  "variance-analysis": {
+    "displayName": "Variance Analysis",
+    "packageSlug": "anthropics/knowledge-work-plugins@variance-analysis",
+    "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/variance-analysis",
+    "category": "Finance & Billing",
+    "recommendedRoles": ["Finance Analyst", "Finance"]
+  },
+  "finance-billing-ops": {
+    "displayName": "Finance Billing Ops",
+    "packageSlug": "affaan-m/ecc@finance-billing-ops",
+    "skillsShUrl": "https://skills.sh/affaan-m/ecc/finance-billing-ops",
+    "category": "Finance & Billing",
+    "recommendedRoles": ["Finance Analyst", "Finance"]
+  }
+}

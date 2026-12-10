@@ -15,8 +15,6 @@ import {
   X,
   Globe,
   LayoutTemplate,
-  Info,
-  Award,
   Briefcase,
   Building2,
   ShieldCheck,
@@ -39,6 +37,11 @@ const menuItems = [
     id: 'workspace',
     label: 'Workspace',
     icon: FolderKanban,
+  },
+  {
+    id: 'virtual-office',
+    label: 'Virtual Office',
+    icon: Building2,
   },
   {
     id: 'calendar',

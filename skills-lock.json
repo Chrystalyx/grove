@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "ai-seo": {
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "bb68811a6f0f5e2f734ae2683132d5932bdf4a1a9e109fd719fe9cf2a727a0ff",
+      "skillPath": "skills/ai-seo/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "content-strategy": {
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "94a23ddb279c20ea8c7c7751eb07f548c855a5287aed8983f31e63b49e7dbf1a",
+      "skillPath": "skills/content-strategy/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "finance-billing-ops": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "1e5db52005820d1861f65cc84a14c42d1ed74053e3c1fde3ce52ce9b26bf0248",
+      "skillPath": "skills/finance-billing-ops/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "financial-statements": {
+      "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
+      "computedHash": "2dfb0e45821fc35806a9c0ed4c1d1918ba2be950bde3e764c38da6b3d8c96e91",
+      "skillPath": "finance/skills/financial-statements/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "537ccf84d4a257cb1b6a9a3643fe56738632989768e1823ffe206ad1c64cd68a",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "short-form-video-script": {
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+      "computedHash": "e9c86bee46801139b7271ccb382687db14a5e41de446f63dfe151fc8b9e4ddfd",
+      "skillPath": "skills/short-form-video-script/SKILL.md",
+      "source": "social-media-skills/skills",
+      "sourceType": "github"
+    },
+    "social": {
+      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+      "computedHash": "a8a42ff595b0fa8e2b3be3a96a88fe0a0fffc7c95076c7d295a0d09f794406ee",
+      "skillPath": "skills/social/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "sprint-planning": {
+      "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
+      "computedHash": "51dd6bf12a8e7f0867410f144e1d208469a1b1bbb7ee753f4e489f20904c2beb",
+      "skillPath": "product-management/skills/sprint-planning/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "standup": {
+      "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
+      "computedHash": "569e4dc546afeaf765db6baf29cd4d40eb5fb3ef5cb0f6c10b5c786c4b4e20f9",
+      "skillPath": "engineering/skills/standup/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "task-management": {
+      "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
+      "computedHash": "9aa283f28e19d24e334dc6bdeb3221f165a12c4bb7392bfa83c6b4b4b7d1253c",
+      "skillPath": "productivity/skills/task-management/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "variance-analysis": {
+      "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
+      "computedHash": "6dc81e8c565df5afb7102b690adfca65878e9ef9d53eacfa7d085ae9d25cfa91",
+      "skillPath": "finance/skills/variance-analysis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

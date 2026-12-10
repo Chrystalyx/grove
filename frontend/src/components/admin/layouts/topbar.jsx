@@ -84,6 +84,7 @@ export default function Topbar({
     dashboard: 'Dashboard',
     calendar: 'Calendar',
     workspace: 'Workspaces',
+    'virtual-office': 'Virtual Office',
     task: 'Tasks',
     analytics: 'Analytics',
     finance: 'Finance & Cash Flow',

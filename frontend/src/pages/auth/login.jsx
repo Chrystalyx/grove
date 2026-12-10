@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import {
-  Sparkles,
   User,
   Lock,
   Eye,
@@ -9,6 +8,7 @@ import {
   Moon,
   AlertCircle,
 } from 'lucide-react'
+import logoGrove from '@/assets/Logo_Grove.png'
 import { useAuth } from '@/context/authContext'
 
 export default function LoginPage({ onLogin = () => {} }) {
@@ -48,7 +48,7 @@ export default function LoginPage({ onLogin = () => {} }) {
     }
   }
 
-  const [agreedToTerms, setAgreedToTerms] = useState(true)
+  const [agreedToTerms] = useState(true)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -101,8 +101,12 @@ export default function LoginPage({ onLogin = () => {} }) {
       <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-3xl p-7 sm:p-9 shadow-xl shadow-zinc-950/5 dark:shadow-black/40 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 text-white shadow-md shadow-emerald-500/20 mb-1">
-            <Sparkles className="w-6 h-6 animate-pulse" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/60 p-2 shadow-md shadow-zinc-950/10 mb-1">
+            <img
+              src={logoGrove}
+              alt="Grove Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Grove Admin
@@ -176,25 +180,6 @@ export default function LoginPage({ onLogin = () => {} }) {
                 )}
               </button>
             </div>
-          </div>
-
-          {/* PDP Affirmative Consent Checkbox (UU PDP Pasal 20 & 22) */}
-          <div className="pt-1">
-            <label className="flex items-start gap-2.5 cursor-pointer text-left">
-              <input
-                type="checkbox"
-                checked={agreedToTerms}
-                onChange={(e) => {
-                  setAgreedToTerms(e.target.checked)
-                  if (errorMsg) setErrorMsg('')
-                }}
-                className="mt-0.5 w-4 h-4 rounded-md border-zinc-300 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer shrink-0"
-              />
-              <span className="text-[11px] leading-tight text-zinc-600 dark:text-zinc-400">
-                I agree that my credentials are processed for authentication & service notifications per{' '}
-                <span className="font-semibold text-zinc-800 dark:text-zinc-200">Indonesian UU PDP No. 27/2022</span>. Consent can be revoked anytime.
-              </span>
-            </label>
           </div>
 
           {/* Button: Login */}
