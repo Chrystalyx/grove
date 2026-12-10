@@ -318,3 +318,60 @@ export const blogService = {
     return res.data
   },
 }
+
+export const virtualOfficeAiService = {
+  getRouterStatus: async () => {
+    const res = await apiClient.get('/admin/virtual-office/router-status')
+    return res.data
+  },
+  getTools: async () => {
+    const res = await apiClient.get('/admin/virtual-office/tools')
+    return res.data
+  },
+  getSkills: async (refresh = false) => {
+    const res = await apiClient.get('/admin/virtual-office/skills', {
+      params: refresh ? { refresh: '1' } : undefined,
+    })
+    return res.data
+  },
+  getSkillDetail: async (skillId) => {
+    const res = await apiClient.get(`/admin/virtual-office/skills/${encodeURIComponent(skillId)}`)
+    return res.data
+  },
+  installSkill: async (packageSlug) => {
+    const res = await apiClient.post('/admin/virtual-office/skills/install', { packageSlug })
+    return res.data
+  },
+  getAgents: async () => {
+    const res = await apiClient.get('/admin/virtual-office/agents')
+    return res.data
+  },
+  createAgent: async (payload) => {
+    const res = await apiClient.post('/admin/virtual-office/agents', payload)
+    return res.data
+  },
+  updateAgent: async (id, payload) => {
+    const res = await apiClient.put(`/admin/virtual-office/agents/${id}`, payload)
+    return res.data
+  },
+  deleteAgent: async (id) => {
+    const res = await apiClient.delete(`/admin/virtual-office/agents/${id}`)
+    return res.data
+  },
+  getAgentTasks: async (agentId) => {
+    const res = await apiClient.get(`/admin/virtual-office/agents/${agentId}/tasks`)
+    return res.data
+  },
+  assignTask: async (agentId, payload) => {
+    const res = await apiClient.post(`/admin/virtual-office/agents/${agentId}/tasks`, payload)
+    return res.data
+  },
+  approveTask: async (taskId) => {
+    const res = await apiClient.post(`/admin/virtual-office/tasks/${taskId}/approve`)
+    return res.data
+  },
+  rejectTask: async (taskId) => {
+    const res = await apiClient.post(`/admin/virtual-office/tasks/${taskId}/reject`)
+    return res.data
+  },
+}

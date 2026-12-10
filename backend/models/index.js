@@ -20,6 +20,7 @@ const WebsiteContent = require("./websiteContentModel");
 const SeoMetadata = require("./seoModel");
 const Project = require("./projectModel");
 const Blog = require("./blogModel");
+const { AiAgent, AiAgentTask } = require("./aiAgentModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -175,6 +176,17 @@ Transaction.belongsTo(Invoice, {
   as: "invoice",
 });
 
+// AI Agent & Task Associations
+AiAgent.hasMany(AiAgentTask, {
+  foreignKey: "agentId",
+  as: "tasks",
+  onDelete: "CASCADE",
+});
+AiAgentTask.belongsTo(AiAgent, {
+  foreignKey: "agentId",
+  as: "agent",
+});
+
 
 // Automatic Invoice Generation on Workspace Creation (Only if billingAmount > 0)
 Workspace.addHook("afterCreate", async (workspace, options) => {
@@ -256,4 +268,6 @@ module.exports = {
   SeoMetadata,
   Project,
   Blog,
+  AiAgent,
+  AiAgentTask,
 };
