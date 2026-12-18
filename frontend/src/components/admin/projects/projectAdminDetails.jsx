@@ -171,7 +171,8 @@ export default function ProjectAdminDetails({
     ...gallery.filter((img) => img !== project.coverImage),
   ]
 
-  const tags = Array.isArray(project.tags) ? project.tags : []
+  const processList = Array.isArray(project.process) ? project.process : []
+  const featuresList = Array.isArray(project.features) ? project.features : []
   const results = Array.isArray(project.results) ? project.results : []
 
   // Handler for uploading new project image(s)
@@ -572,21 +573,49 @@ export default function ProjectAdminDetails({
           </div>
         </div>
 
-        {/* Tech Stack Tags (Inline Editable) */}
-        <div className="space-y-3 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-          <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-            Technologies & Tags (Comma Separated)
-          </h4>
-          <InlineEditableField
-            value={tags.join(', ')}
-            onSave={(val) => {
-              const newTags = val.split(',').map((t) => t.trim()).filter(Boolean)
-              return onUpdateProject({ tags: newTags })
-            }}
-            type="text"
-            placeholder="e.g. React, Node.js, Cloud, Docker"
-            displayClassName="flex flex-wrap gap-2"
-          />
+        {/* Design & Development Process + Key Features (Synced with User ProjectOverview) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 pt-6 border-t border-zinc-200 dark:border-zinc-800">
+          <div className="space-y-2">
+            <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+              Design & Development Process:
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Format: One step per line.
+            </p>
+            <InlineEditableField
+              value={processList.join('\n')}
+              onSave={(val) => {
+                const nextProcess = val.split('\n').map((p) => p.trim()).filter(Boolean)
+                return onUpdateProject({ process: nextProcess })
+              }}
+              type="textarea"
+              rows={4}
+              placeholder="Discovery & Research&#10;Wireframes & Prototyping&#10;Architecture & Build&#10;Testing & Deployment"
+              displayClassName="whitespace-pre-line text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400"
+              emptyText="No process steps recorded. Click here to edit."
+            />
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+              Key Features We Designed:
+            </h3>
+            <p className="text-xs text-zinc-400">
+              Format: One feature per line.
+            </p>
+            <InlineEditableField
+              value={featuresList.join('\n')}
+              onSave={(val) => {
+                const nextFeatures = val.split('\n').map((f) => f.trim()).filter(Boolean)
+                return onUpdateProject({ features: nextFeatures })
+              }}
+              type="textarea"
+              rows={4}
+              placeholder="Smart Workflow Builder&#10;Cross-Platform Integrations&#10;Real-Time Telemetry & Monitoring"
+              displayClassName="whitespace-pre-line text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400"
+              emptyText="No key features recorded. Click here to edit."
+            />
+          </div>
         </div>
 
         {/* Results & Impact Section (Inline Editable) */}

@@ -11,12 +11,12 @@ import {
 
 export default function MobileServicePage() {
   useServicePageShell({
-    titleId: 'Jasa Pembuatan Aplikasi HP Android & iPhone | Grove',
-    titleEn: 'Android & iPhone Mobile App Development | Grove',
+    titleId: 'Jasa Pembuatan Aplikasi Android & iOS Bisnis | Grove',
+    titleEn: 'Custom Android & iOS Mobile App Development | Grove',
     descriptionId:
-      'Layanan pembuatan aplikasi HP Android & iOS untuk pemesanan pelanggan, tugas tim lapangan, program poin member, dan pemantauan bisnis pemilik usaha.',
+      'Pembuatan aplikasi Android & iPhone untuk pemesanan & reservasi, toko online, membership poin, operasional lapangan GPS, pantauan bisnis, dan layanan pelanggan.',
     descriptionEn:
-      'Android & iOS mobile app development for customer bookings, field team tasks, member loyalty rewards, and business owner oversight.',
+      'Custom Android & iOS apps for customer bookings, mobile stores, loyalty rewards, GPS field operations, executive monitoring, and real-time customer support.',
     path: '/services/mobile-apps',
     pillarId: 'mobile',
   })

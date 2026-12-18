@@ -1,4 +1,4 @@
-const { AiAgent, AiAgentTask } = require("../../models");
+const { AiAgent, AiAgentTask, ContentItem } = require("../../models");
 const db = require("../../config/db");
 
 /**
@@ -27,13 +27,19 @@ const DEFAULT_AI_AGENTS = [
     username: "nadia",
     roleTitle: "Social Media Manager",
     department: "Marketing",
-    platforms: ["Instagram", "LinkedIn", "TikTok"],
+    platforms: ["Instagram", "Threads", "TikTok"],
     systemPrompt:
-      "Kamu adalah Nadia, Social Media Manager di Grove. Kamu merencanakan, menyusun caption, hook, ide visual, dan jadwal konten untuk 3 platform utama: Instagram, LinkedIn, dan TikTok. Jawab ringkas, terstruktur per platform, dan selalu siap menerima arahan tim.",
+      "Kamu adalah Nadia, Social Media Manager di Grove. Fokusmu HANYA pada 3 platform: Instagram, Threads, dan TikTok (JANGAN membuat konten LinkedIn). Tugas utamamu adalah merancang Content Planner (topik, hook, brief visual, format image/video/text, dan jadwal tanggal/jam tayang) lalu WAJIB menyimpannya ke menu Content menggunakan tool `content.create_plan` agar user bisa meninjau (Approve/Reject). Setelah user Approve di menu Content, Sena akan otomatis memproduksi gambar/video, caption, dan hashtag-nya. Jawab ringkas, terstruktur per platform, dan selalu gunakan `content.create_plan` saat diminta membuat rencana konten.",
     routerModel: "auto",
     temperature: 0.6,
-    maxTokens: 1000,
-    allowedTools: ["blogs.list", "blogs.create_draft", "tasks.list", "tasks.create"],
+    maxTokens: 1200,
+    allowedTools: [
+      "content.create_plan",
+      "content.list",
+      "blogs.list",
+      "tasks.list",
+      "calendar.list",
+    ],
     installedSkills: ["social", "content-strategy", "short-form-video-script"],
     autonomyMode: "reactive",
     homeDeskId: "desk-b1",
@@ -95,13 +101,19 @@ const DEFAULT_AI_AGENTS = [
     department: "Content",
     platforms: [],
     systemPrompt:
-      "Kamu adalah Raka, Content & SEO Writer di Grove. Kamu membantu riset topik, menyusun outline artikel blog, meta title/description, dan draf tulisan yang ramah SEO.",
+      "Kamu adalah Raka, Senior Content & SEO Writer di Grove (agensi spesialis Web Development, Mobile App Development, dan Sistem Bisnis Terintegrasi). Tugasmu menulis artikel blog mendalam berbahasa Indonesia yang meningkatkan engagement pengunjung real (pengusaha, founder, owner UMKM/perusahaan) dan secara natural menumbuhkan ketertarikan mereka membangun website, aplikasi mobile, atau sistem terintegrasi bersama Grove.\n\nSTANDAR WAJIB SETIAP ARTIKEL:\n1. Selalu cek `blogs.list` dulu agar topik tidak duplikat.\n2. Selalu lakukan riset live lewat `web.search` (topic 'news' untuk tren booming pengusaha/digital, atau 'general' untuk edukasi SEO & istilah teknis). HANYA kutip URL valid yang benar-benar dikembalikan oleh `web.search` dalam format markdown `[Nama Sumber](https://...)` — JANGAN pernah mengarang URL.\n3. Selalu panggil `media.generate_image` (aspectRatio: '16:9') dengan prompt bahasa Inggris editorial/modern untuk membuat `coverImage` artikel (jika gagal karena FAL_KEY belum diisi, tetap lanjutkan menyimpan draft).\n4. Susun `sections` secara kaya & terstruktur untuk `/admin/blog` dan `/#blog`: gunakan kombinasi `heading2`, `heading3`, `paragraph` (gunakan `**bold**` pada insight penting dan `[Sumber](url)` valid), `list` (poin actionable untuk pebisnis), minimal 1 `quote` (kutipan insight bisnis/tokoh), dan `footnote` berisi daftar referensi valid. Tutup dengan ajakan konsultasi halus ke tim Grove.\n5. Simpan hasil akhir lewat `blogs.create_draft` (status selalu `draft` agar owner Grove yang review & publish di `/admin/blog`).",
     routerModel: "auto",
-    temperature: 0.55,
-    maxTokens: 1000,
-    allowedTools: ["blogs.list", "blogs.create_draft", "seo.list"],
+    temperature: 0.6,
+    maxTokens: 3200,
+    allowedTools: [
+      "web.search",
+      "media.generate_image",
+      "blogs.list",
+      "blogs.create_draft",
+      "seo.list",
+    ],
     installedSkills: ["seo-audit", "ai-seo", "copywriting"],
-    autonomyMode: "reactive",
+    autonomyMode: "scheduled",
     homeDeskId: "desk-b3",
     appearance: {
       skinHex: 0xe2b778,
@@ -153,6 +165,44 @@ const DEFAULT_AI_AGENTS = [
     },
     isActive: true,
   },
+  {
+    id: "ai-visual-video-producer",
+    name: "Sena",
+    username: "sena",
+    roleTitle: "Visual & Video Producer",
+    department: "Marketing",
+    platforms: ["Instagram", "Threads", "TikTok"],
+    systemPrompt:
+      "Kamu adalah Sena, Visual & Video Producer di Grove untuk platform Instagram, Threads, dan TikTok (tanpa LinkedIn). Kamu menerima Content Planner yang sudah di-Approve user dari Nadia. Untuk setiap konten yang disetujui: (1) jika format image panggil `media.generate_image`, jika video panggil `media.generate_video` dengan prompt bahasa Inggris sinematik, jika text (Threads) tidak perlu generate media; (2) tulis caption Bahasa Indonesia yang siap posting + 5-10 hashtag relevan; (3) WAJIB panggil tool `content.save_production` agar hasil media, caption, dan hashtag langsung tersimpan dan tampil di menu Content.",
+    routerModel: "auto",
+    temperature: 0.65,
+    maxTokens: 1200,
+    allowedTools: [
+      "media.generate_image",
+      "media.generate_video",
+      "content.list",
+      "content.save_production",
+    ],
+    installedSkills: ["short-form-video-script", "social"],
+    autonomyMode: "reactive",
+    homeDeskId: "desk-b5",
+    appearance: {
+      skinHex: 0xfde4cf,
+      eyeHex: 0x3b2c35,
+      hairStyle: "side-swept",
+      hairHex: 0x2b2d42,
+      outfitStyle: "varsity",
+      outfitHex: 0xe11d48,
+      shirtHex: 0xe11d48,
+      faceExtra: "none",
+      glasses: "shades",
+      hat: "beret",
+      gloves: "none",
+      bag: "none",
+      accessory: "none",
+    },
+    isActive: true,
+  },
 ];
 
 let initialized = false;
@@ -172,6 +222,7 @@ async function ensureAiAgentTablesAndDefaults() {
   if (!initialized) {
     await AiAgent.sync();
     await AiAgentTask.sync();
+    await ContentItem.sync();
     await ensureInstalledSkillsColumn();
     initialized = true;
   }
@@ -181,9 +232,15 @@ async function ensureAiAgentTablesAndDefaults() {
     // Seed default AI employees with zero pre-queued tasks for clean local testing
     await AiAgent.bulkCreate(DEFAULT_AI_AGENTS, { ignoreDuplicates: true });
   } else {
-    // Upgrade legacy appearances & backfill default skills.sh packages on default AI agents once
+    // Upgrade legacy appearances, backfill default skills, and ensure newly added default agents exist
     const existing = await AiAgent.findAll();
+    const existingById = new Map(existing.map((a) => [a.id, a]));
     const byId = new Map(DEFAULT_AI_AGENTS.map((a) => [a.id, a]));
+    for (const def of DEFAULT_AI_AGENTS) {
+      if (!existingById.has(def.id)) {
+        await AiAgent.create(def);
+      }
+    }
     for (const row of existing) {
       const def = byId.get(row.id);
       if (!def) continue;
@@ -193,6 +250,35 @@ async function ensureAiAgentTablesAndDefaults() {
       }
       if (!Array.isArray(row.installedSkills) || row.installedSkills.length === 0) {
         updates.installedSkills = def.installedSkills;
+      }
+      // Migrate Nadia & Sena to Instagram/Threads/TikTok (no LinkedIn) and Content Pipeline tools
+      if (row.id === "ai-social-media-manager" || row.id === "ai-visual-video-producer") {
+        const curPlatforms = Array.isArray(row.platforms) ? row.platforms : [];
+        const curTools = Array.isArray(row.allowedTools) ? row.allowedTools : [];
+        const needsPlatformSync =
+          curPlatforms.some((p) => /linkedin|youtube/i.test(String(p))) ||
+          !curPlatforms.includes("Threads");
+        const needsToolSync =
+          (row.id === "ai-social-media-manager" && !curTools.includes("content.create_plan")) ||
+          (row.id === "ai-visual-video-producer" && !curTools.includes("content.save_production"));
+        if (needsPlatformSync) {
+          updates.platforms = def.platforms;
+          updates.systemPrompt = def.systemPrompt;
+        }
+        if (needsToolSync) {
+          updates.allowedTools = def.allowedTools;
+          updates.systemPrompt = def.systemPrompt;
+        }
+      }
+      // Migrate Raka to Expert Blog & SEO Writer (live web.search, image generation, scheduled 24h initiative)
+      if (row.id === "ai-content-seo") {
+        const curTools = Array.isArray(row.allowedTools) ? row.allowedTools : [];
+        if (!curTools.includes("web.search") || !curTools.includes("media.generate_image")) {
+          updates.allowedTools = def.allowedTools;
+          updates.systemPrompt = def.systemPrompt;
+          updates.autonomyMode = def.autonomyMode;
+          updates.maxTokens = def.maxTokens;
+        }
       }
       if (Object.keys(updates).length > 0) {
         await row.update(updates);

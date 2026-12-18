@@ -19,10 +19,16 @@ function loadSavedAppearance() {
  * Manages the authenticated Socket.io connection to `/virtual-office`,
  * syncing presence, desks, avatar customization, chat, and shared whiteboard strokes.
  */
-export default function useVirtualOfficeSocket({ sceneRef, onPingReceived, onAiTaskUpdated }) {
+export default function useVirtualOfficeSocket({
+  sceneRef,
+  onPingReceived,
+  onAiTaskUpdated,
+  onContentUpdated,
+}) {
   const socketRef = useRef(null)
   const onPingRef = useRef(onPingReceived)
   const onAiTaskRef = useRef(onAiTaskUpdated)
+  const onContentRef = useRef(onContentUpdated)
 
   useEffect(() => {
     onPingRef.current = onPingReceived
@@ -31,6 +37,10 @@ export default function useVirtualOfficeSocket({ sceneRef, onPingReceived, onAiT
   useEffect(() => {
     onAiTaskRef.current = onAiTaskUpdated
   }, [onAiTaskUpdated])
+
+  useEffect(() => {
+    onContentRef.current = onContentUpdated
+  }, [onContentUpdated])
 
   const [connectionStatus, setConnectionStatus] = useState(() =>
     localStorage.getItem('grove_token') ? 'connecting' : 'error'
@@ -203,6 +213,10 @@ export default function useVirtualOfficeSocket({ sceneRef, onPingReceived, onAiT
 
     socket.on('office:ai_task_updated', (task) => {
       onAiTaskRef.current?.(task)
+    })
+
+    socket.on('office:content_updated', (payload) => {
+      onContentRef.current?.(payload)
     })
 
     const timers = emoteTimersRef.current

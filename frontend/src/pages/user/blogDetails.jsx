@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import { blogService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import "lenis/dist/lenis.css"
@@ -46,24 +47,38 @@ function useArticleId() {
  * wrapped in UserLayout with Lenis smooth scroll and responsive typography.
  */
 export default function BlogDetailsPage() {
+  const { i18n } = useTranslation()
+  const isEn = (i18n.language || 'id').toLowerCase().startsWith('en')
   const articleId = useArticleId()
   const localArticle = getArticleById(articleId)
 
-  const { data: apiData } = useApi(
-    () => (articleId ? blogService.getBlogBySlug(articleId) : null),
+  const { data: apiData, loading: apiLoading } = useApi(
+    () => (articleId && articleId !== 'default' ? blogService.getBlogBySlug(articleId) : null),
     { deps: [articleId] }
   )
 
   const article = useMemo(() => {
     // Live database is authoritative single source of truth
     const b = apiData?.data || apiData
-    if (!b || !b.title) return localArticle || null
+    if (!b || !b.title) {
+      if (apiLoading && articleId && articleId !== 'default') return null
+      return articleId === 'default' ? localArticle || null : null
+    }
+    const localized = isEn ? b.translations?.en : b.translations?.id
+    const displayTitle = localized?.title || b.title
+    const displaySummary = localized?.summary || b.summary || ''
+    const displaySections =
+      Array.isArray(localized?.sections) && localized.sections.length > 0
+        ? localized.sections
+        : Array.isArray(b.sections)
+          ? b.sections
+          : []
     return {
       id: b.slug || b.id,
-      title: b.title,
-      summary: b.summary || '',
+      title: displayTitle,
+      summary: displaySummary,
       date: b.createdAt
-        ? new Date(b.createdAt).toLocaleDateString('en-US', {
+        ? new Date(b.createdAt).toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
             month: 'long',
             day: 'numeric',
             year: 'numeric',
@@ -71,21 +86,13 @@ export default function BlogDetailsPage() {
         : 'Recent',
       isoDate: b.createdAt || new Date().toISOString(),
       readTime: b.readTime || '5 min read',
-      author: {
-        name: b.authorName || 'Grove Team',
-        role: b.authorRole || 'Engineering Studio',
-        avatar: b.authorAvatar || 'https://cdn.shadcnblocks.com/shadcnblocks/image-set/modern/avatars/avatar1.webp',
-        initials: b.authorName
-          ? b.authorName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()
-          : 'GS',
-      },
       heroImage: {
         src: b.coverImage || '/hero-building.png',
-        alt: b.title,
+        alt: displayTitle,
       },
-      sections: Array.isArray(b.sections) ? b.sections : [],
+      sections: displaySections,
     }
-  }, [localArticle, apiData])
+  }, [localArticle, apiData, apiLoading, articleId, isEn])
 
   const articleSlug = article?.id || articleId || 'default'
 
@@ -147,11 +154,11 @@ export default function BlogDetailsPage() {
     descriptionId:
       article?.summary ||
       article?.sections?.[0]?.paragraphs?.[0] ||
-      'Artikel seputar pengembangan website, aplikasi mobile, dan arsitektur cloud oleh tim Grove.',
+      'Artikel seputar pengembangan website, redesign website, dan aplikasi mobile oleh tim Grove.',
     descriptionEn:
       article?.summary ||
       article?.sections?.[0]?.paragraphs?.[0] ||
-      'Engineering insights on web development, mobile applications, and cloud architecture by Grove.',
+      'Engineering insights on web development, website redesign, and mobile applications by Grove.',
     path: `/blog/${articleSlug}`,
     image: article?.heroImage?.src,
     type: 'article',

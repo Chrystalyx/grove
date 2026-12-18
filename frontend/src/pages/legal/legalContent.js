@@ -66,8 +66,8 @@ export const PRIVACY_POLICY = {
       content: [
         'Grove Studio operates as a registered Data Controller (Pengendali Data Pribadi) pursuant to Article 1 Paragraph 4 of Law No. 27 of 2022 (UU PDP).',
         'Company Name: PT Grove Studio Indonesia (Grove Enterprise Workspace Studio)',
-        'Registered DPO Email: dpo@grove.dev',
-        'Regulatory Compliance Office: compliance@grove.dev',
+        'Registered DPO Email: dpo@grovelabs.id',
+        'Regulatory Compliance Office: compliance@grovelabs.id',
         'Physical Headquarters: Sudirman Central Business District (SCBD), Jakarta Selatan 12190, Indonesia',
         'As a Data Controller, Grove determines the specific purposes and means of personal data processing in relation to workspace management, kanban sprint tracking, financial ledger reconciliation, and user access control.'
       ]
@@ -122,7 +122,7 @@ export const PRIVACY_POLICY = {
         'Affirmative Opt-in: Grove enforces explicit, affirmative consent during account registration and login via unambiguous checkboxes. Pre-ticked boxes and passive consents are strictly prohibited.',
         'Plain Language Standard: Consent requests are formulated in simple, transparent language stating exactly what data is processed and for what operational purpose.',
         'Unconditional Right to Revoke: Data Subjects retain the absolute legal right to withdraw their consent at any any time without penalty or prejudice ("bisa ditarik kapan saja").',
-        'Revocation Procedure: You may withdraw consent through your Account Settings or by dispatching an authenticated notice to dpo@grove.dev. Upon receipt, processing will cease within 3 business days, except where retention is mandated by law (e.g., tax records).'
+        'Revocation Procedure: You may withdraw consent through your Account Settings or by dispatching an authenticated notice to dpo@grovelabs.id. Upon receipt, processing will cease within 3 business days, except where retention is mandated by law (e.g., tax records).'
       ]
     },
     {
@@ -162,7 +162,7 @@ export const PRIVACY_POLICY = {
         '  2. When and how the data security breach occurred (Kapan & bagaimana terjadinya).',
         '  3. Concrete remediation, containment, and recovery measures initiated (Upaya penanganan & pemulihan).',
         '  4. Direct contact details of the designated Data Protection Officer (DPO) and emergency escalation hotline.',
-        'Emergency Security Escalation Hotline: incident-response@grove.dev | +62-21-5099-GROVE.'
+        'Emergency Security Escalation Hotline: incident-response@grovelabs.id | +62-21-5099-GROVE.'
       ]
     },
     {
@@ -186,8 +186,8 @@ export const PRIVACY_POLICY = {
       summary: 'Designated supervisory officer contact details pursuant to Article 53 UU PDP.',
       content: [
         'To exercise any of your statutory rights under UU PDP, report a data security concern, or inquire about our data governance framework, please contact our Data Protection Officer:',
-        'Email: dpo@grove.dev',
-        'Regulatory Desk: compliance@grove.dev',
+        'Email: dpo@grovelabs.id',
+        'Regulatory Desk: compliance@grovelabs.id',
         'Official Address: PT Grove Studio Indonesia, Level 28, Pacific Century Place, SCBD Lot 10, Jl. Jend. Sudirman Kav 52-53, Jakarta Selatan 12190, Indonesia.',
         'We acknowledge all verified data subject requests within forty-eight (48) hours.'
       ]
@@ -234,7 +234,7 @@ export const TERMS_AND_CONDITIONS = {
       title: 'Definitions & Interpretation',
       summary: 'Core terminology governing this Master Agreement.',
       content: [
-        '"Platform" means the Grove Enterprise Workspace Studio application, hosted at grove.dev, including its web user interface, API endpoints, and cloud database infrastructure.',
+        '"Platform" means the Grove Enterprise Workspace Studio application, hosted at grovelabs.id, including its web user interface, API endpoints, and cloud database infrastructure.',
         '"Workspace" means a dedicated digital tenant environment created within the Platform to manage software development sprints, tasks, members, kanban workflows, and project assets.',
         '"Subscription Plan" means the tier of service selected by the Client (Starter, Pro, or Enterprise) defining resource quotas, active user limits, and invoicing schedules.',
         '"Client Data" means all proprietary source code, sprint boards, task descriptions, documents, comments, attachments, and files uploaded or managed within a Workspace by Client users.'
@@ -249,7 +249,7 @@ export const TERMS_AND_CONDITIONS = {
         'Authority: By creating an account or joining a Workspace on behalf of an enterprise or organization, you warrant that you possess full corporate authority to bind that entity to these Terms.',
         'Credential Confidentiality: Users are strictly responsible for maintaining the confidentiality of their login credentials, passwords, and multi-factor authentication tokens.',
         'No Account Sharing: User credentials are assigned to a single individual and must not be shared among multiple persons. Account sharing constitutes an immediate breach of this Agreement.',
-        'Immediate Notification: Client must immediately notify security@grove.dev upon discovering any unauthorized access, compromised password, or account breach.'
+        'Immediate Notification: Client must immediately notify security@grovelabs.id upon discovering any unauthorized access, compromised password, or account breach.'
       ]
     },
     {
@@ -318,7 +318,7 @@ export const TERMS_AND_CONDITIONS = {
       summary: 'Conditions under which service may be terminated or suspended.',
       content: [
         'Term: This Agreement takes effect upon your initial account registration or Workspace access and remains effective until terminated by either party.',
-        'Termination for Convenience: The Client may terminate their Workspace subscription at any time via Account Settings or by dispatching written notice to support@grove.dev.',
+        'Termination for Convenience: The Client may terminate their Workspace subscription at any time via Account Settings or by dispatching written notice to support@grovelabs.id.',
         'Immediate Termination for Cause: Grove reserves the immediate right to suspend or terminate access without notice in the event of: (i) material breach of this Agreement, (ii) failure to cure payment default within 14 days, (iii) security threats to the platform infrastructure, or (iv) mandatory order issued by an authorized Indonesian law enforcement authority.',
         'Post-Termination Data Retrieval: Upon termination, the Client shall have a thirty (30) day grace period to request a full machine-readable export of all Workspace tasks and financial records before permanent cryptographic destruction.'
       ]
@@ -343,7 +343,7 @@ export const TERMS_AND_CONDITIONS = {
         'Severability: If any provision of these Terms is deemed unlawful or unenforceable by a court of competent jurisdiction, the remaining provisions shall remain in full force and effect.',
         'Amendments: Grove reserves the right to amend these Terms from time to time. We will notify users of material modifications via topbar notification and email at least fourteen (14) days prior to the effective date.',
         'Force Majeure: Neither party shall be liable for failure to perform obligations caused by acts of God, natural catastrophes, war, terrorism, national cyber infrastructure disruption, or government directives.',
-        'Official Legal Contact: Legal inquiries may be directed to legal@grove.dev | PT Grove Studio Indonesia.'
+        'Official Legal Contact: Legal inquiries may be directed to legal@grovelabs.id | PT Grove Studio Indonesia.'
       ]
     }
   ]

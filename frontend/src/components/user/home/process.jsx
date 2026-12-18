@@ -141,9 +141,13 @@ export default function Process() {
                 {/* Progress Tracking Bar */}
                 <div className="mt-8 space-y-3">
                   <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-forest/50 mb-2">
-                    <span>Delivery Phases</span>
+                    <span>{t('process.phasesLabel', 'Delivery Phases')}</span>
                     <span className="font-user-heading text-forest font-semibold">
-                      Phase {activeStepIndex + 1} of {processSteps.length}
+                      {t('process.phaseOf', {
+                        current: activeStepIndex + 1,
+                        total: processSteps.length,
+                        defaultValue: `Phase ${activeStepIndex + 1} of ${processSteps.length}`,
+                      })}
                     </span>
                   </div>
 
@@ -184,7 +188,9 @@ export default function Process() {
                           >
                             {stepItem.step}
                           </span>
-                          <span className="truncate">{stepItem.title}</span>
+                          <span className="truncate">
+                            {t(`process.${stepItem.keyPrefix}Title`, stepItem.title)}
+                          </span>
                         </div>
                       )
                     })}
@@ -211,6 +217,14 @@ export default function Process() {
               <div className="relative w-full max-w-xl h-[360px] sm:h-[390px]">
                 {processSteps.map((item) => {
                   const Icon = item.icon
+                  const localizedTitle = t(`process.${item.keyPrefix}Title`, item.title)
+                  const localizedDuration = t(`process.${item.keyPrefix}Duration`, item.duration)
+                  const localizedText = t(`process.${item.keyPrefix}Desc`, item.text)
+                  const rawChips = t(`process.${item.keyPrefix}Chips`, {
+                    returnObjects: true,
+                    defaultValue: item.chips,
+                  })
+                  const localizedChips = Array.isArray(rawChips) ? rawChips : item.chips
                   return (
                     <div
                       key={item.step}
@@ -224,34 +238,37 @@ export default function Process() {
                         {/* Header of the Card */}
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3.5">
-                            <span className="grid size-12 place-items-center rounded-2xl bg-white shadow-xs text-forest">
+                            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white shadow-xs text-forest">
                               <Icon className="size-6 stroke-[2]" />
                             </span>
                             <div>
                               <span className="text-xs font-bold uppercase tracking-wider text-forest/50 font-user-heading">
-                                Step {item.step}
+                                {t('process.stepLabel', {
+                                  step: item.step,
+                                  defaultValue: `Step ${item.step}`,
+                                })}
                               </span>
-                              <h3 className="text-2xl font-bold text-forest tracking-tight">
-                                {item.title}
+                              <h3 className="text-xl sm:text-2xl font-bold text-forest tracking-tight">
+                                {localizedTitle}
                               </h3>
                             </div>
                           </div>
 
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-forest shadow-xs">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-forest shadow-xs">
                             <Clock className="size-3.5 text-forest/70" />
-                            {item.duration}
+                            {localizedDuration}
                           </span>
                         </div>
 
                         {/* Description Text */}
                         <p className="mt-6 text-base sm:text-lg leading-relaxed text-forest/80 font-normal">
-                          {item.text}
+                          {localizedText}
                         </p>
                       </div>
 
                       {/* Chips / Deliverables */}
                       <div className="mt-6 pt-4 border-t border-forest/10 flex flex-wrap gap-2">
-                        {item.chips.map((chip) => (
+                        {localizedChips.map((chip) => (
                           <span
                             key={chip}
                             className="rounded-full bg-white/80 border border-forest/10 px-3.5 py-1.5 text-xs font-semibold text-forest shadow-2xs"

@@ -81,9 +81,9 @@ export default function AddExpenseModal({
                 className="w-full"
                 popoverWidth="w-full"
                 options={[
-                  { value: 'Cloud Infrastructure', label: 'Cloud Infrastructure' },
+                  { value: 'Deployment', label: 'Deployment' },
+                  { value: 'AI Subscription', label: 'AI Subscription' },
                   { value: 'SaaS Tooling', label: 'SaaS Tooling' },
-                  { value: 'Team Payroll', label: 'Team Payroll' },
                   { value: 'Legal & Admin', label: 'Legal & Admin' },
                 ]}
               />

@@ -6,7 +6,7 @@ import { navigateToContact, pickLocale } from './serviceHelpers';
 
 const PILLAR_SWITCH_ITEMS = [
   { id: 'overview', route: '#services', label: { id: 'Semua Layanan', en: 'All Services' } },
-  { id: 'web', route: '#service-web', label: { id: 'Website & Sistem Kantor', en: 'Websites & Office Systems' } },
+  { id: 'web', route: '#service-web', label: { id: 'Web Development & Redesign', en: 'Web Development & Redesign' } },
   { id: 'mobile', route: '#service-mobile', label: { id: 'Aplikasi HP (Android & iOS)', en: 'Mobile Apps (Android & iOS)' } },
 ];
 

@@ -96,34 +96,8 @@ export default function BlogCard({ post, className, onCardClick }) {
             </a>
           </h3>
 
-          {/* Author, Date & Reading Time */}
+          {/* Date & Reading Time */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-forest/65 dark:text-zinc-400">
-            {/* Author Avatar + Name */}
-            <div className="flex items-center gap-2">
-              {avatarSrc ? (
-                <img
-                  src={avatarSrc}
-                  alt={avatarAlt}
-                  className="size-5 rounded-full object-cover ring-1 ring-forest/15"
-                  onError={(e) => {
-                    // Fallback to initials if avatar fails
-                    e.currentTarget.style.display = "none"
-                  }}
-                />
-              ) : (
-                <span className="flex size-5 items-center justify-center rounded-full bg-forest/10 text-[10px] font-bold text-forest">
-                  {authorInitials}
-                </span>
-              )}
-              <span className="font-semibold text-forest dark:text-zinc-200">
-                {post.author || "Grove Studio"}
-              </span>
-            </div>
-
-            <span aria-hidden="true" className="text-forest/30">
-              ·
-            </span>
-
             {/* Date */}
             {post.date && (
               <time className="inline-flex items-center gap-1 tabular-nums">

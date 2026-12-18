@@ -72,7 +72,17 @@ export default function ProjectsAdminPage() {
         description: 'Add a concise summary of what this project accomplished...',
         challenge: 'Describe the main challenges the client was facing...',
         solution: 'Describe how Grove designed and delivered the high-performance solution...',
-        tags: ['React', 'Node.js', 'Cloud'],
+        process: [
+          'Discovery & Research',
+          'Wireframes & Prototyping',
+          'Architecture & Build',
+          'Testing & Deployment',
+        ],
+        features: [
+          'Responsive & Fast Interface',
+          'Seamless Workflow Integration',
+          'Real-Time Analytics & Reporting',
+        ],
         results: [
           'Reduced operational latency by **50%**',
           'Increased team throughput by **35%**',

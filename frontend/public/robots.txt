@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /login
+Disallow: /api/
 
-# Sitemap
-Sitemap: https://grove.co.id/sitemap.xml
-
+# Sitemap & AI Discovery
+Sitemap: https://grovelabs.id/sitemap.xml

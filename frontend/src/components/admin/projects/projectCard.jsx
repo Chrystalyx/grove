@@ -18,7 +18,6 @@ export default function ProjectCard({
   onToggleStatus,
 }) {
   const isDeleting = deletingId === project.id
-  const tags = Array.isArray(project.tags) ? project.tags : []
 
   return (
     /* Outer Grey Container Box */
@@ -112,25 +111,6 @@ export default function ProjectCard({
               <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                 {project.description}
               </p>
-            )}
-
-            {/* Tech Tags */}
-            {tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {tags.slice(0, 4).map((tag, i) => (
-                  <span
-                    key={i}
-                    className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-zinc-700/60"
-                  >
-                    {tag}
-                  </span>
-                ))}
-                {tags.length > 4 && (
-                  <span className="px-1.5 py-0.5 text-[10px] text-zinc-400 font-medium">
-                    +{tags.length - 4}
-                  </span>
-                )}
-              </div>
             )}
           </div>
         </div>

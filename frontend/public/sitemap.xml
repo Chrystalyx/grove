@@ -5,116 +5,144 @@
 >
   <!-- Homepage -->
   <url>
-    <loc>https://grove.co.id/</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/" />
+  </url>
+
+  <!-- Service Catalog & Detail Pages -->
+  <url>
+    <loc>https://grovelabs.id/services</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/services" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/services?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/services" />
+  </url>
+  <url>
+    <loc>https://grovelabs.id/services/web-development</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/services/web-development" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/services/web-development?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/services/web-development" />
+  </url>
+  <url>
+    <loc>https://grovelabs.id/services/mobile-apps</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/services/mobile-apps" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/services/mobile-apps?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/services/mobile-apps" />
   </url>
 
   <!-- Projects Portfolio -->
   <url>
-    <loc>https://grove.co.id/projects</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/projects</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/projects?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/projects?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/projects" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/projects" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/projects?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/projects" />
   </url>
 
   <!-- Case Studies / Project Details -->
   <url>
-    <loc>https://grove.co.id/project/finora-dashboard</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/finora-dashboard</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/finora-dashboard?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/finora-dashboard?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/finora-dashboard" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/finora-dashboard" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/finora-dashboard?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/finora-dashboard" />
   </url>
   <url>
-    <loc>https://grove.co.id/project/pulse-mobile-banking</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/pulse-mobile-banking</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/pulse-mobile-banking?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/pulse-mobile-banking?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/pulse-mobile-banking" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/pulse-mobile-banking" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/pulse-mobile-banking?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/pulse-mobile-banking" />
   </url>
   <url>
-    <loc>https://grove.co.id/project/shoplane-commerce</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/shoplane-commerce</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/shoplane-commerce?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/shoplane-commerce?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/shoplane-commerce" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/shoplane-commerce" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/shoplane-commerce?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/shoplane-commerce" />
   </url>
   <url>
-    <loc>https://grove.co.id/project/routeiq-logistics</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/routeiq-logistics</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/routeiq-logistics?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/routeiq-logistics?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/routeiq-logistics" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/routeiq-logistics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/routeiq-logistics?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/routeiq-logistics" />
   </url>
   <url>
-    <loc>https://grove.co.id/project/medicare-connect</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/medicare-connect</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/medicare-connect?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/medicare-connect?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/medicare-connect" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/medicare-connect" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/medicare-connect?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/medicare-connect" />
   </url>
   <url>
-    <loc>https://grove.co.id/project/visionai-studio</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/project/visionai-studio</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/project/visionai-studio?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/project/visionai-studio?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/project/visionai-studio" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/project/visionai-studio" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/project/visionai-studio?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/project/visionai-studio" />
   </url>
 
   <!-- Blog & Engineering Insights -->
   <url>
-    <loc>https://grove.co.id/blog</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/blog</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/blog?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/blog?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/blog" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/blog" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/blog?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/blog" />
   </url>
 
   <!-- Contact Page -->
   <url>
-    <loc>https://grove.co.id/contact</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/contact</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id" href="https://grove.co.id/contact?lang=id" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://grove.co.id/contact?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://grove.co.id/contact" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://grovelabs.id/contact" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://grovelabs.id/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://grovelabs.id/contact" />
   </url>
 
   <!-- Legal Pages -->
   <url>
-    <loc>https://grove.co.id/privacy</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/privacy</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://grove.co.id/terms</loc>
-    <lastmod>2026-11-09</lastmod>
+    <loc>https://grovelabs.id/terms</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 </urlset>
-

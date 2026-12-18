@@ -39,8 +39,8 @@ export default function AboutUs({ className }) {
   const breakout = {
     title: isId ? 'Solusi Digital Skala Enterprise' : 'Future-Ready Digital Engineering',
     description: isId
-      ? 'Dari MVP tahap awal hingga sistem cloud terdistribusi, kami menyatukan arsitektur teknis tangguh dan standar desain terbaik.'
-      : 'From early-stage MVPs to distributed cloud systems, we bridge resilient engineering architecture with premium design craftsmanship.',
+      ? 'Dari pembuatan MVP, redesign website lama, hingga sistem bisnis skala besar, kami menyatukan arsitektur teknis tangguh dan standar desain terbaik.'
+      : 'From early-stage MVPs and website redesigns to scalable business platforms, we bridge resilient engineering architecture with premium design craftsmanship.',
     buttonText: isId ? 'Konsultasi Sekarang' : 'Start a Conversation',
     buttonHref: '#contact',
   }
@@ -50,7 +50,7 @@ export default function AboutUs({ className }) {
       title: isId ? 'Visi Rekayasa Kami' : 'Our Engineering Vision',
       content: isId
         ? 'Di era digital yang bergerak cepat, bisnis membutuhkan fondasi teknologi yang tangguh, cepat, dan tahan uji. Solusi instan sering kali menimbulkan beban teknis (technical debt) yang memperlambat inovasi.\n\nKami percaya bahwa teknologi seharusnya menjadi keunggulan kompetitif utama bagi bisnis Anda. Itulah mengapa setiap baris kode, arsitektur database, dan antarmuka pengguna yang kami bangun dirancang untuk performa jangka panjang dan skalabilitas tanpa batas.'
-        : 'In a fast-evolving digital era, businesses require resilient, lightning-fast, and battle-tested software architecture. Generic templates and bloated stacks often accumulate technical debt that slows down growth.\n\nWe believe technology should be an unfair competitive advantage, not a bottleneck. That is why every line of code, cloud database, and user interface we build is engineered for high performance, uncompromising security, and seamless scale.',
+        : 'In a fast-evolving digital era, businesses require resilient, lightning-fast, and battle-tested software architecture. Generic templates and outdated websites often hold back trust and slow down growth.\n\nWe believe technology should be an unfair competitive advantage, not a bottleneck. That is why every line of code, database, and user interface we build or redesign is engineered for high performance, uncompromising security, and seamless scale.',
     },
     {
       title: isId ? 'Keahlian & Budaya Kerja' : 'Craftsmanship & Culture',

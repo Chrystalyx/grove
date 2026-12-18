@@ -1,21 +1,52 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { services } from '@/components/user/landingData'
 import { Container, DotPattern, PillButton, SectionHeading } from '@/components/user/shared'
 import { MacbookPro } from '@/components/ui/MacbookProUI/MacbookProProps'
 import { Iphone16Pro } from '@/components/ui/IphoneUI/Iphone16ProProps'
 
+const SERVICE_BUILD_LISTS = {
+  'web-development': {
+    id: [
+      'Landing page statis',
+      'Landing page + CMS',
+      'Company profile statis (2–5 halaman)',
+      'Company profile + CMS (2–5 halaman)',
+      'Website korporat statis (6–10 halaman)',
+      'Website korporat + CMS (6–10 halaman)',
+    ],
+    en: [
+      'Static landing page',
+      'Landing page + CMS',
+      'Static company profile (2–5 pages)',
+      'Company profile + CMS (2–5 pages)',
+      'Static corporate website (6–10 pages)',
+      'Corporate website + CMS (6–10 pages)',
+    ],
+  },
+  'mobile-apps': {
+    id: [
+      'Aplikasi pemesanan & reservasi (Android & iOS)',
+      'Aplikasi toko online & katalog produk',
+      'Aplikasi membership & poin loyalitas',
+      'Aplikasi operasional tim lapangan & absensi',
+      'Aplikasi pantauan bisnis & laporan pemilik',
+      'Aplikasi layanan pelanggan & notifikasi real-time',
+    ],
+    en: [
+      'Booking & reservation apps (Android & iOS)',
+      'Mobile store & product catalog apps',
+      'Membership & loyalty rewards apps',
+      'Field team operations & attendance apps',
+      'Business monitoring & owner report apps',
+      'Customer service & real-time notification apps',
+    ],
+  },
+}
+
 export default function Services() {
   const { t, i18n } = useTranslation()
   const isId = i18n.language?.startsWith('id')
-
-  const handleConsult = (serviceAnchor) => {
-    window.location.hash = '#contact'
-    const contactElem = document.getElementById('contact')
-    if (contactElem) {
-      contactElem.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
 
   const handleOpenServicePage = (hashTarget) => {
     window.location.hash = `#${hashTarget}`
@@ -86,6 +117,8 @@ export default function Services() {
             const title = isId ? service.titleId : service.title
             const tagline = isId ? service.taglineId : service.tagline
             const isWeb = service.id === 'web-development'
+            const buildItems =
+              SERVICE_BUILD_LISTS[service.id]?.[isId ? 'id' : 'en'] || []
 
             return (
               <article
@@ -101,15 +134,8 @@ export default function Services() {
                 />
 
                 <div>
-                  {/* Top Row: Clean Number Only */}
-                  <div className="flex items-center justify-end">
-                    <span className="font-user-heading text-xl font-bold tabular-nums text-forest/25">
-                      {service.number}
-                    </span>
-                  </div>
-
                   {/* Icon & Title */}
-                  <div className="mt-4 flex items-start gap-4">
+                  <div className="flex items-start gap-4">
                     <span className="flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime-400 shadow-md ring-1 ring-forest/15 transition-all duration-300 group-hover:scale-105 group-hover:bg-forest-soft">
                       <Icon className="size-6 sm:size-7 stroke-[1.85]" />
                     </span>
@@ -123,25 +149,16 @@ export default function Services() {
                     </div>
                   </div>
 
-                  {/* Compact Tech Stack Tags */}
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {service.techStack.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-full border border-forest/10 bg-forest/5 px-2.5 py-0.5 text-xs font-medium text-forest/75 transition-colors group-hover:border-forest/25 group-hover:bg-forest/10 group-hover:text-forest"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {service.techStack.length > 5 && (
-                      <span className="rounded-full border border-forest/5 bg-forest/[0.02] px-2 py-0.5 text-[11px] font-medium text-forest/40">
-                        +{service.techStack.length - 5}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Studio Viewport Mockup Container (Pure Unobstructed Mockup View) */}
-                  <div className="relative mt-7 flex h-[280px] sm:h-[330px] md:h-[360px] w-full items-center justify-center overflow-hidden rounded-2xl border border-forest/10 bg-gradient-to-b from-paper via-white to-forest/[0.04] p-4 sm:p-6 transition-all duration-500 group-hover:border-forest/20 group-hover:shadow-inner">
+                  {/* Clickable Studio Viewport Mockup Container */}
+                  <a
+                    href={`#${service.anchor}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      handleOpenServicePage(service.anchor)
+                    }}
+                    aria-label={title}
+                    className="relative mt-7 flex h-[280px] sm:h-[330px] md:h-[360px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-forest/10 bg-gradient-to-b from-paper via-white to-forest/[0.04] p-4 sm:p-6 transition-all duration-500 group-hover:border-forest/20 group-hover:shadow-inner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                  >
                     {/* Ambient Glow behind the mockup */}
                     <div className="pointer-events-none absolute inset-x-12 bottom-2 h-28 bg-emerald-200/30 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
 
@@ -174,39 +191,29 @@ export default function Services() {
                         />
                       </div>
                     )}
-                  </div>
-                </div>
-
-                {/* Bottom Footer & CTA (Catalog Page Link + Direct Consult) */}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-5">
-                  <a
-                    href={`#${service.anchor}`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      handleOpenServicePage(service.anchor)
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs sm:text-sm font-semibold text-forest/80 transition-colors hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
-                  >
-                    <span>
-                      {isWeb
-                        ? t('services.exploreWeb', 'Web Catalog Details')
-                        : t('services.exploreMobile', 'Mobile Catalog Details')}
-                    </span>
-                    <ArrowUpRight className="size-4 text-forest/65" aria-hidden="true" />
                   </a>
 
-                  <PillButton
-                    type="button"
-                    tone="dark"
-                    onClick={() => handleConsult(service.anchor)}
-                    className="w-full sm:w-auto text-xs sm:text-sm"
-                  >
-                    <span>
-                      {isWeb
-                        ? t('services.consultWeb', 'Consult Web Project')
-                        : t('services.consultMobile', 'Consult Mobile Project')}
-                    </span>
-                  </PillButton>
+                  {/* Deliverable / What We Can Build List */}
+                  {buildItems.length > 0 && (
+                    <div className="mt-6 border-t border-forest/10 pt-5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-forest/50">
+                        {isId ? 'Yang Bisa Kami Bangun' : 'What We Can Build'}
+                      </p>
+                      <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
+                        {buildItems.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-xs sm:text-[13px] leading-snug text-forest/80"
+                          >
+                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-lime-400/35 text-forest">
+                              <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </article>
             )

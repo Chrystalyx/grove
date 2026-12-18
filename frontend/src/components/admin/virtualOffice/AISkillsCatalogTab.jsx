@@ -77,10 +77,10 @@ export default function AISkillsCatalogTab({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-3 space-y-3 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.16)_transparent]">
+    <div className="p-5 sm:p-6 space-y-5">
       {/* Quick Search */}
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={searchQuery}
@@ -88,7 +88,7 @@ export default function AISkillsCatalogTab({
           onFocus={() => onInputFocusChange?.(true)}
           onBlur={() => onInputFocusChange?.(false)}
           placeholder="Cari skill terpasang (SEO, Finance, Social...)"
-          className="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/6 border border-white/10 text-[11px] text-white placeholder:text-zinc-500 outline-none focus:border-emerald-400/60"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#141519] border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-emerald-400/60"
         />
       </div>
 
@@ -96,24 +96,24 @@ export default function AISkillsCatalogTab({
       {onInstallSkill && (
         <form
           onSubmit={handleInstall}
-          className="p-2.5 rounded-xl bg-emerald-500/[0.06] border border-emerald-400/20 space-y-1.5"
+          className="p-4 rounded-2xl bg-emerald-500/[0.06] border border-emerald-400/20 space-y-2.5"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10.5px] font-semibold text-emerald-200 flex items-center gap-1">
-              <Download className="w-3 h-3" />
+            <span className="text-sm font-semibold text-emerald-200 flex items-center gap-1.5">
+              <Download className="w-4 h-4" />
               Install Skill Baru dari skills.sh
             </span>
             <a
               href="https://www.skills.sh/"
               target="_blank"
               rel="noreferrer"
-              className="text-[10px] text-emerald-300/90 hover:text-emerald-200 inline-flex items-center gap-0.5"
+              className="text-xs font-medium text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1"
             >
               <span>Jelajahi</span>
-              <ExternalLink className="w-2.5 h-2.5" />
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <input
               type="text"
               value={installSlug}
@@ -121,20 +121,20 @@ export default function AISkillsCatalogTab({
               onFocus={() => onInputFocusChange?.(true)}
               onBlur={() => onInputFocusChange?.(false)}
               placeholder="owner/repo@skill"
-              className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-black/35 border border-white/10 text-[10.5px] font-mono text-white placeholder:text-zinc-500 outline-none focus:border-emerald-400"
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#141519] border border-white/10 text-sm font-mono text-white placeholder:text-zinc-500 outline-none focus:border-emerald-400"
             />
             <button
               type="submit"
               disabled={!installSlug.trim() || installing}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white text-[10.5px] font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white text-sm font-semibold cursor-pointer shrink-0"
             >
-              {installing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+              {installing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
               <span>{installing ? 'Pasang...' : 'Install'}</span>
             </button>
           </div>
           {installFeedback && (
             <p
-              className={`text-[10px] leading-snug ${
+              className={`text-xs leading-snug ${
                 installFeedback.type === 'error' ? 'text-rose-300' : 'text-emerald-300'
               }`}
             >
@@ -146,20 +146,20 @@ export default function AISkillsCatalogTab({
 
       {/* Grouped Skill List */}
       {groupedSkills.length === 0 ? (
-        <div className="py-10 text-center text-zinc-500 text-xs">
+        <div className="py-12 text-center text-zinc-400 text-sm">
           Tidak ada skill yang cocok dengan pencarian.
         </div>
       ) : (
         groupedSkills.map(([category, items]) => (
-          <div key={category} className="space-y-1.5">
+          <div key={category} className="space-y-3">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-zinc-400">
+              <span className="text-xs uppercase tracking-wider font-bold text-zinc-400">
                 {category}
               </span>
-              <span className="text-[10px] text-zinc-500">{items.length}</span>
+              <span className="text-xs font-medium text-zinc-500">{items.length}</span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {items.map((skill) => {
                 const usedBy = agentsBySkill.get(skill.id) || []
                 return (
@@ -167,41 +167,43 @@ export default function AISkillsCatalogTab({
                     key={skill.id}
                     type="button"
                     onClick={() => onInspectSkill?.(skill)}
-                    className="w-full text-left p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/8 hover:border-emerald-400/30 transition-colors cursor-pointer space-y-1.5"
+                    className="w-full text-left p-4 rounded-2xl bg-[#141519] hover:bg-white/[0.05] border border-white/[0.08] hover:border-emerald-400/35 transition-colors cursor-pointer flex flex-col justify-between gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Puzzle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span className="text-[11.5px] font-semibold text-white truncate">
-                          {skill.name}
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Puzzle className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <span className="text-[16px] leading-[1.35] font-semibold text-white truncate">
+                            {skill.name}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-300 shrink-0">
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Detail</span>
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-emerald-300/80 shrink-0">
-                        <Eye className="w-3 h-3" />
-                        <span>Detail</span>
-                      </span>
+
+                      <p className="text-[14px] leading-[1.62] text-zinc-300 line-clamp-3">
+                        {skill.description}
+                      </p>
                     </div>
 
-                    <p className="text-[10.5px] text-zinc-400 line-clamp-2 leading-relaxed">
-                      {skill.description}
-                    </p>
-
-                    <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                      <div className="flex items-center gap-1 flex-wrap">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {usedBy.length > 0 ? (
                           usedBy.map((a) => (
                             <span
                               key={a.id}
-                              className="px-1.5 py-0.5 rounded bg-violet-500/18 border border-violet-400/25 text-violet-200 text-[9.5px] font-medium"
+                              className="px-2.5 py-0.5 rounded-full bg-violet-500/18 border border-violet-400/25 text-violet-200 text-xs font-medium"
                             >
                               {a.name}
                             </span>
                           ))
                         ) : (
-                          <span className="text-[9.5px] text-zinc-500 italic">Belum dipakai AI</span>
+                          <span className="text-xs text-zinc-500 italic">Belum dipakai AI</span>
                         )}
                       </div>
-                      <span className="text-[9.5px] font-mono text-zinc-500 truncate max-w-[160px]">
+                      <span className="text-xs font-mono text-zinc-500 truncate max-w-[180px]">
                         {skill.id}
                       </span>
                     </div>

@@ -451,6 +451,10 @@ function initSocketServer(httpServer) {
     officeNsp.emit("office:ai_task_updated", serialized);
   };
 
+  const emitContentUpdate = (payload) => {
+    officeNsp.emit("office:content_updated", payload);
+  };
+
   const getAiActor = (aiAgentId) => {
     const actorId = aiAgentId.startsWith("ai:") ? aiAgentId : `ai:${aiAgentId}`;
     return activeUsers.get(actorId) || null;
@@ -833,6 +837,7 @@ function initSocketServer(httpServer) {
     emitAiChatMessage,
     emitAiEmote,
     emitAiTaskUpdate,
+    emitContentUpdate,
     getAiActor,
   };
 

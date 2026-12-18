@@ -106,7 +106,7 @@ export default function ServiceOverviewPillars() {
                   </div>
                 </div>
 
-                {/* Bottom Row: 4 Photo-Backed Product Cards inside this Pillar */}
+                {/* Bottom Row: 6 Photo-Backed Product Cards inside this Pillar */}
                 <div className="mt-10 border-t border-forest/10 pt-8">
                   <div className="mb-5 flex items-center justify-between">
                     <p className="text-sm font-bold tracking-wider text-forest uppercase">
@@ -114,7 +114,7 @@ export default function ServiceOverviewPillars() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {pillar.solutions.map((solution) => (
                       <a
                         key={solution.id}

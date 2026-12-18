@@ -127,7 +127,7 @@ async function fetchEstimateBreakdown(brief, language = 'id') {
           'Executive KPI summary and monthly revenue charts',
           'Role-based access control (Admin & Staff)',
           'Export summary reports to Excel / CSV',
-          'Production cloud deployment, SSL, and QA testing',
+          'Production deployment, SSL, and QA testing',
         ],
       },
     ],

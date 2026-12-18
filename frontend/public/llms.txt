@@ -1,0 +1,44 @@
+# Grove (grovelabs.id)
+
+> Grove is a web development, website redesign, and mobile application engineering studio based in Jakarta, Indonesia, serving startups and growing businesses across Indonesia, Southeast Asia, and globally.
+
+## Core Services
+
+- **Custom Website & Web App Development (6 Packages)**:
+  1. Static Landing Page (1 page, conversion-focused)
+  2. Landing Page + CMS (1 page, self-editable promos & copy)
+  3. Static Company Profile (2–5 pages)
+  4. Company Profile + CMS (2–5 pages, portfolio, FAQ & SEO blog)
+  5. Static Corporate Website (6–10 pages, multi-division)
+  6. Corporate Website + CMS (6–10 pages, full CMS & bilingual ready)
+- **Website Redesign & Modernization**: Complete visual UI/UX redesign, Core Web Vitals performance optimization, mobile-first responsiveness, and technical SEO improvements for existing websites across all 6 website tiers.
+- **Mobile App Development — Android & iOS (6 Solutions)**:
+  1. Booking & Reservation Apps (Android & iOS)
+  2. Mobile Store & Product Catalog Apps
+  3. Membership & Loyalty Rewards Apps
+  4. Field Team Operations & GPS Attendance Apps
+  5. Business Monitoring & Executive Owner Report Apps
+  6. Customer Service & Real-Time Notification Apps
+- **UI/UX Design & AI Automation**: Conversion-focused interface design systems and practical AI workflow integrations.
+
+## Service Scope Clarification
+
+- Grove specializes in software product design, web development, website redesign, and mobile apps.
+- Grove does **not** provide managed cloud infrastructure, cloud migration, or standalone DevOps hosting services.
+
+## Key Pages
+
+- [Homepage](https://grovelabs.id/): Studio overview, services, project estimation, process, and FAQ.
+- [Services Catalog](https://grovelabs.id/services): Complete overview of web development, website redesign, and mobile app packages.
+- [Web Development & Redesign](https://grovelabs.id/services/web-development): Detailed catalog for business websites, website redesign, online stores, and internal systems.
+- [Mobile App Development](https://grovelabs.id/services/mobile-apps): Detailed catalog for Android & iOS applications.
+- [Portfolio & Case Studies](https://grovelabs.id/projects): Selected web and mobile software projects delivered by Grove.
+- [Blog & Engineering Insights](https://grovelabs.id/blog): Bilingual (Indonesian & English) technical and business articles.
+- [Contact](https://grovelabs.id/contact): Project consultation, estimates, and direct contact channels.
+
+## Contact & Languages
+
+- Website: https://grovelabs.id
+- Email: contact@grovelabs.id
+- Location: Jakarta Selatan, Indonesia
+- Languages: Indonesian (id), English (en)

@@ -12,6 +12,8 @@ import {
   Palette,
   Bot,
   Headphones,
+  Calendar,
+  Clapperboard,
 } from 'lucide-react'
 import groveLogo from '@/assets/Logo_Grove-Tab.png'
 import UserAvatar from '@/components/ui/userAvatar'
@@ -21,6 +23,8 @@ import AITeamPanel from './AITeamPanel'
 import AIAgentDrawer from './AIAgentDrawer'
 import JitsiMeetingStage from './JitsiMeetingStage'
 import OfficeMusicPanel from './OfficeMusicPanel'
+import OfficeCalendarPanel from './OfficeCalendarPanel'
+import OfficeContentPanel from './OfficeContentPanel'
 import OfficeSidePanels from './hud/OfficeSidePanels'
 import OfficePopovers from './hud/OfficePopovers'
 import OfficeBottomDock from './hud/OfficeBottomDock'
@@ -95,10 +99,19 @@ export default function VirtualOfficeHUD({
   activeMeeting = null,
   onJoinMeeting,
   onLeaveMeeting,
+  contentItems = [],
+  isContentLoading = false,
+  contentSyncTick = 0,
+  onRefreshContent,
   children,
 }) {
-  // Left rail docked side panel: null | 'chat' | 'meetings' | 'people' | 'ai-team' | 'music' | 'office' | 'help' | 'customize'
+  // Left rail docked side panel: null | 'chat' | 'meetings' | 'people' | 'ai-team' | 'content' | 'music' | 'calendar' | 'office' | 'help' | 'customize'
   const [sidePanel, setSidePanel] = useState(null)
+  const [calendarFocusDate, setCalendarFocusDate] = useState(null)
+  const pendingContentCount = useMemo(
+    () => contentItems.filter((it) => it.status === 'pending_approval').length,
+    [contentItems]
+  )
   const musicPlayer = useOfficeMusicPlayer({ autoPause: Boolean(activeMeeting) })
   // Bottom notch upward popover: null | 'status' | 'emotes' | 'view'
   const [notchPopover, setNotchPopover] = useState(null)
@@ -220,7 +233,7 @@ export default function VirtualOfficeHUD({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col md:flex-row bg-[#111216] text-zinc-100 overflow-hidden select-none">
+    <div className="vo-dark-shell fixed inset-0 z-[100] flex flex-col md:flex-row bg-[#111216] text-zinc-100 overflow-hidden select-none">
       {/* 1. Left Vertical Icon Rail (Matches TinyFloor AppShell) */}
       <aside className="pointer-events-auto relative z-40 hidden md:flex w-[84px] shrink-0 flex-col items-center justify-between py-2.5 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {/* Top Brand + Primary Nav */}
@@ -341,39 +354,6 @@ export default function VirtualOfficeHUD({
               </span>
             </button>
 
-            {/* People */}
-            <button
-              type="button"
-              onClick={() => toggleSidePanel('people')}
-              className="group relative flex w-full flex-col items-center gap-1 outline-none cursor-pointer"
-            >
-              {sidePanel === 'people' && (
-                <motion.span
-                  layoutId="vo-rail-active"
-                  className="absolute left-0 top-2 h-7 w-[3px] rounded-r-full bg-white"
-                />
-              )}
-              <span
-                className={`relative flex size-11 items-center justify-center rounded-[13px] transition-colors group-active:scale-95 ${
-                  sidePanel === 'people'
-                    ? 'bg-white/12 text-white shadow-[0_1px_2px_rgba(0,0,0,0.22),0_0_0_1px_rgba(255,255,255,0.08)]'
-                    : 'text-zinc-400 group-hover:bg-white/[0.06] group-hover:text-zinc-100'
-                }`}
-              >
-                <Users className="w-[22px] h-[22px]" />
-                {users.length > 0 && (
-                  <span className="absolute right-1 top-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#111216]" />
-                )}
-              </span>
-              <span
-                className={`max-w-full truncate px-1 text-xs leading-none tracking-tight ${
-                  sidePanel === 'people' ? 'font-semibold text-white' : 'font-medium text-zinc-400 group-hover:text-zinc-100'
-                }`}
-              >
-                People
-              </span>
-            </button>
-
             {/* AI Team */}
             <button
               type="button"
@@ -404,6 +384,44 @@ export default function VirtualOfficeHUD({
                 }`}
               >
                 AI Team
+              </span>
+            </button>
+
+            {/* Content Hub (Nadia Planner -> Approval -> Sena Production) */}
+            <button
+              type="button"
+              onClick={() => toggleSidePanel('content')}
+              className="group relative flex w-full flex-col items-center gap-1 outline-none cursor-pointer"
+              title="Content Hub (Instagram, Threads, TikTok)"
+            >
+              {sidePanel === 'content' && (
+                <motion.span
+                  layoutId="vo-rail-active"
+                  className="absolute left-0 top-2 h-7 w-[3px] rounded-r-full bg-white"
+                />
+              )}
+              <span
+                className={`relative flex size-11 items-center justify-center rounded-[13px] transition-colors group-active:scale-95 ${
+                  sidePanel === 'content'
+                    ? 'bg-pink-500/20 text-pink-200 shadow-[0_1px_2px_rgba(0,0,0,0.22),0_0_0_1px_rgba(244,114,182,0.35)]'
+                    : 'text-zinc-400 group-hover:bg-white/[0.06] group-hover:text-zinc-100'
+                }`}
+              >
+                <Clapperboard className="w-[22px] h-[22px]" />
+                {pendingContentCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-[10px] font-bold text-zinc-950 flex items-center justify-center ring-2 ring-[#111216]">
+                    {pendingContentCount > 9 ? '9+' : pendingContentCount}
+                  </span>
+                )}
+              </span>
+              <span
+                className={`max-w-full truncate px-1 text-xs leading-none tracking-tight ${
+                  sidePanel === 'content'
+                    ? 'font-semibold text-white'
+                    : 'font-medium text-zinc-400 group-hover:text-zinc-100'
+                }`}
+              >
+                Content
               </span>
             </button>
 
@@ -446,6 +464,39 @@ export default function VirtualOfficeHUD({
                 Music
               </span>
             </button>
+
+            {/* Calendar */}
+            <button
+              type="button"
+              onClick={() => toggleSidePanel('calendar')}
+              className="group relative flex w-full flex-col items-center gap-1 outline-none cursor-pointer"
+              title="Team & Content Calendar"
+            >
+              {sidePanel === 'calendar' && (
+                <motion.span
+                  layoutId="vo-rail-active"
+                  className="absolute left-0 top-2 h-7 w-[3px] rounded-r-full bg-white"
+                />
+              )}
+              <span
+                className={`relative flex size-11 items-center justify-center rounded-[13px] transition-colors group-active:scale-95 ${
+                  sidePanel === 'calendar'
+                    ? 'bg-sky-500/20 text-sky-200 shadow-[0_1px_2px_rgba(0,0,0,0.22),0_0_0_1px_rgba(56,189,248,0.3)]'
+                    : 'text-zinc-400 group-hover:bg-white/[0.06] group-hover:text-zinc-100'
+                }`}
+              >
+                <Calendar className="w-[22px] h-[22px]" />
+              </span>
+              <span
+                className={`max-w-full truncate px-1 text-xs leading-none tracking-tight ${
+                  sidePanel === 'calendar'
+                    ? 'font-semibold text-white'
+                    : 'font-medium text-zinc-400 group-hover:text-zinc-100'
+                }`}
+              >
+                Calendar
+              </span>
+            </button>
           </div>
         </div>
 
@@ -464,21 +515,6 @@ export default function VirtualOfficeHUD({
             aria-label="Customize pixel avatar"
           >
             <Palette className="w-[22px] h-[22px]" />
-          </button>
-
-          {/* Controls Help */}
-          <button
-            type="button"
-            onClick={() => toggleSidePanel('help')}
-            className={`flex size-11 items-center justify-center rounded-[13px] transition-colors cursor-pointer active:scale-95 ${
-              sidePanel === 'help'
-                ? 'bg-white/12 text-white'
-                : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
-            }`}
-            title="Controls & Shortcuts"
-            aria-label="Controls and shortcuts"
-          >
-            <HelpCircle className="w-[22px] h-[22px]" />
           </button>
 
           {/* Day / Night Map Lighting Toggle */}
@@ -585,14 +621,25 @@ export default function VirtualOfficeHUD({
                         )
                         if (matched) onSelectAiAgent?.(matched)
                       }}
-                      className="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1a1c20]/92 hover:bg-violet-950/95 hover:ring-2 hover:ring-violet-400/70 text-white text-[11px] font-semibold tracking-tight shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-xs whitespace-nowrap cursor-pointer transition-all"
+                      className={`group pointer-events-auto inline-flex items-center rounded-full text-white text-[11px] font-semibold tracking-tight whitespace-nowrap cursor-pointer transition-all duration-150 ${
+                        showLiveNote
+                          ? 'gap-1.5 px-2.5 py-0.5 bg-[#1a1c20]/92 shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-xs hover:bg-violet-950/95 hover:ring-1 hover:ring-violet-400/60'
+                          : 'p-1 bg-transparent hover:gap-1.5 hover:px-2.5 hover:py-0.5 hover:bg-[#1a1c20]/92 hover:shadow-[0_2px_8px_rgba(0,0,0,0.35)] hover:backdrop-blur-xs'
+                      }`}
                       title={`Klik untuk membuka & memberi tugas ke ${u.name}`}
                     >
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${st.dotClass}`} />
-                      <span className="px-1 py-px rounded bg-violet-500/25 text-violet-200 border border-violet-400/30 text-[9px] font-bold leading-none">
-                        AI
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-[#111216]/75 shadow-sm ${st.dotClass}`}
+                      />
+                      <span
+                        className={
+                          showLiveNote
+                            ? 'inline'
+                            : 'hidden group-hover:inline'
+                        }
+                      >
+                        {u.name || u.username}
                       </span>
-                      <span>{u.name || u.username}</span>
                     </button>
                   ) : (
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1a1c20]/92 text-white text-[11px] font-semibold tracking-tight shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-xs whitespace-nowrap">
@@ -689,6 +736,44 @@ export default function VirtualOfficeHUD({
         {sidePanel === 'music' && (
           <OfficeMusicPanel
             player={musicPlayer}
+            onClose={() => setSidePanel(null)}
+            onInputFocusChange={onInputFocusChange}
+          />
+        )}
+
+        {sidePanel === 'content' && (
+          <OfficeContentPanel
+            items={contentItems}
+            isLoading={isContentLoading}
+            onRefresh={onRefreshContent}
+            onOpenNadia={() => {
+              const nadia = aiAgents.find(
+                (a) => a.id === 'ai-social-media-manager' || a.username === 'nadia'
+              )
+              if (nadia) onSelectAiAgent?.(nadia)
+              setSidePanel(null)
+            }}
+            onOpenSena={() => {
+              const sena = aiAgents.find(
+                (a) => a.id === 'ai-visual-video-producer' || a.username === 'sena'
+              )
+              if (sena) onSelectAiAgent?.(sena)
+              setSidePanel(null)
+            }}
+            onOpenCalendarDate={(dateStr) => {
+              setCalendarFocusDate(dateStr || null)
+              setSidePanel('calendar')
+            }}
+            onClose={() => setSidePanel(null)}
+            onInputFocusChange={onInputFocusChange}
+          />
+        )}
+
+        {sidePanel === 'calendar' && (
+          <OfficeCalendarPanel
+            initialDate={calendarFocusDate}
+            contentSyncTick={contentSyncTick}
+            onOpenContentPanel={() => setSidePanel('content')}
             onClose={() => setSidePanel(null)}
             onInputFocusChange={onInputFocusChange}
           />

@@ -11,12 +11,12 @@ import {
 
 export default function WebServicePage() {
   useServicePageShell({
-    titleId: 'Jasa Pembuatan Website Bisnis, Toko Online & Sistem Kantor | Grove',
-    titleEn: 'Business Websites, Online Stores & Office Systems | Grove',
+    titleId: 'Jasa Pembuatan & Redesign Website (Statis & CMS) | Grove',
+    titleEn: 'Web Development & Website Redesign (Static & CMS) | Grove',
     descriptionId:
-      'Layanan pembuatan website company profile, toko online otomatis, sistem operasional kantor, dan portal pelanggan yang mudah digunakan tim maupun pelanggan Anda.',
+      'Pilih paket landing page statis/CMS, company profile 2–5 halaman, website korporat 6–10 halaman, hingga redesign website lama yang cepat & ramah SEO bersama Grove.',
     descriptionEn:
-      'Professional company profile websites, automated online stores, office management dashboards, and customer portals built for everyday ease.',
+      'Choose static or CMS landing pages, 2–5 page company profiles, 6–10 page corporate websites, or full website redesign engineered for speed and SEO by Grove.',
     path: '/services/web-development',
     pillarId: 'web',
   })

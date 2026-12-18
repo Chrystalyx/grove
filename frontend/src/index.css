@@ -340,3 +340,43 @@
     print-color-adjust: exact !important;
   }
 }
+
+/* Dark slim scrollbars & native dark controls for Virtual Office and Dark Mode (Admin Sidebar, etc.) */
+.vo-dark-shell,
+.dark {
+  color-scheme: dark;
+}
+
+.vo-dark-shell *,
+.dark * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) #141519;
+}
+
+.vo-dark-shell *::-webkit-scrollbar,
+.dark *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.vo-dark-shell *::-webkit-scrollbar-track,
+.dark *::-webkit-scrollbar-track {
+  background: #141519;
+}
+
+.vo-dark-shell *::-webkit-scrollbar-thumb,
+.dark *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  border: 2px solid #141519;
+}
+
+.vo-dark-shell *::-webkit-scrollbar-thumb:hover,
+.dark *::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.vo-dark-shell *::-webkit-scrollbar-corner,
+.dark *::-webkit-scrollbar-corner {
+  background: #141519;
+}

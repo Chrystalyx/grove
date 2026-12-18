@@ -21,6 +21,7 @@ const SeoMetadata = require("./seoModel");
 const Project = require("./projectModel");
 const Blog = require("./blogModel");
 const { AiAgent, AiAgentTask } = require("./aiAgentModel");
+const ContentItem = require("./contentItemModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -270,4 +271,5 @@ module.exports = {
   Blog,
   AiAgent,
   AiAgentTask,
+  ContentItem,
 };

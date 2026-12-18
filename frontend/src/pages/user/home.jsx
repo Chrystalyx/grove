@@ -42,12 +42,12 @@ export default function HomePage() {
   )
 
   usePageSeo({
-    titleId: 'Jasa Pembuatan Website & Aplikasi Mobile | Software House | Grove',
-    titleEn: 'Web & Mobile App Development Studio | Custom Software | Grove',
+    titleId: 'Jasa Pembuatan & Redesign Website, Aplikasi Mobile | Grove',
+    titleEn: 'Web Development, Website Redesign & Mobile Apps | Grove',
     descriptionId:
-      'Grove adalah software house & studio rekayasa perangkat lunak untuk jasa pembuatan website, aplikasi mobile iOS & Android, platform SaaS, dan arsitektur cloud berkinerja tinggi.',
+      'Grove adalah software house spesialis jasa pembuatan website, redesign website lama menjadi lebih modern & cepat, aplikasi mobile iOS/Android, dan platform SaaS.',
     descriptionEn:
-      'Grove designs, builds, and scales high-performance web applications, native-quality iOS & Android mobile apps, SaaS platforms, and cloud architectures for ambitious companies.',
+      'Grove builds custom web applications, redesigns existing websites for speed and conversion, and develops iOS & Android mobile apps and SaaS platforms.',
     path: '/',
     schema: homeSchema,
   })

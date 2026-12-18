@@ -1,5 +1,9 @@
 const { Op } = require("sequelize");
 const { Blog } = require("../models");
+const {
+  ensureBlogTranslationsColumn,
+  syncBilingualTranslations,
+} = require("./ai/blogTranslationService");
 
 function slugify(text) {
   return String(text)
@@ -41,6 +45,7 @@ const blogService = {
     sort = "created_at",
     order = "DESC",
   } = {}) => {
+    await ensureBlogTranslationsColumn();
     const where = {};
 
     if (category && category !== "All Articles" && category !== "All") {
@@ -81,6 +86,7 @@ const blogService = {
   },
 
   "read-BlogDetail": async (slugOrId) => {
+    await ensureBlogTranslationsColumn();
     if (!slugOrId) {
       const error = new Error("Blog slug or ID is required");
       error.statusCode = 400;
@@ -168,6 +174,7 @@ const blogService = {
   },
 
   "update-Blog": async (id, payload) => {
+    await ensureBlogTranslationsColumn();
     const blog = await Blog.findByPk(id);
     if (!blog) {
       const error = new Error(`Article with ID '${id}' not found`);
@@ -175,8 +182,12 @@ const blogService = {
       throw error;
     }
 
-    if (payload.slug && payload.slug !== blog.slug) {
-      const slugCandidate = slugify(payload.slug);
+    const editLang = payload.editLang === "en" ? "en" : "id";
+    const updateData = { ...payload };
+    delete updateData.editLang;
+
+    if (updateData.slug && updateData.slug !== blog.slug) {
+      const slugCandidate = slugify(updateData.slug);
       const collision = await Blog.findOne({
         where: { slug: slugCandidate, id: { [Op.ne]: id } },
       });
@@ -185,14 +196,39 @@ const blogService = {
         error.statusCode = 409;
         throw error;
       }
-      payload.slug = slugCandidate;
+      updateData.slug = slugCandidate;
     }
 
-    if (payload.sections && (!payload.readTime || payload.readTime === blog.readTime)) {
-      payload.readTime = calculateReadTime(payload.sections, payload.summary || blog.summary);
+    const hasTextChanges =
+      updateData.title !== undefined ||
+      updateData.summary !== undefined ||
+      updateData.sections !== undefined;
+
+    if (hasTextChanges) {
+      const { translations } = await syncBilingualTranslations({
+        editLang,
+        baseBlog: blog,
+        changedFields: {
+          ...(updateData.title !== undefined ? { title: updateData.title } : {}),
+          ...(updateData.summary !== undefined ? { summary: updateData.summary } : {}),
+          ...(updateData.sections !== undefined ? { sections: updateData.sections } : {}),
+        },
+      });
+      updateData.translations = translations;
+      // Keep top-level columns always synced to Indonesian primary version
+      updateData.title = translations.id.title;
+      updateData.summary = translations.id.summary;
+      updateData.sections = translations.id.sections;
     }
 
-    await blog.update(payload);
+    if (updateData.sections && (!updateData.readTime || updateData.readTime === blog.readTime)) {
+      updateData.readTime = calculateReadTime(
+        updateData.sections,
+        updateData.summary || blog.summary
+      );
+    }
+
+    await blog.update(updateData);
     return blog;
   },
 

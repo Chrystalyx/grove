@@ -13,11 +13,6 @@ import {
   ProjectsFooterNav,
 } from '@/components/user/project/projectsDetails'
 import { Container, PillButton } from '@/components/user/shared'
-import {
-  DEFAULT_PROJECT_SLUG,
-  getAdjacentProjects,
-  getProjectBySlug,
-} from '@/data/projects'
 import UserLayout from '@/components/user/layouts/userLayouts'
 import { usePageSeo, SITE_URL } from '@/lib/seo'
 
@@ -47,7 +42,7 @@ function useProjectSlug() {
     }
   }, [])
 
-  return slug || DEFAULT_PROJECT_SLUG
+  return slug
 }
 
 function ProjectNotFound() {
@@ -73,18 +68,28 @@ function ProjectNotFound() {
 }
 
 export default function ProjectsDetailsPage() {
-  const slug = useProjectSlug()
-  const localProject = getProjectBySlug(slug)
+  const rawSlug = useProjectSlug()
 
-  const { data: apiData } = useApi(
+  const { data: listApiData } = useApi(
+    () => projectService.getProjects({ status: 'published' }),
+    { deps: [] }
+  )
+
+  const allProjects = useMemo(() => {
+    const list = listApiData?.data?.projects || listApiData?.projects
+    return Array.isArray(list) ? list : []
+  }, [listApiData])
+
+  const slug = rawSlug || allProjects[0]?.slug || ''
+
+  const { data: apiData, loading: apiLoading } = useApi(
     () => (slug ? projectService.getProjectBySlug(slug) : null),
     { deps: [slug] }
   )
 
   const project = useMemo(() => {
-    // Live database is authoritative single source of truth
     const p = apiData?.data || apiData
-    if (!p || !p.title) return localProject || null
+    if (!p || !p.title) return null
     return {
       order: p.orderIndex || 1,
       slug: p.slug,
@@ -98,25 +103,34 @@ export default function ProjectsDetailsPage() {
         client: p.client || 'Enterprise Partner',
       },
       images: [
-        p.coverImage || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1800',
+        p.coverImage || '/hero-building.png',
         ...(Array.isArray(p.galleryImages) ? p.galleryImages : []),
       ],
       about: {
-        challenge: p.challenge || 'Client required modernized cloud infrastructure.',
+        challenge: p.challenge || 'Client required a modernized, high-performance digital platform.',
         solution: p.solution || 'Grove delivered a scalable high-performance architecture.',
         process: Array.isArray(p.process) && p.process.length > 0 ? p.process : ['Discovery', 'Architecture', 'Build', 'Deployment'],
         features: Array.isArray(p.features) && p.features.length > 0 ? p.features : ['Realtime telemetry', 'Automated workflows'],
       },
       gallery: Array.isArray(p.galleryImages) && p.galleryImages.length >= 2
         ? p.galleryImages.slice(0, 2)
-        : [
-            p.coverImage || 'https://images.unsplash.com/photo-1555421689-d68471e189f2?w=1200',
-            'https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200',
-          ],
+        : p.coverImage
+          ? [p.coverImage]
+          : [],
       results: Array.isArray(p.results) ? p.results : [],
-      tags: Array.isArray(p.tags) && p.tags.length > 0 ? p.tags : ['Engineering', 'Design'],
+      tags: Array.isArray(p.tags) ? p.tags : [],
     }
-  }, [localProject, apiData])
+  }, [apiData])
+
+  const adjacentProjects = useMemo(() => {
+    if (!project?.slug || allProjects.length === 0) return { prev: null, next: null }
+    const idx = allProjects.findIndex((item) => item.slug === project.slug)
+    if (idx === -1) return { prev: null, next: null }
+    return {
+      prev: idx > 0 ? allProjects[idx - 1] : null,
+      next: idx < allProjects.length - 1 ? allProjects[idx + 1] : null,
+    }
+  }, [project, allProjects])
 
   const projectSchema = useMemo(() => {
     if (!project) return null
@@ -233,11 +247,15 @@ export default function ProjectsDetailsPage() {
               <ProjectsMedia title={project.title} images={project.gallery} />
               <ProjectsResults results={project.results} />
               <ProjectsFooterNav
-                tags={project.tags}
-                {...getAdjacentProjects(project.slug)}
+                prev={adjacentProjects.prev}
+                next={adjacentProjects.next}
               />
             </Container>
           </div>
+        ) : apiLoading ? (
+          <Container className="max-w-7xl px-4 sm:px-8 lg:px-10 py-24 text-center text-forest/60">
+            Loading project...
+          </Container>
         ) : (
           <Container className="max-w-7xl px-4 sm:px-8 lg:px-10">
             <ProjectNotFound />

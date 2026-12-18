@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export const SITE_URL = 'https://grove.co.id'
+export const SITE_URL = 'https://grovelabs.id'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/hero-building.png`
 
 function upsertMeta(selector, attributes) {
@@ -47,7 +47,7 @@ function upsertJsonLd(id, schemaObject) {
 }
 
 /**
- * Normalizes a route path for canonical & hreflang URLs on https://grove.co.id
+ * Normalizes a route path for canonical & hreflang URLs on https://grovelabs.id
  */
 export function buildCanonicalUrl(path = '/') {
   const cleanPath = !path || path === '/' ? '/' : `/${String(path).replace(/^[/#]+/, '')}`
@@ -55,7 +55,7 @@ export function buildCanonicalUrl(path = '/') {
 }
 
 /**
- * Declarative SEO hook for bilingual (ID & EN) pages on https://grove.co.id
+ * Declarative SEO hook for bilingual (ID & EN) pages on https://grovelabs.id
  *
  * @param {Object} options
  * @param {string} options.title - Localized or explicit page title
@@ -92,15 +92,15 @@ export function usePageSeo({
       (isId ? titleId : titleEn) ||
       title ||
       (isId
-        ? 'Jasa Pembuatan Website & Aplikasi Mobile | Grove'
-        : 'Web & Mobile App Development Studio | Grove')
+        ? 'Jasa Pembuatan & Redesign Website, Aplikasi Mobile | Grove'
+        : 'Web Development, Website Redesign & Mobile App Studio | Grove')
 
     const resolvedDescription =
       (isId ? descriptionId : descriptionEn) ||
       description ||
       (isId
-        ? 'Grove adalah software house & studio rekayasa perangkat lunak terkemuka untuk jasa pembuatan website, aplikasi mobile iOS/Android, SaaS, dan arsitektur cloud.'
-        : 'Grove is a full-cycle software engineering studio specializing in custom web development, native-quality iOS & Android mobile apps, SaaS platforms, and cloud architecture.')
+        ? 'Grove adalah software house & studio digital untuk jasa pembuatan website, redesign website modern, aplikasi mobile iOS/Android, dan platform SaaS berkinerja tinggi.'
+        : 'Grove is a software engineering studio specializing in custom web development, website redesign & modernization, iOS & Android mobile apps, and SaaS platforms.')
 
     const canonicalUrl = buildCanonicalUrl(path)
     const absoluteImage = image?.startsWith('http')
@@ -130,9 +130,10 @@ export function usePageSeo({
     })
 
     // 4. Canonical & Reciprocal Hreflang Links
-    const idHref = `${canonicalUrl}?lang=id`
+    const idHref = canonicalUrl
     const enHref = `${canonicalUrl}?lang=en`
-    upsertLink('canonical-link', 'canonical', canonicalUrl)
+    const activeCanonical = isId ? idHref : enHref
+    upsertLink('canonical-link', 'canonical', activeCanonical)
     upsertLink('hreflang-id', 'alternate', idHref, { hreflang: 'id' })
     upsertLink('hreflang-en', 'alternate', enHref, { hreflang: 'en' })
     upsertLink('hreflang-x-default', 'alternate', canonicalUrl, { hreflang: 'x-default' })

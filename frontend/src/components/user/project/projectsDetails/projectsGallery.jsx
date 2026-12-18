@@ -22,7 +22,7 @@ function InfoCard({ info = {} }) {
 
   return (
     <div className="absolute bottom-0 z-20 w-full px-4 sm:px-0 sm:w-auto sm:right-16 md:right-24 lg:right-28 pointer-events-auto">
-      <dl className="rounded-t-xl sm:rounded-t-2xl bg-white/95 backdrop-blur-md p-6 shadow-2xl ring-1 ring-forest/10 sm:px-8 sm:py-9 sm:min-w-[340px] md:min-w-[380px] space-y-3 sm:space-y-4">
+      <dl className="rounded-t-xl sm:rounded-t-2xl bg-[#FDFDFD] p-6 shadow-2xl ring-1 ring-forest/10 sm:px-8 sm:py-9 sm:min-w-[340px] md:min-w-[380px] space-y-3 sm:space-y-4">
         {rows.map(({ key, label, value }) => (
           <div
             key={key}
