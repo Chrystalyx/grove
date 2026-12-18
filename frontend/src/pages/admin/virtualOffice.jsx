@@ -15,7 +15,7 @@ import PhaserOfficeCanvas from '@/components/admin/virtualOffice/PhaserOfficeCan
 import VirtualOfficeHUD from '@/components/admin/virtualOffice/VirtualOfficeHUD'
 import { OFFICE_ZONES } from '@/components/admin/virtualOffice/officeMapConfig'
 import useVirtualOfficeSocket from '@/hooks/useVirtualOfficeSocket'
-import { virtualOfficeAiService } from '@/services'
+import { virtualOfficeAiService, contentService } from '@/services'
 
 const PREVIEW_AI_EMPLOYEES = [
   {
@@ -24,12 +24,12 @@ const PREVIEW_AI_EMPLOYEES = [
     username: 'nadia',
     roleTitle: 'Social Media Manager',
     department: 'Marketing',
-    platforms: ['Instagram', 'LinkedIn', 'TikTok'],
+    platforms: ['Instagram', 'Threads', 'TikTok'],
     routerModel: 'auto',
     autonomyMode: 'reactive',
     homeDeskId: 'desk-b1',
-    systemPrompt: 'Social Media Manager mengelola konten Instagram, LinkedIn, dan TikTok.',
-    allowedTools: ['blogs.list', 'blogs.create_draft', 'tasks.list', 'tasks.create'],
+    systemPrompt: 'Social Media Manager mengelola Content Planner Instagram, Threads, dan TikTok.',
+    allowedTools: ['content.create_plan', 'content.list', 'blogs.list', 'tasks.list', 'calendar.list'],
     installedSkills: ['social', 'content-strategy', 'short-form-video-script'],
     appearance: {
       skinHex: 0xfde4cf,
@@ -372,6 +372,46 @@ function FullscreenOfficeSession({ authUser, onExit }) {
     sceneRef.current?.focusOnUser(`ai:${agent.id}`)
   }, [])
 
+  const [contentItems, setContentItems] = useState([])
+  const [isContentLoading, setIsContentLoading] = useState(false)
+  const [contentSyncTick, setContentSyncTick] = useState(0)
+
+  const loadContentItems = useCallback(async () => {
+    if (!localStorage.getItem('grove_token')) return
+    setIsContentLoading(true)
+    try {
+      const res = await contentService.list()
+      const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []
+      setContentItems(list)
+    } catch {
+      // ignore offline preview error
+    } finally {
+      setIsContentLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadContentItems()
+  }, [loadContentItems])
+
+  const handleContentUpdated = useCallback(
+    (payload) => {
+      setContentSyncTick((t) => t + 1)
+      loadContentItems()
+      if (payload?.action === 'plan_created') {
+        const count = Array.isArray(payload.items) ? payload.items.length : 1
+        toast.info(
+          'Content Planner Baru dari Nadia',
+          `${count} rencana konten menunggu Approval Anda di menu Content.`
+        )
+      } else if (payload?.action === 'ready') {
+        const title = payload?.items?.[0]?.title || 'Konten baru'
+        toast.success('Sena Selesai Produksi', `"${title}" siap diposting di menu Content!`)
+      }
+    },
+    [loadContentItems, toast]
+  )
+
   const {
     connectionStatus,
     connectionError,
@@ -397,6 +437,7 @@ function FullscreenOfficeSession({ authUser, onExit }) {
     sceneRef,
     onPingReceived: handlePingReceived,
     onAiTaskUpdated: handleAiTaskUpdated,
+    onContentUpdated: handleContentUpdated,
   })
 
   const handleOpenAiDrawer = useCallback(
@@ -645,6 +686,10 @@ function FullscreenOfficeSession({ authUser, onExit }) {
       activeMeeting={activeMeeting}
       onJoinMeeting={handleJoinMeeting}
       onLeaveMeeting={handleLeaveMeeting}
+      contentItems={contentItems}
+      isContentLoading={isContentLoading}
+      contentSyncTick={contentSyncTick}
+      onRefreshContent={loadContentItems}
     >
       <PhaserOfficeCanvas
         isDark={isMapDark}

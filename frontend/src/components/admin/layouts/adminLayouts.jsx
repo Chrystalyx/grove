@@ -88,6 +88,9 @@ function resolveAdminMenuFromLocation() {
 function syncAdminUrl(menuId, { replace = false } = {}) {
   const targetPath = `/admin/${normalizeMenuId(menuId)}`
   const search = window.location.search || ''
+  if (replace && window.location.pathname.startsWith(`${targetPath}/`) && !window.location.hash) {
+    return
+  }
   if (window.location.pathname !== targetPath || window.location.hash) {
     const method = replace ? 'replaceState' : 'pushState'
     window.history[method]({ adminMenu: menuId }, '', `${targetPath}${search}`)

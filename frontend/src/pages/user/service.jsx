@@ -10,12 +10,12 @@ import {
 
 export default function ServicePage() {
   useServicePageShell({
-    titleId: 'Katalog Layanan Website Bisnis & Aplikasi HP | Grove',
-    titleEn: 'Service Catalog: Business Websites & Mobile Apps | Grove',
+    titleId: 'Layanan Pembuatan & Redesign Website, Aplikasi HP | Grove',
+    titleEn: 'Web Development, Website Redesign & Mobile Apps | Grove',
     descriptionId:
-      'Pilih layanan pembuatan website profil bisnis, toko online otomatis, sistem kerja kantor, serta aplikasi HP Android & iPhone yang siap pakai bersama Grove.',
+      'Jelajahi 6 paket website (landing page, company profile 2–5 halaman, korporat 6–10 halaman statis/CMS & redesign) serta 6 solusi aplikasi Android & iOS dari Grove.',
     descriptionEn:
-      'Choose done-for-you business websites, automated online stores, office management systems, and ready-to-use Android & iPhone mobile apps with Grove.',
+      'Explore 6 website packages (static/CMS landing pages, 2–5 page company profiles, 6–10 page corporate sites & redesigns) plus 6 Android & iOS app solutions by Grove.',
     path: '/services',
   })
 

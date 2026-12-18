@@ -9,9 +9,21 @@ import {
   Wrench,
   Clock,
   Puzzle,
+  Download,
+  ExternalLink,
 } from 'lucide-react'
 import { ChatComposer } from '@/components/ui/chat-composer'
 import { STATUS_META } from './officeMapConfig'
+
+const BACKEND_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api')
+  .replace(/\/api\/?$/, '')
+  .replace(/\/+$/, '')
+
+function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return ''
+  if (url.startsWith('/uploads')) return `${BACKEND_ORIGIN}${url}`
+  return url
+}
 
 export default function AIAgentDrawer({
   agent,
@@ -120,10 +132,16 @@ export default function AIAgentDrawer({
 
   const quickPrompts = useMemo(() => {
     const role = (agent?.roleTitle || '').toLowerCase()
+    if (role.includes('visual') || role.includes('video')) {
+      return [
+        'Buatkan gambar feed Instagram 4:5 bertema kantor virtual futuristik yang hangat untuk Grove.',
+        'Buatkan video pendek 9:16 berdurasi 5 detik untuk TikTok/Reels promosi fitur AI Team Grove.',
+      ]
+    }
     if (role.includes('social')) {
       return [
-        'Buatkan 3 ide konten singkat untuk Instagram, LinkedIn, dan TikTok tentang Virtual Office Grove.',
-        'Cek daftar blog Grove lalu buatkan 1 ide caption promosi di 3 platform.',
+        'Buatkan Content Planner 3 hari ke depan untuk Instagram, Threads, dan TikTok tentang fitur AI Team & Virtual Office Grove, lalu simpan ke menu Content.',
+        'Cek daftar blog Grove lalu buatkan Content Planner (Instagram, Threads, TikTok) untuk mempromosikannya.',
       ]
     }
     if (role.includes('project')) {
@@ -133,7 +151,10 @@ export default function AIAgentDrawer({
       ]
     }
     if (role.includes('seo') || role.includes('content')) {
-      return ['Cek daftar artikel blog & metadata SEO di Grove lalu beri 3 saran optimasi.']
+      return [
+        'Riset tren bisnis digital terbaru di internet, buat cover image, lalu tulis draft artikel lengkap (bold, quote, link sumber valid) untuk pengusaha tentang pentingnya website & sistem terintegrasi ke /admin/blog.',
+        'Buat draft artikel edukasi "Apa itu SEO & AI Search untuk Pengusaha" lengkap dengan cover image dan referensi valid ke /admin/blog.',
+      ]
     }
     if (role.includes('finance')) {
       return ['Rangkum kondisi cash flow (pemasukan vs pengeluaran) dan invoice yang masih pending.']
@@ -301,8 +322,69 @@ export default function AIAgentDrawer({
           renderMessageExtra={(msg) => {
             const task = msg.task
             if (!task) return null
+            const generatedMedia = Array.isArray(task.toolLogs)
+              ? task.toolLogs
+                  .map((log) => log?.output)
+                  .filter((out) => out && out.ok && out.localUrl && (out.mediaType === 'image' || out.mediaType === 'video'))
+              : []
             return (
               <div className="mt-1.5 w-full max-w-[88%] space-y-1.5">
+                {generatedMedia.length > 0 && (
+                  <div className="space-y-2">
+                    {generatedMedia.map((media, idx) => {
+                      const src = resolveMediaUrl(media.localUrl)
+                      return (
+                        <div
+                          key={`${task.id}-media-${idx}`}
+                          className="rounded-xl overflow-hidden bg-black/40 border border-white/10"
+                        >
+                          {media.mediaType === 'image' ? (
+                            <a href={src} target="_blank" rel="noreferrer" className="block">
+                              <img
+                                src={src}
+                                alt={media.prompt || 'Generated AI visual'}
+                                className="w-full max-h-[320px] object-cover hover:opacity-95 transition-opacity"
+                              />
+                            </a>
+                          ) : (
+                            <video
+                              src={src}
+                              controls
+                              playsInline
+                              className="w-full max-h-[340px] bg-black"
+                            />
+                          )}
+                          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[10px] text-zinc-400 bg-white/[0.03]">
+                            <span className="truncate font-mono">
+                              {media.model || media.mediaType}
+                              {media.aspectRatio ? ` · ${media.aspectRatio}` : ''}
+                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <a
+                                href={src}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-zinc-300 hover:text-white"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                <span>Buka</span>
+                              </a>
+                              <a
+                                href={src}
+                                download
+                                className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200"
+                              >
+                                <Download className="w-3 h-3" />
+                                <span>Unduh</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+
                 {task.status === 'waiting_approval' && task.pendingAction && (
                   <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-2">
                     <p className="text-[11px] font-semibold text-amber-200 flex items-center gap-1.5">

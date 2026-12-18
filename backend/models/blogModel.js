@@ -59,6 +59,11 @@ const Blog = db.define(
       allowNull: true,
       defaultValue: [],
     },
+    translations: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: {},
+    },
     status: {
       type: DataTypes.ENUM("published", "draft"),
       allowNull: false,

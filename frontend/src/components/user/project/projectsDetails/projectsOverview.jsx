@@ -38,7 +38,7 @@ export default function ProjectOverview({ about = {} }) {
             {t('projectPage.solution', 'Our Solution:')}
           </h3>
           <p className="max-w-xl text-base leading-[1.7] text-forest/75 md:text-lg">
-            {about.solution || 'Grove delivered a scalable high-performance architecture with modern reactive interfaces and automated cloud pipelines.'}
+            {about.solution || 'Grove delivered a scalable high-performance architecture with modern reactive interfaces and streamlined deployment workflows.'}
           </p>
         </div>
       </div>

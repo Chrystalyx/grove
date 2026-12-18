@@ -129,7 +129,7 @@ function InlineEditableField({
         <div
           onClick={handleStartEdit}
           title="Click to edit inline"
-          className={`cursor-pointer rounded-xl p-1 -m-1 transition-colors hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 hover:ring-1 hover:ring-emerald-400/30 ${displayClassName}`}
+          className={`cursor-pointer rounded-xl p-1 -m-1 transition-colors hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 hover:ring-1 hover:ring-emerald-400/30 break-words [overflow-wrap:anywhere] whitespace-pre-wrap ${displayClassName}`}
         >
           {value ? (
             <span>{value}</span>
@@ -154,10 +154,22 @@ export default function BlogAdminDetails({
   const fileInputRef = useRef(null)
   const [isUploading, setIsUploading] = useState(false)
   const [editingSectionIndex, setEditingSectionIndex] = useState(null)
+  const [editLang, setEditLang] = useState('id') // 'id' | 'en' (auto-syncs opposite language on Save)
 
   if (!blog) return null
 
-  const sections = Array.isArray(blog.sections) ? blog.sections : []
+  const localized = blog.translations?.[editLang] || null
+  const displayTitle = localized?.title || blog.title
+  const displaySummary = localized?.summary || blog.summary
+  const sections =
+    Array.isArray(localized?.sections) && localized.sections.length > 0
+      ? localized.sections
+      : Array.isArray(blog.sections)
+        ? blog.sections
+        : []
+
+  const saveLocalized = (partialPayload) =>
+    onUpdateBlog({ ...partialPayload, editLang })
 
   const formattedDate = blog.createdAt
     ? new Date(blog.createdAt).toLocaleDateString('en-US', {
@@ -210,20 +222,20 @@ export default function BlogAdminDetails({
     }
 
     const updated = [...sections, newBlock]
-    await onUpdateBlog({ sections: updated })
+    await saveLocalized({ sections: updated })
     setEditingSectionIndex(updated.length - 1)
   }
 
   const handleUpdateSectionContent = async (index, field, value) => {
     const updated = [...sections]
     updated[index] = { ...updated[index], [field]: value }
-    await onUpdateBlog({ sections: updated })
+    await saveLocalized({ sections: updated })
   }
 
   const handleRemoveSection = async (index) => {
     if (!window.confirm('Delete this section block?')) return
     const updated = sections.filter((_, i) => i !== index)
-    await onUpdateBlog({ sections: updated })
+    await saveLocalized({ sections: updated })
     if (editingSectionIndex === index) setEditingSectionIndex(null)
   }
 
@@ -234,7 +246,7 @@ export default function BlogAdminDetails({
     const temp = updated[index]
     updated[index] = updated[targetIndex]
     updated[targetIndex] = temp
-    await onUpdateBlog({ sections: updated })
+    await saveLocalized({ sections: updated })
     if (editingSectionIndex === index) setEditingSectionIndex(targetIndex)
   }
 
@@ -279,6 +291,27 @@ export default function BlogAdminDetails({
             >
               {blog.status === 'published' ? '● Live Published' : '○ Draft Mode'}
             </button>
+
+            {/* Bilingual Language Switcher (Auto-Sync ID <-> EN on Save) */}
+            <div
+              className="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700"
+              title="Edit ID otomatis menyinkronkan EN, begitu juga sebaliknya"
+            >
+              {['id', 'en'].map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setEditLang(lang)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                    editLang === lang
+                      ? 'bg-emerald-600 text-white shadow-2xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  {lang}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -286,7 +319,7 @@ export default function BlogAdminDetails({
         <div className="flex items-center gap-2.5">
           {blog.slug && (
             <a
-              href={`#blog - ${blog.title}`}
+              href={`/blog/${encodeURIComponent(blog.slug)}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 rounded-xl transition-colors cursor-pointer shadow-2xs"
@@ -316,19 +349,6 @@ export default function BlogAdminDetails({
             <span>Delete</span>
           </button>
         </div>
-      </div>
-
-      {/* Helper Banner */}
-      <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-zinc-900 text-white dark:bg-zinc-800 border border-zinc-800 shadow-xs">
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-medium">
-            Live Inline Editing Active — Click on any title, summary, author details, or section blocks to edit directly in-place.
-          </span>
-        </div>
-        <span className="text-[11px] font-mono text-zinc-400">
-          Slug: #{blog.slug}
-        </span>
       </div>
 
       {/* Main Real Article Presentation Canvas */}
@@ -364,53 +384,22 @@ export default function BlogAdminDetails({
 
           {/* Title */}
           <InlineEditableField
-            label="Article Title"
-            value={blog.title}
-            onSave={(val) => onUpdateBlog({ title: val })}
+            label={`Article Title (${editLang.toUpperCase()} · Auto-Sync)`}
+            value={displayTitle}
+            onSave={(val) => saveLocalized({ title: val })}
             type="text"
             displayClassName="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-tight"
           />
 
           {/* Summary */}
           <InlineEditableField
-            label="Executive Summary"
-            value={blog.summary}
-            onSave={(val) => onUpdateBlog({ summary: val })}
+            label={`Executive Summary (${editLang.toUpperCase()} · Auto-Sync)`}
+            value={displaySummary}
+            onSave={(val) => saveLocalized({ summary: val })}
             type="textarea"
             rows={2}
             displayClassName="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed italic"
           />
-
-          {/* Author Card Info */}
-          <div className="flex items-center gap-4 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-            {blog.authorAvatar ? (
-              <img
-                src={blog.authorAvatar}
-                alt=""
-                className="w-11 h-11 rounded-full object-cover border border-zinc-200 dark:border-zinc-700"
-              />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-zinc-100 dark:bg-zinc-800 grid place-items-center text-zinc-500">
-                <User className="w-5 h-5" />
-              </div>
-            )}
-            <div className="space-y-0.5">
-              <InlineEditableField
-                label=""
-                value={blog.authorName}
-                onSave={(val) => onUpdateBlog({ authorName: val })}
-                type="text"
-                displayClassName="text-sm font-bold text-zinc-900 dark:text-zinc-100"
-              />
-              <InlineEditableField
-                label=""
-                value={blog.authorRole}
-                onSave={(val) => onUpdateBlog({ authorRole: val })}
-                type="text"
-                displayClassName="text-xs text-zinc-500 dark:text-zinc-400"
-              />
-            </div>
-          </div>
         </div>
 
         {/* Hero Cover Image */}
@@ -492,7 +481,7 @@ export default function BlogAdminDetails({
               return (
                 <div
                   key={idx}
-                  className={`group/sec relative p-4 rounded-2xl border transition-all ${
+                  className={`group/sec relative p-4 rounded-2xl border transition-all min-w-0 overflow-hidden ${
                     isSelected
                       ? 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/10 shadow-xs'
                       : 'border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700'

@@ -16,14 +16,14 @@ const smoothEase = [0.25, 0.1, 0.25, 1]
 const CONTACT_LINKS = [
   {
     icon: Mail,
-    label: "contact@grove.co.id",
-    href: "mailto:contact@grove.co.id",
+    label: "contact@grovelabs.id",
+    href: "mailto:contact@grovelabs.id",
   },
   { icon: Phone, label: "+62 858-6584-0194", href: "tel:+6285865840194" },
   {
     icon: Headphones,
-    label: "support@grove.co.id",
-    href: "mailto:support@grove.co.id",
+    label: "support@grovelabs.id",
+    href: "mailto:support@grovelabs.id",
   },
 ]
 

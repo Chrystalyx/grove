@@ -347,10 +347,10 @@ export default function LegalViewer({
                   rectification, or security reports.
                 </p>
                 <a
-                  href="mailto:dpo@grove.co.id"
+                  href="mailto:dpo@grovelabs.id"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
                 >
-                  <span>dpo@grove.co.id</span>
+                  <span>dpo@grovelabs.id</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

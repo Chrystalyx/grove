@@ -14,7 +14,7 @@ const {
 } = require("../../socket/socketServer");
 const { summonAgentToSeat, releaseAgentFromBusy } = require("./officeLifeSim");
 
-const MAX_TOOL_STEPS = 5;
+const MAX_TOOL_STEPS = 8;
 const runningAgentIds = new Set();
 const taskEventListeners = new Set();
 const taskSourceMeta = new Map();

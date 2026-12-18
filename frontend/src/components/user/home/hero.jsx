@@ -224,7 +224,7 @@ export default function Hero() {
             {/* Center: Clean URL Pill */}
             <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 sm:px-4 py-1 text-[11px] sm:text-xs font-medium text-zinc-300">
               <span className="size-1.5 rounded-full bg-lime-400 animate-pulse" />
-              <span className="font-user-body text-zinc-200">grove.co.id</span>
+              <span className="font-user-body text-zinc-200">grovelabs.id</span>
             </div>
 
             {/* Right: Spacer to balance window controls */}

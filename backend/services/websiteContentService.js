@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const { db, WebsiteContent, SeoMetadata } = require("../models");
 const { seoHelper } = require("../helpers");
+const { syncFaqBilingualTranslations } = require("./ai/faqTranslationService");
 
 const websiteContentService = {
   "read-WebsiteContent": async (sectionKey = null) => {
@@ -40,9 +41,52 @@ const websiteContentService = {
       throw error;
     }
 
+    // Auto-translate FAQ items before opening the DB transaction so LLM calls don't hold locks
+    const processedItems = await Promise.all(
+      items.map(async (item) => {
+        if (
+          item?.sectionKey === "content-faq" &&
+          item?.fieldKey === "faq_items" &&
+          item?.fieldValue !== undefined
+        ) {
+          try {
+            const nextFaqs = JSON.parse(String(item.fieldValue));
+            if (Array.isArray(nextFaqs)) {
+              const existingRecord = await WebsiteContent.findOne({
+                where: { sectionKey: "content-faq", fieldKey: "faq_items" },
+              });
+              let prevFaqs = [];
+              if (existingRecord?.fieldValue) {
+                try {
+                  const parsedPrev = JSON.parse(existingRecord.fieldValue);
+                  if (Array.isArray(parsedPrev)) prevFaqs = parsedPrev;
+                } catch {
+                  prevFaqs = [];
+                }
+              }
+
+              const { faqs: syncedFaqs } = await syncFaqBilingualTranslations({
+                editLang: item.editLang === "en" ? "en" : "id",
+                nextFaqs,
+                prevFaqs,
+              });
+
+              return {
+                ...item,
+                fieldValue: JSON.stringify(syncedFaqs),
+              };
+            }
+          } catch {
+            // Fall back to saving raw fieldValue if JSON parsing fails
+          }
+        }
+        return item;
+      })
+    );
+
     const t = await db.transaction();
     try {
-      for (const item of items) {
+      for (const item of processedItems) {
         if (!item.sectionKey || !item.fieldKey || item.fieldValue === undefined) {
           continue;
         }

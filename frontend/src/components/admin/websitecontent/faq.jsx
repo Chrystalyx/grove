@@ -26,7 +26,7 @@ export const BASE_INITIAL_FAQS = [
   {
     id: 'faq-1',
     q: 'What services does Grove offer?',
-    a: 'We cover the full product lifecycle: web and mobile development, UI/UX design, cloud and DevOps, AI and automation, cybersecurity, data analytics and IT consulting. You can engage us for a single capability or a complete end-to-end build.',
+    a: 'We cover the full digital product lifecycle: custom web development, existing website redesign & modernization, mobile app development (iOS & Android), UI/UX design, AI & automation, and ongoing maintenance. You can engage us for a single capability or a complete end-to-end build.',
   },
   {
     id: 'faq-2',
@@ -63,6 +63,7 @@ export default function FaqContent() {
   const [draftQ, setDraftQ] = useState('')
   const [draftA, setDraftA] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editLang, setEditLang] = useState('id') // 'id' | 'en' (auto-syncs opposite language on Save)
 
   // Fetch live FAQ data from CMS database
   const { data: apiData, loading, error, refetch } = useApi(
@@ -103,11 +104,12 @@ export default function FaqContent() {
           fieldLabel: 'Frequently Asked Questions List',
           fieldType: 'image_url', // using LONGTEXT for JSON payload
           fieldValue: JSON.stringify(updatedList),
+          editLang,
         },
       ]
 
       await websiteContentService.updateContent(items)
-      toast.success('Saved', 'FAQ list updated in database.')
+      toast.success('Saved', 'FAQ list updated & auto-translated.')
       refetch()
     } catch (err) {
       toast.error?.(err?.response?.data?.message || 'Failed to update FAQ list')
@@ -142,9 +144,10 @@ export default function FaqContent() {
 
   // Start editing FAQ item
   const handleStartEdit = (item) => {
+    const localized = item.translations?.[editLang]
     setEditingFaqId(item.id)
-    setDraftQ(item.q)
-    setDraftA(item.a)
+    setDraftQ(localized?.q || item.q)
+    setDraftA(localized?.a || item.a)
   }
 
   // Save inline edit
@@ -158,9 +161,20 @@ export default function FaqContent() {
       return
     }
 
-    const updated = faqs.map((f) =>
-      f.id === id ? { ...f, q: draftQ.trim(), a: draftA.trim() } : f
-    )
+    const updated = faqs.map((f) => {
+      if (f.id !== id) return f
+      const nextQ = draftQ.trim()
+      const nextA = draftA.trim()
+      return {
+        ...f,
+        q: nextQ,
+        a: nextA,
+        translations: {
+          ...(f.translations || {}),
+          [editLang]: { q: nextQ, a: nextA },
+        },
+      }
+    })
     setFaqs(updated)
     setEditingFaqId(null)
     persistFaqs(updated)
@@ -191,6 +205,27 @@ export default function FaqContent() {
         </div>
 
         <div className="flex items-center gap-3 self-start sm:self-auto">
+          {/* Bilingual Language Switcher (Auto-Sync ID <-> EN on Save) */}
+          <div
+            className="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700"
+            title="Edit ID otomatis menyinkronkan EN, begitu juga sebaliknya"
+          >
+            {['id', 'en'].map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setEditLang(lang)}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                  editLang === lang
+                    ? 'bg-emerald-600 text-white shadow-2xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={handleAddFaq}
@@ -255,6 +290,9 @@ export default function FaqContent() {
         <div className="space-y-4">
           {faqs.map((faq, index) => {
             const isEditing = editingFaqId === faq.id
+            const localized = faq.translations?.[editLang]
+            const displayQ = localized?.q || faq.q
+            const displayA = localized?.a || faq.a
 
             return (
               /* Outer Grey Container Box (Mirrors ClientBrand & Project Cards) */
@@ -309,7 +347,7 @@ export default function FaqContent() {
                     <div className="space-y-4 animate-in fade-in duration-150">
                       <div className="space-y-1.5">
                         <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                          Question
+                          Question ({editLang.toUpperCase()} · Auto-Sync)
                         </label>
                         <input
                           type="text"
@@ -323,7 +361,7 @@ export default function FaqContent() {
 
                       <div className="space-y-1.5">
                         <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                          Answer Content
+                          Answer Content ({editLang.toUpperCase()} · Auto-Sync)
                         </label>
                         <textarea
                           rows={3}
@@ -338,9 +376,10 @@ export default function FaqContent() {
                         <button
                           type="button"
                           onClick={() => handleSaveEdit(faq.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-xs cursor-pointer"
+                          disabled={isSubmitting}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 rounded-lg shadow-xs cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                           <span>Save Changes</span>
                         </button>
                         <button
@@ -361,13 +400,13 @@ export default function FaqContent() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                          {faq.q}
+                          {displayQ}
                         </h3>
                         <Edit2 className="w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-0.5" />
                       </div>
 
                       <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                        {faq.a}
+                        {displayA}
                       </p>
                     </div>
                   )}

@@ -10,16 +10,31 @@ import BlogDetailsTable from "./blogDetailsTable"
  * Renders the body content of an article including headings, paragraphs,
  * lists, quotes, code snippets, tables, and images with captions.
  */
-/** Parses inline markdown bold formatting (**text**) into semantic strong elements */
+/** Parses inline markdown links [label](https://...) and bold (**text**) safely */
 function renderFormattedText(text) {
   if (!text || typeof text !== "string") return text
-  const parts = text.split(/(\*\*.*?\*\*)/g)
+  const tokenRe = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*.*?\*\*)/g
+  const parts = text.split(tokenRe)
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
         <strong key={i} className="font-semibold text-forest dark:text-zinc-100">
           {part.slice(2, -2)}
         </strong>
+      )
+    }
+    const linkMatch = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part)
+    if (linkMatch) {
+      return (
+        <a
+          key={i}
+          href={linkMatch[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-emerald-700 dark:text-emerald-400 underline decoration-emerald-500/50 underline-offset-2 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors"
+        >
+          {linkMatch[1]}
+        </a>
       )
     }
     return part
@@ -74,7 +89,7 @@ export default function BlogDetailsContent({
                     <strong className="font-semibold text-forest dark:text-zinc-100">
                       {item.title}{" "}
                     </strong>
-                    <span>{item.body}</span>
+                    <span>{renderFormattedText(item.body)}</span>
                     {item.subItems && (
                       <ul className="mt-2 space-y-1.5 pl-6 list-circle">
                         {item.subItems.map((sub, subIdx) => (
@@ -94,7 +109,7 @@ export default function BlogDetailsContent({
               <ol key={idx} className="my-6 space-y-2.5 pl-5 list-decimal text-sm sm:text-base text-forest/75 dark:text-zinc-300">
                 {section.items.map((item, itemIdx) => (
                   <li key={itemIdx} className="leading-relaxed">
-                    <span>{item.text}</span>
+                    <span>{renderFormattedText(item.text)}</span>
                     {item.code && (
                       <code className="rounded-md border border-forest/10 bg-forest/[0.04] px-1.5 py-0.5 font-user-body text-xs text-forest font-medium">
                         {item.code}

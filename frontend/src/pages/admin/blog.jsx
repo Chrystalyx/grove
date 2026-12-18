@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { AlertCircle } from 'lucide-react'
 import { useToast } from '@/context/toastContext'
 import { blogService } from '@/services/index'
@@ -13,11 +13,24 @@ import {
   SAMPLE_INITIAL_SECTIONS,
 } from '@/components/admin/blog'
 
+function readBlogSlugFromPath() {
+  const match = (window.location.pathname || '').match(/^\/admin\/blogs?\/([^/?#]+)/i)
+  return match && match[1] ? decodeURIComponent(match[1]).trim() : null
+}
+
+function pushAdminBlogUrl(slug = null) {
+  const target = slug ? `/admin/blog/${encodeURIComponent(slug)}` : '/admin/blog'
+  if (window.location.pathname !== target) {
+    window.history.pushState({ adminMenu: 'blog', blogSlug: slug }, '', target)
+  }
+}
+
 export default function BlogAdminPage() {
   const toast = useToast()
 
   // Navigation views: 'catalog' | 'details'
-  const [currentView, setCurrentView] = useState('catalog')
+  const [urlSlug, setUrlSlug] = useState(readBlogSlugFromPath)
+  const [currentView, setCurrentView] = useState(() => (readBlogSlugFromPath() ? 'details' : 'catalog'))
   const [selectedBlogId, setSelectedBlogId] = useState(null)
 
   // Catalog search & filters
@@ -52,11 +65,33 @@ export default function BlogAdminPage() {
     })
   }, [blogs, searchQuery, statusFilter])
 
-  // Active blog for detail view
+  // Sync with browser back/forward navigation on /admin/blog/:slug
+  useEffect(() => {
+    const onPopState = () => {
+      const nextSlug = readBlogSlugFromPath()
+      setUrlSlug(nextSlug)
+      if (!nextSlug) {
+        setCurrentView('catalog')
+        setSelectedBlogId(null)
+      } else {
+        setCurrentView('details')
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // Active blog for detail view (resolved by selectedBlogId or URL slug)
   const activeDetailBlog = useMemo(() => {
-    if (!selectedBlogId) return null
-    return blogs.find((b) => b.id === selectedBlogId) || null
-  }, [blogs, selectedBlogId])
+    if (selectedBlogId) {
+      const byId = blogs.find((b) => b.id === selectedBlogId)
+      if (byId) return byId
+    }
+    if (urlSlug) {
+      return blogs.find((b) => b.slug === urlSlug || b.id === urlSlug) || null
+    }
+    return null
+  }, [blogs, selectedBlogId, urlSlug])
 
   // Create a brand new article and open in-place detail view immediately
   const handleCreateNewArticle = async () => {
@@ -77,7 +112,9 @@ export default function BlogAdminPage() {
       await refetch()
       if (created?.id) {
         setSelectedBlogId(created.id)
+        setUrlSlug(created.slug || created.id)
         setCurrentView('details')
+        pushAdminBlogUrl(created.slug || created.id)
         toast.success(
           'Article Draft Created',
           'You can now edit titles, content blocks, and cover photos directly in-place!'
@@ -91,13 +128,17 @@ export default function BlogAdminPage() {
   // Open details for existing article
   const handleViewDetails = (blog) => {
     setSelectedBlogId(blog.id)
+    setUrlSlug(blog.slug || blog.id)
     setCurrentView('details')
+    pushAdminBlogUrl(blog.slug || blog.id)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleBackToCatalog = () => {
     setCurrentView('catalog')
     setSelectedBlogId(null)
+    setUrlSlug(null)
+    pushAdminBlogUrl(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -124,6 +165,8 @@ export default function BlogAdminPage() {
       if (currentView === 'details') {
         setCurrentView('catalog')
         setSelectedBlogId(null)
+        setUrlSlug(null)
+        pushAdminBlogUrl(null)
       }
     } catch (err) {
       toast.error?.(err?.response?.data?.message || 'Failed to delete article')

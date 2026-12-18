@@ -71,11 +71,21 @@ export function SectionHeading({
   )
 }
 
+const ASSET_ORIGIN = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  'http://localhost:5000/api'
+)
+  .replace(/\/api\/?$/, '')
+  .replace(/\/+$/, '')
+
 /** <img> with a branded gradient fallback when the remote photo fails to load. */
 export function RemoteImage({ src, alt, className, priority = false, ...props }) {
   const [failed, setFailed] = useState(false)
+  const resolvedSrc =
+    typeof src === 'string' && src.startsWith('/uploads') ? `${ASSET_ORIGIN}${src}` : src
 
-  if (failed) {
+  if (failed || !resolvedSrc) {
     return (
       <div
         role="img"
@@ -93,7 +103,7 @@ export function RemoteImage({ src, alt, className, priority = false, ...props })
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}

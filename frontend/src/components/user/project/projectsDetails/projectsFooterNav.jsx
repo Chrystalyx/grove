@@ -1,7 +1,6 @@
 import React from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { getProjectHash } from '@/data/projects'
 
 function PaginationButton({ project, direction }) {
   const { t } = useTranslation()
@@ -21,7 +20,7 @@ function PaginationButton({ project, direction }) {
   return (
     <div className={`flex min-w-0 ${isNext ? 'justify-end' : 'justify-start'}`}>
       <a
-        href={getProjectHash(project.slug)}
+        href={`#project/${project.slug}`}
         aria-label={`${t(isNext ? 'projectPage.next' : 'projectPage.prev', fallbackLabel)}: ${project.title}`}
         className="group flex min-w-0 items-center gap-2.5 sm:gap-4 transition-colors hover:text-forest"
       >
@@ -45,28 +44,13 @@ function PaginationButton({ project, direction }) {
 
 /**
  * ProjectFooterNav - Veltro Layout
- * Centered category tag badges and clean border-y pagination bar.
+ * Clean border-y pagination bar for previous / next project navigation.
  */
-export default function ProjectFooterNav({ tags = [], prev, next }) {
-  const defaultTags = ['Python', 'SaaS', 'AWS', 'AI & Automation']
-  const tagList = Array.isArray(tags) && tags.length > 0 ? tags : defaultTags
-
+export default function ProjectFooterNav({ prev, next }) {
   return (
-    <footer className="animate-fade-in pt-8 sm:pt-12">
-      {/* Centered Category Tags */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
-        {tagList.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-md border border-forest/15 bg-lime-400/20 px-5 py-1.5 text-xs sm:text-sm font-semibold text-forest transition-colors hover:bg-lime-400/35"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-
+    <footer className="animate-fade-in pt-4 sm:pt-8">
       {/* Pagination Navigation */}
-      <div className="mt-10 sm:mt-14 border-y border-forest/15 py-5 sm:py-6">
+      <div className="border-y border-forest/15 py-5 sm:py-6">
         <nav
           id="pagination"
           className="relative grid w-full grid-cols-2 gap-3 sm:gap-6 items-center"

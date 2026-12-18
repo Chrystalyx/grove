@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/accordion'
 
 export default function Faq() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isEn = (i18n.language || 'id').toLowerCase().startsWith('en')
   const { data: cmsData } = useApi(
     () => websiteContentService.getContent({ section: 'content-faq' }),
     { deps: [] }
@@ -28,7 +29,14 @@ export default function Faq() {
       try {
         const parsed = JSON.parse(rawVal)
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed
+          return parsed.map((item) => {
+            const localized = isEn ? item.translations?.en : item.translations?.id
+            return {
+              ...item,
+              q: localized?.q || item.q,
+              a: localized?.a || item.a,
+            }
+          })
         }
       } catch {
         // Ignored
@@ -47,7 +55,7 @@ export default function Faq() {
 
     // Default base fallback
     return faqs
-  }, [cmsData])
+  }, [cmsData, isEn])
 
   return (
     <section id="faq" className="relative bg-transparent py-20 sm:py-28">

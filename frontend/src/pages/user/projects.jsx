@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import 'lenis/dist/lenis.css'
@@ -9,58 +9,6 @@ import { cn } from '@/lib/utils'
 import { projectService } from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { usePageSeo, SITE_URL } from '@/lib/seo'
-
-// Comprehensive catalog matching the reference design layout & tech tags (unique slugs per project)
-const ALL_PROJECTS = [
-  {
-    id: 1,
-    title: 'VisionAI Studio: AI-Based Task Automation Platform',
-    category: 'Development',
-    tags: ['Python', 'SaaS', 'AWS', 'AI'],
-    slug: 'visionai-studio',
-    year: '2025',
-  },
-  {
-    id: 2,
-    title: 'MediCare Connect: Telehealth & Wellness App',
-    category: 'Design',
-    tags: ['Flutter', 'UX Design', 'Firebase', 'Healthcare'],
-    slug: 'medicare-connect',
-    year: '2024',
-  },
-  {
-    id: 3,
-    title: 'RouteIQ Logistics: Autonomous Fleet & Cloud Revamp',
-    category: 'Development',
-    tags: ['Cloud', 'Web App', 'Maps API', 'DevOps'],
-    slug: 'routeiq-logistics',
-    year: '2024',
-  },
-  {
-    id: 4,
-    title: 'Pulse Mobile Banking: Digital Wallet & Payment Suite',
-    category: 'Development',
-    tags: ['Fintech', 'iOS/Android', 'Biometrics', 'Security'],
-    slug: 'pulse-mobile-banking',
-    year: '2024',
-  },
-  {
-    id: 5,
-    title: 'Shoplane Commerce: Omnichannel Retail & Predictive Analytics',
-    category: 'Retail',
-    tags: ['Next.js', 'eCommerce', 'Stripe', 'Big Data'],
-    slug: 'shoplane-commerce',
-    year: '2024',
-  },
-  {
-    id: 6,
-    title: 'Finora Dashboard: Institutional Capital & Analytics Portal',
-    category: 'Development',
-    tags: ['FinTech', 'React', 'Analytics', 'Enterprise'],
-    slug: 'finora-dashboard',
-    year: '2024',
-  },
-]
 
 const CATEGORIES = [
   { value: 'All Works', labelKey: 'projectPage.catAll' },
@@ -74,6 +22,10 @@ export default function ProjectsPage() {
   const { t } = useTranslation()
   const [selectedCategory, setSelectedCategory] = useState('All Works')
   const [currentPage, setCurrentPage] = useState(1)
+  const [hoveredProject, setHoveredProject] = useState(null)
+  const previewRef = useRef(null)
+  const targetPosRef = useRef({ x: 0, y: 0 })
+  const currentPosRef = useRef({ x: 0, y: 0, rot: 3 })
 
   const { data: apiData } = useApi(
     () => projectService.getProjects({ status: 'published' }),
@@ -81,18 +33,21 @@ export default function ProjectsPage() {
   )
 
   const activeProjectsList = useMemo(() => {
-    const list = apiData?.data?.projects || apiData?.blogs || apiData?.projects
+    const list = apiData?.data?.projects || apiData?.projects
     if (Array.isArray(list) && list.length > 0) {
       return list.map((p) => ({
         id: p.id,
         title: p.title,
-        category: p.category,
-        tags: Array.isArray(p.tags) ? p.tags : [],
+        category: p.category || 'Development',
         slug: p.slug,
         year: p.duration || '2026',
+        image:
+          p.coverImage ||
+          (Array.isArray(p.galleryImages) ? p.galleryImages[0] : null) ||
+          '/hero-building.png',
       }))
     }
-    return ALL_PROJECTS
+    return []
   }, [apiData])
 
   const projectsSchema = useMemo(
@@ -157,6 +112,42 @@ export default function ProjectsPage() {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
     return filteredProjects.slice(startIndex, startIndex + ITEMS_PER_PAGE)
   }, [filteredProjects, currentPage])
+
+  // Smooth 60fps cursor-following animation for the floating project preview image
+  useEffect(() => {
+    let rafId = 0
+    const tick = () => {
+      const el = previewRef.current
+      if (el) {
+        const cur = currentPosRef.current
+        const tgt = targetPosRef.current
+        const dx = tgt.x - cur.x
+        const dy = tgt.y - cur.y
+        cur.x += dx * 0.14
+        cur.y += dy * 0.14
+        const targetRot = Math.max(-8, Math.min(8, dx * 0.15)) + 3
+        cur.rot += (targetRot - cur.rot) * 0.12
+        el.style.transform = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${cur.rot.toFixed(2)}deg)`
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [])
+
+  const handleRowMouseEnter = (project, e) => {
+    const x = e.clientX
+    const y = e.clientY
+    targetPosRef.current = { x, y }
+    if (!hoveredProject) {
+      currentPosRef.current = { x, y, rot: 3 }
+    }
+    setHoveredProject(project)
+  }
+
+  const handleListMouseMove = (e) => {
+    targetPosRef.current = { x: e.clientX, y: e.clientY }
+  }
 
   const navigateToProject = (slug) => {
     window.location.hash = `#project/${slug}`
@@ -264,6 +255,8 @@ export default function ProjectsPage() {
           {/* Projects List Rows */}
           <section
             aria-label="Project Listings"
+            onMouseMove={handleListMouseMove}
+            onMouseLeave={() => setHoveredProject(null)}
             className="mt-10 divide-y divide-forest/10 border-y border-forest/10"
           >
             {paginatedProjects.length > 0 ? (
@@ -271,10 +264,11 @@ export default function ProjectsPage() {
                 <article
                   key={project.id}
                   onClick={() => navigateToProject(project.slug)}
-                  className="group flex flex-col justify-between gap-4 py-7 transition-all duration-300 hover:bg-forest/[0.02] sm:flex-row sm:items-center sm:gap-6 sm:py-8 cursor-pointer rounded-xl px-2 sm:px-4 -mx-2 sm:-mx-4"
+                  onMouseEnter={(e) => handleRowMouseEnter(project, e)}
+                  className="group relative flex flex-col justify-between gap-4 py-7 transition-all duration-300 hover:bg-forest/[0.02] sm:flex-row sm:items-center sm:gap-6 sm:py-8 cursor-pointer rounded-xl px-2 sm:px-4 -mx-2 sm:-mx-4"
                 >
                   {/* Left: Crawl-friendly Anchor Title */}
-                  <div className="min-w-0 sm:max-w-[42%] lg:max-w-[46%]">
+                  <div className="min-w-0 sm:max-w-[55%] lg:max-w-[52%]">
                     <h2 className="text-lg font-bold text-forest transition-colors duration-200 group-hover:text-emerald-700 sm:text-xl md:text-2xl">
                       <a
                         href={`#project/${project.slug}`}
@@ -287,18 +281,6 @@ export default function ProjectsPage() {
                         {project.title}
                       </a>
                     </h2>
-                  </div>
-
-                  {/* Middle: Tech tags */}
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-center">
-                    {project.tags.map((tag, tagIndex) => (
-                      <span
-                        key={tagIndex}
-                        className="rounded-full border border-forest/15 bg-white px-3.5 py-1 text-[11px] font-medium text-forest/75 shadow-2xs transition-all duration-200 group-hover:border-forest/35 sm:text-xs"
-                      >
-                        {tag}
-                      </span>
-                    ))}
                   </div>
 
                   {/* Right: Arrow Button */}
@@ -379,6 +361,25 @@ export default function ProjectsPage() {
             </nav>
           )}
         </Container>
+
+        {/* Cursor-Following Floating Project Preview (Desktop/Tablet) */}
+        <div
+          ref={previewRef}
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none fixed left-0 top-0 z-50 hidden md:block w-60 lg:w-72 aspect-4/3 overflow-hidden rounded-2xl bg-zinc-100 shadow-2xl ring-1 ring-forest/10 will-change-transform transition-opacity duration-200 ease-out',
+            hoveredProject?.image ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          {hoveredProject?.image && (
+            <img
+              key={hoveredProject.id}
+              src={hoveredProject.image}
+              alt=""
+              className="size-full object-cover object-center"
+            />
+          )}
+        </div>
       </main>
     </UserLayout>
   )

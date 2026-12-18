@@ -64,34 +64,88 @@ export function useServicePageShell({
       ? [SERVICE_PILLARS[pillarId]]
       : [SERVICE_PILLARS.web, SERVICE_PILLARS.mobile];
 
+    const breadcrumbItems = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: isId ? 'Beranda' : 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: isId ? 'Layanan' : 'Services',
+        item: `${SITE_URL}/services`,
+      },
+    ];
+
+    if (pillarId && SERVICE_PILLARS[pillarId]) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: isId
+          ? SERVICE_PILLARS[pillarId].title.id
+          : SERVICE_PILLARS[pillarId].title.en,
+        item: `${SITE_URL}${path}`,
+      });
+    }
+
     return {
       '@context': 'https://schema.org',
-      '@type': 'Service',
-      '@id': `${SITE_URL}${path}#service`,
-      name: isId ? titleId : titleEn,
-      provider: {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: 'Grove',
-        url: SITE_URL,
-      },
-      areaServed: 'ID',
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: isId ? 'Katalog Layanan Grove' : 'Grove Commercial Service Catalog',
-        itemListElement: pillars.flatMap((p) =>
-          p.solutions.map((sol) => ({
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: isId ? sol.name.id : sol.name.en,
-              description: isId ? sol.tagline.id : sol.tagline.en,
-            },
-          }))
-        ),
-      },
+      '@graph': [
+        {
+          '@type': 'Service',
+          '@id': `${SITE_URL}${path}#service`,
+          name: isId ? titleId : titleEn,
+          description: isId ? descriptionId : descriptionEn,
+          serviceType:
+            pillarId === 'web'
+              ? isId
+                ? 'Jasa Pembuatan & Redesign Website'
+                : 'Web Development & Website Redesign'
+              : pillarId === 'mobile'
+                ? isId
+                  ? 'Jasa Pembuatan Aplikasi Mobile Android & iOS'
+                  : 'Android & iOS Mobile App Development'
+                : isId
+                  ? 'Jasa Pembuatan Website, Redesign & Aplikasi Mobile'
+                  : 'Web Development, Website Redesign & Mobile Apps',
+          url: `${SITE_URL}${path}`,
+          provider: {
+            '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
+            name: 'Grove',
+            url: SITE_URL,
+          },
+          areaServed: [
+            { '@type': 'Country', name: 'Indonesia' },
+            { '@type': 'Place', name: 'Southeast Asia' },
+            { '@type': 'Place', name: 'Worldwide' },
+          ],
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: isId ? 'Katalog Layanan Grove' : 'Grove Commercial Service Catalog',
+            itemListElement: pillars.flatMap((p) =>
+              p.solutions.map((sol) => ({
+                '@type': 'Offer',
+                url: `${SITE_URL}${path}?solution=${sol.id}`,
+                itemOffered: {
+                  '@type': 'Service',
+                  name: isId ? sol.name.id : sol.name.en,
+                  description: isId ? sol.tagline.id : sol.tagline.en,
+                },
+              }))
+            ),
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE_URL}${path}#breadcrumb`,
+          itemListElement: breadcrumbItems,
+        },
+      ],
     };
-  }, [isId, path, pillarId, titleEn, titleId]);
+  }, [descriptionEn, descriptionId, isId, path, pillarId, titleEn, titleId]);
 
   usePageSeo({
     titleId,

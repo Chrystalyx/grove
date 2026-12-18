@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import logoGrove from '@/assets/Logo_Grove.png'
 import { cn } from '@/lib/utils'
-import { gsap, ScrollTrigger, scrollToSection, useGsap } from '@/components/user/animations'
+import { gsap, scrollToSection, useGsap } from '@/components/user/animations'
 import { Container, PillButton } from '@/components/user/shared'
 import LanguageSelectorDropdown from '@/components/ui/languageSelectorDropdown'
 
@@ -22,9 +22,9 @@ const serviceDropdownItems = [
     titleKey: 'nav.servicesDropdown.webTitle',
     descKey: 'nav.servicesDropdown.webDesc',
     defaultTitle: 'Web Development',
-    defaultDesc: 'Scalable web apps, SaaS platforms & cloud architectures.',
+    defaultDesc: 'Custom web apps, website redesign & modern SaaS platforms.',
     icon: Code2,
-    badge: 'Next.js · React · Cloud Architecture',
+    badge: 'Next.js · React · Website Redesign',
   },
   {
     id: 'mobile-apps',
@@ -55,16 +55,11 @@ export default function Navbar() {
     { id: 'services', label: t('nav.services', isId ? 'Layanan' : 'Services'), hasDropdown: true },
     { id: 'projects', label: t('nav.projects', isId ? 'Proyek' : 'Projects') },
     { id: 'blog', label: t('nav.blog', isId ? 'Blog' : 'Blog') },
-    { id: 'contact', label: t('nav.contact', isId ? 'Hubungi Kami' : 'Contact') },
   ]
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
-      const hash = (window.location.hash || '').toLowerCase()
-      if ((hash === '#home' || hash === '') && window.scrollY < 320) {
-        setActive('home')
-      }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -97,9 +92,7 @@ export default function Navbar() {
       ) {
         setActive('services')
       } else if (hash === '#home' || hash === '') {
-        if (window.scrollY < 320) {
-          setActive('home')
-        }
+        setActive('home')
       }
     }
     syncActiveRoute()
@@ -111,7 +104,7 @@ export default function Navbar() {
     }
   }, [])
 
-  // Slide the bar in on load + scroll-spy for the active link
+  // Slide the bar in on load
   useGsap(
     (scope) => {
       gsap.from(scope.querySelector('[data-nav-bar]'), {
@@ -121,22 +114,6 @@ export default function Navbar() {
         ease: 'power3.out',
         delay: 0.15,
       })
-
-      const servicesSection =
-        document.getElementById('home-services') || document.getElementById('services')
-      if (servicesSection) {
-        ScrollTrigger.create({
-          trigger: servicesSection,
-          start: 'top 45%',
-          end: 'bottom 45%',
-          onToggle: (self) => {
-            const h = (window.location.hash || '').toLowerCase()
-            if (self.isActive && (h === '#home' || h === '')) {
-              setActive('services')
-            }
-          },
-        })
-      }
     },
     rootRef,
   )

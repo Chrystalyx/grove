@@ -201,6 +201,33 @@ export const calendarService = {
   },
 }
 
+export const contentService = {
+  list: async (params = {}) => {
+    const res = await apiClient.get('/admin/content', { params })
+    return res.data
+  },
+  approve: async (id) => {
+    const res = await apiClient.post(`/admin/content/${id}/approve`)
+    return res.data
+  },
+  reject: async (id, reason = '') => {
+    const res = await apiClient.post(`/admin/content/${id}/reject`, { reason })
+    return res.data
+  },
+  publish: async (id) => {
+    const res = await apiClient.post(`/admin/content/${id}/publish`)
+    return res.data
+  },
+  retry: async (id) => {
+    const res = await apiClient.post(`/admin/content/${id}/retry`)
+    return res.data
+  },
+  remove: async (id) => {
+    const res = await apiClient.delete(`/admin/content/${id}`)
+    return res.data
+  },
+}
+
 export const analyticsService = {
   getOverview: async () => {
     const res = await apiClient.get('/admin/analytics/overview')

@@ -1,4 +1,4 @@
-import { ArrowUpRight, CheckCircle2, Clock, Globe, Smartphone } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container, RemoteImage } from '@/components/user/shared';
 import { SERVICE_PILLARS } from './serviceData';
@@ -31,7 +31,6 @@ export default function ServiceOverviewPillars() {
         <div className="space-y-12">
           {pillars.map((pillar) => {
             const isWeb = pillar.id === 'web';
-            const Icon = isWeb ? Globe : Smartphone;
             const ctaLabel = isWeb
               ? t('servicePage.exploreWebPage')
               : t('servicePage.exploreMobilePage');
@@ -44,14 +43,7 @@ export default function ServiceOverviewPillars() {
                 {/* Top Row: Pillar Identity + Hero Visual Banner */}
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
                   <div className="lg:col-span-6">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-forest px-4 py-1.5 text-xs font-bold tracking-wider text-lime-300 uppercase">
-                        <Icon className="h-4 w-4" />
-                        {pickLocale(pillar.badge, lang)}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 font-display text-3xl font-bold tracking-tight text-forest sm:text-4xl">
+                    <h3 className="font-display text-3xl font-bold tracking-tight text-forest sm:text-4xl">
                       {pickLocale(pillar.title, lang)}
                     </h3>
                     <p className="mt-2 font-display text-lg font-semibold text-forest/80 sm:text-xl">
@@ -114,7 +106,7 @@ export default function ServiceOverviewPillars() {
                   </div>
                 </div>
 
-                {/* Bottom Row: 4 Photo-Backed Product Cards inside this Pillar */}
+                {/* Bottom Row: 6 Photo-Backed Product Cards inside this Pillar */}
                 <div className="mt-10 border-t border-forest/10 pt-8">
                   <div className="mb-5 flex items-center justify-between">
                     <p className="text-sm font-bold tracking-wider text-forest uppercase">
@@ -122,7 +114,7 @@ export default function ServiceOverviewPillars() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {pillar.solutions.map((solution) => (
                       <a
                         key={solution.id}
@@ -137,9 +129,6 @@ export default function ServiceOverviewPillars() {
                             height={375}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
-                          <span className="absolute top-3 left-3 rounded-full bg-forest/90 px-3 py-1 text-xs font-bold text-lime-300 backdrop-blur-sm">
-                            {solution.code}
-                          </span>
                         </div>
 
                         <div className="flex flex-1 flex-col justify-between p-5">

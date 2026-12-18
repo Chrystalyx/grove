@@ -1,5 +1,6 @@
 export { BlogDetails, default } from "./blogDetails"
 export { default as BlogDetailsHeader } from "./blogDetailsHeader"
+export { BackButton } from "./backButton"
 export { default as BlogDetailsContent } from "./blogDetailsContent"
 export { default as BlogDetailsCodeBlock } from "./blogDetailsCodeBlock"
 export { default as BlogDetailsTable } from "./blogDetailsTable"
