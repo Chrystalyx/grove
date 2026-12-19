@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import WorkspaceList from '@/components/admin/workspaces/workspaceList'
 import TaskView from '@/components/admin/tasks/taskView'
+import { workspaceService } from '@/services/index'
 
 export default function WorkspacesPage({
   selectedWorkspace: controlledWorkspace,
@@ -19,6 +20,29 @@ export default function WorkspacesPage({
     controlledViewMode !== undefined ? controlledViewMode : internalViewMode
   const setTaskViewMode = setControlledViewMode || setInternalViewMode
 
+  // Auto-select workspace when arriving via email deep-link (?workspaceId=...&ticketId=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search || '')
+    const wsId = params.get('workspaceId')
+    if (!wsId || selectedWorkspace?.id === wsId) return
+
+    let active = true
+    workspaceService
+      .getWorkspaceById(wsId)
+      .then((res) => {
+        if (!active) return
+        const ws = res?.data || res
+        if (ws && ws.id) {
+          setSelectedWorkspace(ws)
+        }
+      })
+      .catch(() => {})
+
+    return () => {
+      active = false
+    }
+  }, [selectedWorkspace?.id, setSelectedWorkspace])
+
   if (!selectedWorkspace) {
     return (
       <WorkspaceList
@@ -30,7 +54,13 @@ export default function WorkspacesPage({
   return (
     <TaskView
       workspace={selectedWorkspace}
-      onBack={() => setSelectedWorkspace(null)}
+      onBack={() => {
+        const url = new URL(window.location.href)
+        url.searchParams.delete('workspaceId')
+        url.searchParams.delete('ticketId')
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+        setSelectedWorkspace(null)
+      }}
       viewMode={taskViewMode}
       onChangeViewMode={(mode) => setTaskViewMode(mode)}
     />

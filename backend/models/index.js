@@ -22,6 +22,7 @@ const Project = require("./projectModel");
 const Blog = require("./blogModel");
 const { AiAgent, AiAgentTask } = require("./aiAgentModel");
 const ContentItem = require("./contentItemModel");
+const CatalogueItem = require("./catalogueModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -272,4 +273,5 @@ module.exports = {
   AiAgent,
   AiAgentTask,
   ContentItem,
+  CatalogueItem,
 };

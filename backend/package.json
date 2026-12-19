@@ -8,8 +8,11 @@
     "test": "node tests/apiIntegration.test.js",
     "test:socket": "node tests/virtualOfficeSocket.test.js",
     "test:cms": "node tests/cmsEndToEnd.test.js",
+    "test:ticket-workflow": "node tests/ticketWorkflow.test.js",
+    "test:estimate": "node tests/aiEstimator.test.js",
     "db:init": "node scripts/setupDatabase.js",
-    "db:seed": "node database/seed.js"
+    "db:seed": "node database/seed.js",
+    "db:seed-catalogue": "node scripts/seedCatalogue.js"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +28,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.5",
+    "nodemailer": "^10.6.8",
     "sequelize": "^6.37.8",
     "socket.io": "^4.8.4"
   },
