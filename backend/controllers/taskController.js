@@ -8,18 +8,24 @@ const taskController = {
         workspaceId,
         status,
         priority,
+        ticketType,
+        category,
         assigneeId,
         search,
         groupByStatus,
+        archived,
       } = req.query;
 
       const result = await taskService["read-TaskList"]({
         workspaceId,
         status,
         priority,
+        ticketType,
+        category,
         assigneeId,
         search,
         groupByStatus: groupByStatus === "true",
+        archived,
       });
 
       res
@@ -44,10 +50,18 @@ const taskController = {
         coverImage,
         status,
         priority,
+        ticketType,
+        category,
+        requesterName,
+        requesterEmail,
+        slaDueAt,
         dueDate,
         dueDateLabel,
         assigneeId,
         completed,
+        onHoldReason,
+        onHoldUntil,
+        onHoldNextStatus,
       } = req.body;
 
       const newTask = await taskService["create-Task"]({
@@ -57,10 +71,19 @@ const taskController = {
         coverImage,
         status,
         priority,
+        ticketType,
+        category,
+        requesterName,
+        requesterEmail,
+        slaDueAt,
         dueDate,
         dueDateLabel,
         assigneeId,
         completed,
+        onHoldReason,
+        onHoldUntil,
+        onHoldNextStatus,
+        assignedBy: req.user || null,
       });
 
       res
@@ -97,7 +120,10 @@ const taskController = {
   "update-Task": async (req, res, next) => {
     try {
       const { id } = req.params;
-      const updatedTask = await taskService["update-Task"](id, req.body);
+      const updatedTask = await taskService["update-Task"](id, {
+        ...req.body,
+        assignedBy: req.user || null,
+      });
 
       res
         .status(200)
@@ -115,12 +141,21 @@ const taskController = {
   "update-TaskReorder": async (req, res, next) => {
     try {
       const { id } = req.params;
-      const { targetStatus, targetIndex } = req.body;
+      const {
+        targetStatus,
+        targetIndex,
+        onHoldReason,
+        onHoldUntil,
+        onHoldNextStatus,
+      } = req.body;
 
       const reorderedTask = await taskService["update-TaskReorder"]({
         taskId: id,
         targetStatus,
         targetIndex,
+        onHoldReason,
+        onHoldUntil,
+        onHoldNextStatus,
       });
 
       res

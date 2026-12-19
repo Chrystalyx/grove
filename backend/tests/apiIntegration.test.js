@@ -425,6 +425,105 @@ async function runE2ETests() {
     });
     assert.strictEqual(deleteBlogRes.status, 200);
 
+    // 16. Catalogue Pricelist JSON, CRUD & Live Estimate Calculation
+    const catalogueListRes = await request("/catalogue");
+    assert.strictEqual(catalogueListRes.status, 200, "Public GET /api/catalogue must return 200");
+    assert.ok(catalogueListRes.body.data.packages.length >= 7, "Catalogue must contain seeded packages");
+    assert.ok(catalogueListRes.body.data.addons.length >= 7, "Catalogue must contain seeded add-ons");
+
+    const catalogueJsonRes = await request("/catalogue/json");
+    assert.strictEqual(catalogueJsonRes.status, 200, "Public GET /api/catalogue/json must return 200");
+    assert.strictEqual(catalogueJsonRes.body.data.currency, "IDR");
+    assert.ok(Array.isArray(catalogueJsonRes.body.data.packages));
+
+    const estimateRes = await request("/catalogue/estimate", {
+      method: "POST",
+      body: JSON.stringify({
+        brief: "Saya butuh toko online katalog produk lengkap dengan payment gateway",
+        language: "id",
+      }),
+    });
+    assert.strictEqual(estimateRes.status, 200, "POST /api/catalogue/estimate must return 200");
+    assert.strictEqual(estimateRes.body.data.matchedPackage.code, "ecommerce-catalog");
+    assert.strictEqual(estimateRes.body.data.currency, "IDR");
+    assert.strictEqual(estimateRes.body.data.totalAmount, 8500000);
+    assert.strictEqual(estimateRes.body.data.dpAmount, 4250000);
+    assert.strictEqual(estimateRes.body.data.finalAmount, 4250000);
+
+    const estimateUsdRes = await request("/catalogue/estimate", {
+      method: "POST",
+      body: JSON.stringify({
+        brief: "I need an online store product catalog with payment gateway",
+        language: "en",
+      }),
+    });
+    assert.strictEqual(estimateUsdRes.status, 200, "English estimate must return 200");
+    assert.strictEqual(estimateUsdRes.body.data.currency, "USD");
+    assert.strictEqual(estimateUsdRes.body.data.totalAmount, 535);
+    assert.strictEqual(estimateUsdRes.body.data.dpAmount, 268);
+    assert.strictEqual(estimateUsdRes.body.data.finalAmount, 267);
+    assert.ok(estimateUsdRes.body.data.totalCost.includes("$"), "USD totalCost must use dollar sign");
+
+    const createCatRes = await request("/admin/catalogue", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        code: "e2e-test-addon",
+        itemType: "addon",
+        category: "Integration",
+        name: "E2E Test Integration Add-on",
+        price: 500000,
+        billingCycle: "one-time",
+        isActive: false,
+      }),
+    });
+    assert.strictEqual(createCatRes.status, 201);
+    const createdCatId = createCatRes.body.data.id;
+
+    const updateCatRes = await request(`/admin/catalogue/${createdCatId}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ price: 650000 }),
+    });
+    assert.strictEqual(updateCatRes.status, 200);
+    assert.strictEqual(updateCatRes.body.data.price, 650000);
+
+    const deleteCatRes = await request(`/admin/catalogue/${createdCatId}?force=true`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.strictEqual(deleteCatRes.status, 200);
+
+    // 17. ManageEngine Ticketing Fields (Ticket Number, Type, Urgent Priority, On Hold Status)
+    const createTicketRes = await request("/admin/tasks", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        workspaceId,
+        title: "Production webhook latency spike",
+        ticketType: "incident",
+        category: "Infrastructure",
+        priority: "urgent",
+        status: "on-hold",
+        onHoldReason: "Waiting for upstream webhook logs",
+        onHoldUntil: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        onHoldNextStatus: "in-progress",
+        requesterName: "Operations Team",
+        requesterEmail: "ops@grove.test",
+      }),
+    });
+    assert.strictEqual(createTicketRes.status, 201);
+    const ticketId = createTicketRes.body.data.id;
+    assert.match(createTicketRes.body.data.ticketNumber, /^REQ-\d{4}$/);
+    assert.strictEqual(createTicketRes.body.data.ticketType, "incident");
+    assert.strictEqual(createTicketRes.body.data.priority, "urgent");
+    assert.strictEqual(createTicketRes.body.data.status, "on-hold");
+
+    await request(`/admin/tasks/${ticketId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
     // 13. Workspace Teardown & Task Cleanup
     await request(`/admin/tasks/${taskId}`, {
       method: "DELETE",
@@ -439,7 +538,7 @@ async function runE2ETests() {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    console.log("All 15 E2E Integration Test suites executed and passed successfully.");
+    console.log("All 17 E2E Integration Test suites executed and passed successfully.");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

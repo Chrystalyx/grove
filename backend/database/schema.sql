@@ -426,3 +426,31 @@ CREATE TABLE IF NOT EXISTS `blogs` (
   KEY `idx_blogs_status` (`status`),
   KEY `idx_blogs_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 21. Catalogue Items Table (Service Pricelist Packages & Add-ons)
+CREATE TABLE IF NOT EXISTS `catalogue_items` (
+  `id` VARCHAR(36) NOT NULL,
+  `code` VARCHAR(100) NOT NULL,
+  `item_type` ENUM('package', 'addon') NOT NULL DEFAULT 'package',
+  `category` VARCHAR(100) NOT NULL DEFAULT 'General',
+  `name` VARCHAR(200) NOT NULL,
+  `summary` TEXT DEFAULT NULL,
+  `price` BIGINT NOT NULL DEFAULT 0,
+  `billing_cycle` ENUM('one-time', 'yearly', 'monthly', 'per-unit', 'per-request') NOT NULL DEFAULT 'one-time',
+  `duration_label` VARCHAR(80) DEFAULT NULL,
+  `duration_days_min` INT DEFAULT NULL,
+  `duration_days_max` INT DEFAULT NULL,
+  `renewal_price` BIGINT DEFAULT NULL,
+  `renewal_label` VARCHAR(160) DEFAULT NULL,
+  `deliverables` JSON NOT NULL,
+  `keywords` JSON NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_catalogue_items_code` (`code`),
+  KEY `idx_catalogue_type_active_sort` (`item_type`, `is_active`, `sort_order`),
+  KEY `idx_catalogue_category` (`category`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

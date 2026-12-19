@@ -23,10 +23,12 @@ const projectRoutes = require("./routes/projectRoutes");
 const blogRoutes = require("./routes/blogRoutes");
 const aiAgentRoutes = require("./routes/aiAgentRoutes");
 const contentRoutes = require("./routes/contentRoutes");
+const catalogueRoutes = require("./routes/catalogueRoutes");
 const { registerOfficeMentionListener } = require("./services/ai/agentRuntime");
 const { startOfficeLifeSim, stopOfficeLifeSim } = require("./services/ai/officeLifeSim");
 const { startTelegramBridge, stopTelegramBridge } = require("./services/channels/telegramBridge");
 const { startBlogAutoScheduler, stopBlogAutoScheduler } = require("./services/ai/blogAutoScheduler");
+const { startTaskHoldScheduler, stopTaskHoldScheduler } = require("./services/taskHoldScheduler");
 
 const app = express();
 
@@ -63,6 +65,8 @@ app.use("/api/admin/blogs", blogRoutes);
 app.use("/api/blogs", blogRoutes);
 app.use("/api/admin/virtual-office", aiAgentRoutes);
 app.use("/api/admin/content", contentRoutes);
+app.use("/api/admin/catalogue", catalogueRoutes);
+app.use("/api/catalogue", catalogueRoutes);
 
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);
@@ -83,6 +87,7 @@ if (require.main === module) {
       startOfficeLifeSim();
       startTelegramBridge();
       startBlogAutoScheduler();
+      startTaskHoldScheduler();
 
       server.listen(PORT, () => {
         console.log(`[Server] Grove Backend + Socket.io running on port ${PORT} [${process.env.NODE_ENV || "development"}]`);
@@ -92,6 +97,7 @@ if (require.main === module) {
         stopOfficeLifeSim();
         stopTelegramBridge();
         stopBlogAutoScheduler();
+        stopTaskHoldScheduler();
         server.close(() => process.exit(0));
       };
       process.once("SIGINT", shutdown);
