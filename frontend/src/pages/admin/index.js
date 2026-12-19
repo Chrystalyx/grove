@@ -11,3 +11,4 @@ export { default as WebsiteContentPage } from './websiteContent'
 
 export { default as ProjectsPage } from './projects'
 export { default as BlogPage } from './blog'
+export { default as CataloguePage } from './catalogue'

@@ -32,13 +32,59 @@ const Task = db.define(
       allowNull: true,
       field: "cover_image",
     },
+    ticketNumber: {
+      type: DataTypes.STRING(32),
+      allowNull: true,
+      field: "ticket_number",
+    },
+    ticketType: {
+      type: DataTypes.ENUM("incident", "service-request", "change", "task"),
+      allowNull: false,
+      defaultValue: "task",
+      field: "ticket_type",
+    },
+    category: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+      defaultValue: "General",
+    },
+    requesterName: {
+      type: DataTypes.STRING(120),
+      allowNull: true,
+      field: "requester_name",
+    },
+    requesterEmail: {
+      type: DataTypes.STRING(160),
+      allowNull: true,
+      field: "requester_email",
+    },
+    slaDueAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "sla_due_at",
+    },
     status: {
-      type: DataTypes.ENUM("todo", "in-progress", "completed"),
+      type: DataTypes.ENUM("todo", "in-progress", "on-hold", "completed"),
       allowNull: false,
       defaultValue: "todo",
     },
+    onHoldReason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      field: "on_hold_reason",
+    },
+    onHoldUntil: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "on_hold_until",
+    },
+    onHoldNextStatus: {
+      type: DataTypes.ENUM("todo", "in-progress", "completed"),
+      allowNull: true,
+      field: "on_hold_next_status",
+    },
     priority: {
-      type: DataTypes.ENUM("low", "medium", "high"),
+      type: DataTypes.ENUM("low", "medium", "high", "urgent"),
       allowNull: false,
       defaultValue: "medium",
     },
@@ -67,6 +113,11 @@ const Task = db.define(
       allowNull: false,
       defaultValue: false,
     },
+    archivedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "archived_at",
+    },
     orderIndex: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -83,6 +134,8 @@ const Task = db.define(
       { fields: ["status"] },
       { fields: ["priority"] },
       { fields: ["assignee_id"] },
+      { fields: ["status", "on_hold_until"] },
+      { fields: ["workspace_id", "archived_at"] },
     ],
   }
 );

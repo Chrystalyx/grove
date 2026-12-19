@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Scale,
   Newspaper,
+  Tag,
 } from 'lucide-react'
 
 const menuItems = [
@@ -72,6 +73,11 @@ const menuItems = [
     id: 'blog',
     label: 'Blog',
     icon: Newspaper,
+  },
+  {
+    id: 'catalogue',
+    label: 'Catalogue Pricelist',
+    icon: Tag,
   },
 ]
 

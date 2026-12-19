@@ -402,3 +402,38 @@ export const virtualOfficeAiService = {
     return res.data
   },
 }
+
+export const catalogueService = {
+  getCatalogue: async (params = {}) => {
+    const res = await apiClient.get('/catalogue', { params })
+    return res.data
+  },
+  getCatalogueJson: async (activeOnly = false) => {
+    const res = await apiClient.get('/catalogue/json', {
+      params: activeOnly ? { activeOnly: 'true' } : undefined,
+    })
+    return res.data
+  },
+  estimateProject: async (payload) => {
+    const res = await apiClient.post('/catalogue/estimate', payload)
+    return res.data
+  },
+  createItem: async (payload) => {
+    const res = await apiClient.post('/admin/catalogue', payload)
+    return res.data
+  },
+  updateItem: async (id, payload) => {
+    const res = await apiClient.put(`/admin/catalogue/${id}`, payload)
+    return res.data
+  },
+  deleteItem: async (id, force = false) => {
+    const res = await apiClient.delete(`/admin/catalogue/${id}`, {
+      params: force ? { force: 'true' } : undefined,
+    })
+    return res.data
+  },
+  importJson: async (payload) => {
+    const res = await apiClient.post('/admin/catalogue/import', payload)
+    return res.data
+  },
+}

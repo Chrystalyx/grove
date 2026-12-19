@@ -55,6 +55,25 @@ const securityMiddleware = {
     });
   },
 
+  "configure-EstimateRateLimiter": () => {
+    return rateLimit({
+      windowMs: 60 * 1000,
+      max: 5,
+      standardHeaders: true,
+      legacyHeaders: false,
+      handler: (req, res) => {
+        res
+          .status(429)
+          .json(
+            responseHelper["format-ErrorResponse"](
+              "Too many estimate requests from this IP. Please wait a minute and try again.",
+              429
+            )
+          );
+      },
+    });
+  },
+
   "configure-AuthRateLimiter": () => {
     return rateLimit({
       windowMs: 15 * 60 * 1000,
