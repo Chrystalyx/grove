@@ -2,15 +2,10 @@ const express = require("express");
 const router = express.Router();
 
 const authController = require("../controllers/authController");
-const securityMiddleware = require("../middleware/securityMiddleware");
 const authMiddleware = require("../middleware/authMiddleware");
 
-// Public route: Login with dedicated brute-force rate limiter
-router.post(
-  "/login",
-  securityMiddleware["configure-AuthRateLimiter"](),
-  authController["process-LoginUser"]
-);
+// Public route: Login
+router.post("/login", authController["process-LoginUser"]);
 
 // Protected routes: Require valid JWT token
 router.get(

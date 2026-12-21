@@ -437,3 +437,52 @@ export const catalogueService = {
     return res.data
   },
 }
+
+export const sdlcService = {
+  getGlobalOverview: async () => {
+    const res = await apiClient.get('/admin/sdlc/overview')
+    return res.data
+  },
+  getWorkspaceSdlc: async (workspaceId) => {
+    const res = await apiClient.get(`/admin/sdlc/workspaces/${workspaceId}`)
+    return res.data
+  },
+  initializeWorkspaceSdlc: async (workspaceId) => {
+    const res = await apiClient.post(`/admin/sdlc/workspaces/${workspaceId}/initialize`)
+    return res.data
+  },
+  exportDossier: async (workspaceId) => {
+    const res = await apiClient.get(`/admin/sdlc/workspaces/${workspaceId}/export`)
+    return res.data
+  },
+  syncPhaseToCalendar: async (phaseId) => {
+    const res = await apiClient.post(`/admin/sdlc/phases/${phaseId}/sync-calendar`)
+    return res.data
+  },
+  draftProjectFromSdlc: async (workspaceId) => {
+    const res = await apiClient.post(`/admin/sdlc/workspaces/${workspaceId}/draft-project`)
+    return res.data
+  },
+  draftBlogFromSdlc: async (workspaceId) => {
+    const res = await apiClient.post(`/admin/sdlc/workspaces/${workspaceId}/draft-blog`)
+    return res.data
+  },
+  updatePhase: async (phaseId, payload) => {
+    const res = await apiClient.put(`/admin/sdlc/phases/${phaseId}`, payload)
+    return res.data
+  },
+  createDocument: async (phaseId, payload) => {
+    const res = await apiClient.post(`/admin/sdlc/phases/${phaseId}/documents`, payload)
+    return res.data
+  },
+  updateDocument: async (docId, payload) => {
+    const res = await apiClient.put(`/admin/sdlc/documents/${docId}`, payload)
+    return res.data
+  },
+  deleteDocument: async (docId, force = false) => {
+    const res = await apiClient.delete(`/admin/sdlc/documents/${docId}`, {
+      params: force ? { force: 'true' } : undefined,
+    })
+    return res.data
+  },
+}

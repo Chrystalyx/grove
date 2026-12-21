@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
-import { Search, Eye, Printer, CheckCircle2, Clock, AlertCircle } from 'lucide-react'
+import { Search, Eye, Printer, ChevronDown } from 'lucide-react'
 import { formatRupiah } from '@/helpers'
 import TablePagination from '@/components/ui/tablePagination'
 
@@ -8,7 +8,15 @@ const statusTabs = [
   { id: 'paid', label: 'Paid' },
   { id: 'pending', label: 'Pending' },
   { id: 'overdue', label: 'Overdue' },
+  { id: 'cancelled', label: 'Cancelled' },
 ]
+
+const STATUS_SELECT_STYLES = {
+  paid: 'bg-emerald-50 text-emerald-700 border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300',
+  pending: 'bg-amber-50 text-amber-700 border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300',
+  overdue: 'bg-rose-50 text-rose-700 border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300',
+  cancelled: 'bg-zinc-100 text-zinc-600 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
+}
 
 export default function InvoiceTable({
   invoices = [],
@@ -20,6 +28,8 @@ export default function InvoiceTable({
   onViewInvoice,
   onPdfInvoice,
   onSelectInvoice,
+  onUpdateStatus,
+  updatingStatusId = null,
 }) {
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 5
@@ -161,24 +171,23 @@ export default function InvoiceTable({
                       {formatRupiah(inv.amount)}
                     </td>
                     <td className="py-3.5 px-3 text-center">
-                      {inv.status === 'paid' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-500/20">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Paid</span>
-                        </span>
-                      )}
-                      {inv.status === 'pending' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-500/20">
-                          <Clock className="w-3 h-3" />
-                          <span>Pending</span>
-                        </span>
-                      )}
-                      {inv.status === 'overdue' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-500/20">
-                          <AlertCircle className="w-3 h-3" />
-                          <span>Overdue</span>
-                        </span>
-                      )}
+                      <div className="relative inline-flex items-center">
+                        <select
+                          aria-label={`Change status for invoice ${inv.id}`}
+                          value={inv.status}
+                          disabled={updatingStatusId === inv.id}
+                          onChange={(e) => onUpdateStatus && onUpdateStatus(inv, e.target.value)}
+                          className={`appearance-none pl-2.5 pr-6 py-1 rounded-full text-[11px] font-semibold border outline-hidden cursor-pointer transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                            STATUS_SELECT_STYLES[inv.status] || STATUS_SELECT_STYLES.pending
+                          }`}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="paid">Paid</option>
+                          <option value="overdue">Overdue</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        <ChevronDown className="w-3 h-3 pointer-events-none absolute right-2 opacity-70" />
+                      </div>
                     </td>
                     <td className="py-3.5 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">

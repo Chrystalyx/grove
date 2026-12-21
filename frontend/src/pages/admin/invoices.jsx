@@ -44,6 +44,7 @@ export default function InvoicesPage() {
   const [selectedDetailInvoice, setSelectedDetailInvoice] = useState(null)
   const [selectedPdfInvoice, setSelectedPdfInvoice] = useState(null)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [updatingStatusId, setUpdatingStatusId] = useState(null)
 
   const [newClient, setNewClient] = useState('')
   const [newEmail, setNewEmail] = useState('')
@@ -55,6 +56,36 @@ export default function InvoicesPage() {
   const paidTotal = invoices.filter((i) => i.status === 'paid').reduce((acc, i) => acc + i.amount, 0)
   const pendingTotal = invoices.filter((i) => i.status === 'pending').reduce((acc, i) => acc + i.amount, 0)
   const overdueTotal = invoices.filter((i) => i.status === 'overdue').reduce((acc, i) => acc + i.amount, 0)
+
+  const handleUpdateStatus = async (invoice, nextStatus) => {
+    if (!invoice || !nextStatus || invoice.status === nextStatus) return
+    setUpdatingStatusId(invoice.id)
+    try {
+      await invoiceService.updateStatus(invoice.id, nextStatus)
+      setSelectedDetailInvoice((prev) =>
+        prev && prev.id === invoice.id ? { ...prev, status: nextStatus } : prev
+      )
+      if (nextStatus === 'paid') {
+        toast.success(
+          'Invoice Marked as Paid',
+          `Invoice #${invoice.id} is paid and a settled Client Revenue transaction was recorded in Finance.`
+        )
+      } else {
+        toast.success(
+          'Invoice Status Updated',
+          `Invoice #${invoice.id} status changed to ${nextStatus}.`
+        )
+      }
+      await refetch()
+    } catch (err) {
+      toast.error(
+        'Status update failed',
+        err?.response?.data?.message || err.message
+      )
+    } finally {
+      setUpdatingStatusId(null)
+    }
+  }
 
   const handleCreateInvoice = async (e) => {
     e.preventDefault()
@@ -131,12 +162,18 @@ export default function InvoicesPage() {
         setSearchQuery={setSearchQuery}
         onViewInvoice={setSelectedDetailInvoice}
         onPdfInvoice={setSelectedPdfInvoice}
+        onUpdateStatus={handleUpdateStatus}
+        updatingStatusId={updatingStatusId}
       />
 
       <InvoiceDetailsModal
         invoice={selectedDetailInvoice}
         onClose={() => setSelectedDetailInvoice(null)}
         onOpenPdf={(inv) => setSelectedPdfInvoice(inv)}
+        onUpdateStatus={handleUpdateStatus}
+        isUpdating={Boolean(
+          selectedDetailInvoice && updatingStatusId === selectedDetailInvoice.id
+        )}
       />
 
       <InvoicePreviewModal

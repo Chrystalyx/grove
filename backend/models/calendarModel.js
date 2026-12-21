@@ -68,6 +68,26 @@ const CalendarEvent = db.define(
       allowNull: true,
       field: "synced_at",
     },
+    workspaceId: {
+      type: DataTypes.STRING(36),
+      allowNull: true,
+      field: "workspace_id",
+      references: {
+        model: "workspaces",
+        key: "id",
+      },
+      onDelete: "SET NULL",
+    },
+    sdlcPhaseId: {
+      type: DataTypes.STRING(36),
+      allowNull: true,
+      field: "sdlc_phase_id",
+      references: {
+        model: "sdlc_phases",
+        key: "id",
+      },
+      onDelete: "SET NULL",
+    },
   },
   {
     tableName: "calendar_events",

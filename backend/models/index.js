@@ -23,6 +23,7 @@ const Blog = require("./blogModel");
 const { AiAgent, AiAgentTask } = require("./aiAgentModel");
 const ContentItem = require("./contentItemModel");
 const CatalogueItem = require("./catalogueModel");
+const { SdlcPhase, SdlcDocument } = require("./sdlcModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -247,6 +248,38 @@ Workspace.addHook("afterCreate", async (workspace, options) => {
 });
 
 
+// Workspace & SDLC Associations
+Workspace.hasMany(SdlcPhase, {
+  foreignKey: "workspaceId",
+  as: "sdlcPhases",
+  onDelete: "CASCADE",
+});
+SdlcPhase.belongsTo(Workspace, {
+  foreignKey: "workspaceId",
+  as: "workspace",
+});
+SdlcPhase.belongsTo(User, {
+  foreignKey: "ownerId",
+  as: "owner",
+});
+SdlcPhase.hasMany(SdlcDocument, {
+  foreignKey: "phaseId",
+  as: "documents",
+  onDelete: "CASCADE",
+});
+SdlcDocument.belongsTo(SdlcPhase, {
+  foreignKey: "phaseId",
+  as: "phase",
+});
+SdlcDocument.belongsTo(Workspace, {
+  foreignKey: "workspaceId",
+  as: "workspace",
+});
+SdlcDocument.belongsTo(User, {
+  foreignKey: "ownerId",
+  as: "owner",
+});
+
 module.exports = {
   db,
   User,
@@ -274,4 +307,6 @@ module.exports = {
   AiAgentTask,
   ContentItem,
   CatalogueItem,
+  SdlcPhase,
+  SdlcDocument,
 };
