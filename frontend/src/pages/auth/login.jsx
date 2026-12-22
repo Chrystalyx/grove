@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import logoGrove from '@/assets/Logo_Grove.png'
 import { useAuth } from '@/context/authContext'
+import { executeRecaptchaAction } from '@/helpers'
 
 export default function LoginPage({ onLogin = () => {} }) {
   const { login } = useAuth()
@@ -66,7 +67,8 @@ export default function LoginPage({ onLogin = () => {} }) {
 
     setIsLoading(true)
     try {
-      const user = await login(username.trim(), password)
+      const recaptchaToken = await executeRecaptchaAction('admin_login')
+      const user = await login(username.trim(), password, recaptchaToken)
       onLogin(user)
     } catch (err) {
       const message =

@@ -3,9 +3,14 @@ const router = express.Router();
 
 const authController = require("../controllers/authController");
 const authMiddleware = require("../middleware/authMiddleware");
+const recaptchaMiddleware = require("../middleware/recaptchaMiddleware");
 
-// Public route: Login
-router.post("/login", authController["process-LoginUser"]);
+// Public route: Login (protected by reCAPTCHA v3 when RECAPTCHA_SECRET_KEY is configured)
+router.post(
+  "/login",
+  recaptchaMiddleware["verify-RecaptchaToken"]("admin_login"),
+  authController["process-LoginUser"]
+);
 
 // Protected routes: Require valid JWT token
 router.get(
