@@ -40,12 +40,30 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(loggerMiddleware["log-ApiRequest"]);
 
-// Static Uploads Directory
-const uploadsDir = path.join(__dirname, "uploads", "avatars");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+// Static Uploads Directory (categorized ai-media subfolders + legacy flat-path fallback)
+for (const sub of [
+  ["uploads", "avatars"],
+  ["uploads", "ai-media", "unsplash"],
+  ["uploads", "ai-media", "canva"],
+  ["uploads", "ai-media", "videos"],
+]) {
+  const dir = path.join(__dirname, ...sub);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 }
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.get("/uploads/ai-media/:filename", (req, res, next) => {
+  const safeName = path.basename(String(req.params.filename || ""));
+  if (!safeName) return next();
+  for (const folder of ["canva", "unsplash", "videos"]) {
+    const candidate = path.join(__dirname, "uploads", "ai-media", folder, safeName);
+    if (fs.existsSync(candidate)) {
+      return res.sendFile(candidate);
+    }
+  }
+  return next();
+});
 
 // API Routes
 app.use("/api/health", healthRoutes);

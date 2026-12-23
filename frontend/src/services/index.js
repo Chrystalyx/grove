@@ -226,6 +226,27 @@ export const contentService = {
     const res = await apiClient.delete(`/admin/content/${id}`)
     return res.data
   },
+  getMediaSummary: async () => {
+    const res = await apiClient.get('/admin/content/media-summary')
+    return res.data
+  },
+  exportBackup: async (category = 'all') => {
+    const res = await apiClient.get('/admin/content/export', {
+      params: { category },
+      responseType: 'blob',
+    })
+    const dateStamp = new Date().toISOString().slice(0, 10)
+    const filename = `grove-content-backup-${category}-${dateStamp}.zip`
+    const blobUrl = window.URL.createObjectURL(new Blob([res.data], { type: 'application/zip' }))
+    const link = document.createElement('a')
+    link.href = blobUrl
+    link.setAttribute('download', filename)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(blobUrl)
+    return { ok: true, filename }
+  },
 }
 
 export const analyticsService = {

@@ -5,6 +5,10 @@ import {
   MAP_ROWS,
   WORLD_WIDTH,
   WORLD_HEIGHT,
+  GARDEN_PAD_X,
+  GARDEN_PAD_Y,
+  TOTAL_WORLD_WIDTH,
+  TOTAL_WORLD_HEIGHT,
   OFFICE_ZONES,
   OFFICE_FURNITURE,
   ROLE_HEX_COLORS,
@@ -17,12 +21,21 @@ import {
 } from './pixelArtAtlas'
 import { normalizeAppearance } from './characterSpriteEngine'
 import { renderOfficeEnvironment } from './officeEnvironmentRenderer'
+import {
+  EDITABLE_ORNAMENT_CATALOG,
+  WALL_PRESETS,
+  loadSavedLayout,
+  saveCustomLayout,
+  clearSavedLayout,
+  getDefaultLayout,
+  buildCollisionGridFrom,
+} from './officeLayoutStore'
 
 const PLAYER_SPEED = 220
 const MOVE_EMIT_INTERVAL_MS = 65
 const PROXIMITY_RADIUS_PX = 140
-const DEFAULT_ZOOM = 1.12
-const MIN_ZOOM = 0.6
+const DEFAULT_ZOOM = 1.08
+const MIN_ZOOM = 0.52
 const MAX_ZOOM = 1.85
 
 function hashString(str = '') {
@@ -129,6 +142,7 @@ const OFFICE_PNG_ASSET_KEYS = [
   'vo_cubicle_cool_code',
   'vo_swivel_chair',
   'vo_orange_chair',
+  'vo_bench',
   'vo_plant',
   'vo_lamp_red',
   'vo_lamp_blue',
@@ -153,7 +167,19 @@ export default class OfficeScene extends Phaser.Scene {
     super({ key: 'OfficeScene' })
     this.bridge = bridge
     this.isDark = Boolean(bridge.isDark)
-    this.collisionGrid = buildCollisionGrid()
+    const initialLayout = loadSavedLayout()
+    this.activeWalls = initialLayout.walls
+    this.activeFurniture = initialLayout.furniture
+    this.activeZoneFloors = initialLayout.zoneFloors || {}
+    this.activePatios = initialLayout.patios || []
+    this.collisionGrid = buildCollisionGridFrom(this.activeWalls, this.activeFurniture)
+    this.layoutEditMode = false
+    this.layoutEditTool = 'select'
+    this.layoutPlacePresetId = 'plant'
+    this.layoutWallPresetId = 'wall_v'
+    this.layoutPatioPresetId = 'patio_paint'
+    this.selectedLayoutTarget = null
+    this.editOverlayGfx = null
     this.avatars = new Map()
     this.selfId = null
     this.pendingState = null
@@ -219,20 +245,24 @@ export default class OfficeScene extends Phaser.Scene {
     OFFICE_PNG_ASSET_KEYS.forEach((key) => {
       this.load.image(key, `/assets/office/${key}.png`)
     })
-    this.load.image('vo_bench_custom', '/assets/new-office/Bench.png')
   }
 
   getMinZoom() {
     const cam = this.cameras?.main
     if (!cam || !cam.width || !cam.height) return MIN_ZOOM
-    const coverZoom = Math.max(cam.width / WORLD_WIDTH, cam.height / WORLD_HEIGHT)
+    const coverZoom = Math.max(cam.width / TOTAL_WORLD_WIDTH, cam.height / TOTAL_WORLD_HEIGHT)
     return Math.max(MIN_ZOOM, coverZoom)
   }
 
   create() {
     ensurePixelArtAtlas(this)
 
-    this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT)
+    this.cameras.main.setBounds(
+      -GARDEN_PAD_X * TILE_SIZE,
+      -GARDEN_PAD_Y * TILE_SIZE,
+      TOTAL_WORLD_WIDTH,
+      TOTAL_WORLD_HEIGHT
+    )
     const startZoom = Phaser.Math.Clamp(DEFAULT_ZOOM, this.getMinZoom(), MAX_ZOOM)
     this.cameras.main.setZoom(startZoom)
     this.cameras.main.centerOn(33 * TILE_SIZE, 17 * TILE_SIZE)
@@ -242,6 +272,7 @@ export default class OfficeScene extends Phaser.Scene {
     this.furnitureLayer = this.add.container(0, 0).setDepth(2)
     this.deskBadgeLayer = this.add.container(0, 0).setDepth(4)
     this.decorOverlayLayer = this.add.container(0, 0).setDepth(25)
+    this.editOverlayGfx = this.add.graphics().setDepth(30)
 
     this.renderEnvironment()
 
@@ -301,7 +332,7 @@ export default class OfficeScene extends Phaser.Scene {
     // Drag-to-pan + inertia fling + click-to-move on pointerup (TinyFloor CameraRig pattern)
     this.input.on('pointerdown', (pointer, currentlyOver) => {
       this.flingVelocity = null
-      if (currentlyOver && currentlyOver.length > 0) return
+      if (!this.layoutEditMode && currentlyOver && currentlyOver.length > 0) return
 
       this.dragState = {
         startX: pointer.x,
@@ -369,8 +400,17 @@ export default class OfficeScene extends Phaser.Scene {
         this.suppressNextFloorClick = false
         return
       }
-      if (currentlyOver && currentlyOver.length > 0) return
       if (pointer.rightButtonDown() || pointer.middleButtonDown()) return
+
+      if (this.layoutEditMode) {
+        const worldPt = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
+        const clickedCol = Math.floor(worldPt.x / TILE_SIZE)
+        const clickedRow = Math.floor(worldPt.y / TILE_SIZE)
+        this.handleLayoutEditorClick(clickedCol, clickedRow)
+        return
+      }
+
+      if (currentlyOver && currentlyOver.length > 0) return
 
       this.bridge.onCanvasEmptyClick?.()
       this.pendingSeat = null
@@ -671,6 +711,474 @@ export default class OfficeScene extends Phaser.Scene {
 
   renderEnvironment() {
     renderOfficeEnvironment(this, hashString)
+    this.renderLayoutEditOverlay()
+  }
+
+  rebuildChairsFromActiveFurniture() {
+    this.chairs = (this.activeFurniture || OFFICE_FURNITURE).flatMap((item) => {
+      if (
+        item.type === 'swivelChair' ||
+        item.type === 'orangeChair' ||
+        item.type === 'devChair' ||
+        item.type === 'armchair'
+      ) {
+        return [{ ...item, faceDir: item.faceDir || 'down' }]
+      }
+      if (item.type === 'bench') {
+        return [
+          { ...item, x: item.x, faceDir: item.faceDir || 'down' },
+          { ...item, x: item.x + 1, faceDir: item.faceDir || 'down' },
+        ]
+      }
+      if (item.type === 'sofa') {
+        const seatRow = item.h >= 2 ? item.y + 1 : item.y
+        const seats = []
+        for (let c = 0; c < item.w; c += 1) {
+          seats.push({
+            ...item,
+            x: item.x + c,
+            y: seatRow,
+            faceDir: item.faceDir || 'down',
+          })
+        }
+        return seats
+      }
+      return []
+    })
+  }
+
+  notifyLayoutSelection() {
+    if (!this.selectedLayoutTarget) {
+      this.bridge.onLayoutSelectionChange?.(null)
+      return
+    }
+    const { kind, index, zoneId } = this.selectedLayoutTarget
+    if (kind === 'zone') {
+      const zone = OFFICE_ZONES.find((z) => z.id === zoneId)
+      if (!zone) {
+        this.selectedLayoutTarget = null
+        this.bridge.onLayoutSelectionChange?.(null)
+        return
+      }
+      this.bridge.onLayoutSelectionChange?.({
+        kind: 'zone',
+        zoneId: zone.id,
+        item: {
+          id: zone.id,
+          name: zone.name,
+          floorStyle: this.activeZoneFloors?.[zone.id] || zone.floorStyle,
+          x: zone.bounds.x1,
+          y: zone.bounds.y1,
+          w: zone.bounds.x2 - zone.bounds.x1 + 1,
+          h: zone.bounds.y2 - zone.bounds.y1 + 1,
+        },
+      })
+      return
+    }
+    const list =
+      kind === 'wall'
+        ? this.activeWalls
+        : kind === 'patio'
+          ? this.activePatios
+          : this.activeFurniture
+    const item = list[index]
+    if (!item) {
+      this.selectedLayoutTarget = null
+      this.bridge.onLayoutSelectionChange?.(null)
+      return
+    }
+    this.bridge.onLayoutSelectionChange?.({ kind, index, item: { ...item } })
+  }
+
+  commitLayoutChange() {
+    this.collisionGrid = buildCollisionGridFrom(this.activeWalls, this.activeFurniture)
+    this.rebuildChairsFromActiveFurniture()
+    saveCustomLayout({
+      walls: this.activeWalls,
+      furniture: this.activeFurniture,
+      zoneFloors: this.activeZoneFloors,
+      patios: this.activePatios,
+    })
+    this.renderEnvironment()
+    this.notifyLayoutSelection()
+  }
+
+  setLayoutEditMode(enabled) {
+    this.layoutEditMode = Boolean(enabled)
+    if (!this.layoutEditMode) {
+      this.selectedLayoutTarget = null
+      this.notifyLayoutSelection()
+    } else {
+      this.cameras?.main?.stopFollow()
+      this.cameraFollowing = false
+    }
+    this.renderLayoutEditOverlay()
+  }
+
+  setLayoutEditTool(tool, presetId) {
+    if (tool) this.layoutEditTool = tool
+    if (tool === 'place' && presetId) this.layoutPlacePresetId = presetId
+    if (tool === 'wall' && presetId) this.layoutWallPresetId = presetId
+    if (tool === 'floor' && presetId) this.layoutPatioPresetId = presetId
+    this.renderLayoutEditOverlay()
+  }
+
+  findFurnitureAtTile(col, row) {
+    // Search top-most first (reverse order), prefer non-rug ornaments over rugs
+    let rugMatch = -1
+    for (let i = this.activeFurniture.length - 1; i >= 0; i -= 1) {
+      const f = this.activeFurniture[i]
+      if (col >= f.x && col < f.x + f.w && row >= f.y && row < f.y + f.h) {
+        if (f.type === 'rug') {
+          if (rugMatch === -1) rugMatch = i
+        } else {
+          return i
+        }
+      }
+    }
+    return rugMatch
+  }
+
+  findWallAtTile(col, row) {
+    for (let i = this.activeWalls.length - 1; i >= 0; i -= 1) {
+      const w = this.activeWalls[i]
+      if (col >= w.x && col < w.x + w.w && row >= w.y && row < w.y + w.h) {
+        return i
+      }
+    }
+    return -1
+  }
+
+  findPatioAtTile(col, row) {
+    for (let i = this.activePatios.length - 1; i >= 0; i -= 1) {
+      const p = this.activePatios[i]
+      if (col >= p.x && col < p.x + p.w && row >= p.y && row < p.y + p.h) {
+        return i
+      }
+    }
+    return -1
+  }
+
+  paintPatioTile(col, row) {
+    if (this.findPatioAtTile(col, row) !== -1) return
+    this.activePatios.push({ x: col, y: row, w: 1, h: 1 })
+    this.selectedLayoutTarget = null
+    this.commitLayoutChange()
+  }
+
+  erasePatioTile(col, row) {
+    let changed = false
+    const nextPatios = []
+    for (const p of this.activePatios) {
+      const pw = Math.max(1, p.w || 1)
+      const ph = Math.max(1, p.h || 1)
+      if (col >= p.x && col < p.x + pw && row >= p.y && row < p.y + ph) {
+        changed = true
+        // Expand only the affected patio rect into 1x1 tiles, omitting (col, row)
+        for (let r = p.y; r < p.y + ph; r += 1) {
+          for (let c = p.x; c < p.x + pw; c += 1) {
+            if (c === col && r === row) continue
+            nextPatios.push({ x: c, y: r, w: 1, h: 1 })
+          }
+        }
+      } else {
+        nextPatios.push(p)
+      }
+    }
+    if (changed) {
+      this.activePatios = nextPatios
+      this.selectedLayoutTarget = null
+      this.commitLayoutChange()
+    }
+  }
+
+  handleLayoutEditorClick(col, row) {
+    const minCol = -GARDEN_PAD_X
+    const maxCol = MAP_COLS + GARDEN_PAD_X - 1
+    const minRow = -GARDEN_PAD_Y
+    const maxRow = MAP_ROWS + GARDEN_PAD_Y - 1
+    if (col < minCol || col > maxCol || row < minRow || row > maxRow) return
+
+    if (this.layoutEditTool === 'floor') {
+      // 1. Check if user clicked on a carpet (rug)
+      for (let i = this.activeFurniture.length - 1; i >= 0; i -= 1) {
+        const f = this.activeFurniture[i]
+        if (f.type === 'rug' && col >= f.x && col < f.x + f.w && row >= f.y && row < f.y + f.h) {
+          this.selectedLayoutTarget = { kind: 'furniture', index: i }
+          this.renderLayoutEditOverlay()
+          this.notifyLayoutSelection()
+          return
+        }
+      }
+      // 2. Check if user clicked inside an indoor room zone (not Garden Patio)
+      const zone = getZoneAtPixel(col * TILE_SIZE + 16, row * TILE_SIZE + 16)
+      if (zone && !zone.isOutdoorFallback) {
+        this.selectedLayoutTarget = { kind: 'zone', zoneId: zone.id }
+        this.renderLayoutEditOverlay()
+        this.notifyLayoutSelection()
+        return
+      }
+      // 3. Outdoor Garden area: 1x1 per-tile Patio Paint or Erase
+      if (this.layoutPatioPresetId === 'patio_erase') {
+        this.erasePatioTile(col, row)
+      } else {
+        this.paintPatioTile(col, row)
+      }
+      return
+    }
+
+    if (this.layoutEditTool === 'place') {
+      const preset =
+        EDITABLE_ORNAMENT_CATALOG.find((p) => p.id === this.layoutPlacePresetId) ||
+        EDITABLE_ORNAMENT_CATALOG[0]
+      const newItem = {
+        type: preset.type,
+        x: Math.min(maxCol - preset.w + 1, Math.max(minCol, col)),
+        y: Math.min(maxRow - preset.h + 1, Math.max(minRow, row)),
+        w: preset.w,
+        h: preset.h,
+        solid: Boolean(preset.solid),
+        ...(preset.faceDir ? { faceDir: preset.faceDir } : {}),
+        ...(preset.variant ? { variant: preset.variant } : {}),
+        ...(preset.color ? { color: preset.color } : {}),
+      }
+      this.activeFurniture.push(newItem)
+      this.selectedLayoutTarget = {
+        kind: 'furniture',
+        index: this.activeFurniture.length - 1,
+      }
+      this.commitLayoutChange()
+      return
+    }
+
+    if (this.layoutEditTool === 'wall') {
+      const wallIdx = this.findWallAtTile(col, row)
+      if (wallIdx !== -1) {
+        this.selectedLayoutTarget = { kind: 'wall', index: wallIdx }
+        this.renderLayoutEditOverlay()
+        this.notifyLayoutSelection()
+        return
+      }
+      const preset =
+        WALL_PRESETS.find((p) => p.id === this.layoutWallPresetId) || WALL_PRESETS[0]
+      const newWall = {
+        x: Math.min(MAP_COLS - preset.w, Math.max(0, col)),
+        y: Math.min(MAP_ROWS - preset.h, Math.max(0, row)),
+        w: preset.w,
+        h: preset.h,
+        ...(preset.exterior ? { exterior: true } : {}),
+      }
+      this.activeWalls.push(newWall)
+      this.selectedLayoutTarget = {
+        kind: 'wall',
+        index: this.activeWalls.length - 1,
+      }
+      this.commitLayoutChange()
+      return
+    }
+
+    // Default tool: 'select' (pick ornament/wall, or click empty tile to move selected item)
+    const furnIdx = this.findFurnitureAtTile(col, row)
+    if (furnIdx !== -1) {
+      this.selectedLayoutTarget = { kind: 'furniture', index: furnIdx }
+      this.renderLayoutEditOverlay()
+      this.notifyLayoutSelection()
+      return
+    }
+
+    const wallIdx = this.findWallAtTile(col, row)
+    if (wallIdx !== -1) {
+      this.selectedLayoutTarget = { kind: 'wall', index: wallIdx }
+      this.renderLayoutEditOverlay()
+      this.notifyLayoutSelection()
+      return
+    }
+
+    const patioIdx = this.findPatioAtTile(col, row)
+    if (patioIdx !== -1) {
+      this.selectedLayoutTarget = { kind: 'patio', index: patioIdx }
+      this.renderLayoutEditOverlay()
+      this.notifyLayoutSelection()
+      return
+    }
+
+    // Clicking an empty tile while an item is selected moves it directly to that tile
+    if (this.selectedLayoutTarget) {
+      const { kind, index } = this.selectedLayoutTarget
+      const list =
+        kind === 'wall'
+          ? this.activeWalls
+          : kind === 'patio'
+            ? this.activePatios
+            : this.activeFurniture
+      const item = list[index]
+      if (item) {
+        item.x = Math.min(maxCol - item.w + 1, Math.max(minCol, col))
+        item.y = Math.min(maxRow - item.h + 1, Math.max(minRow, row))
+        this.commitLayoutChange()
+      }
+    }
+  }
+
+  nudgeSelectedLayoutItem(dx, dy) {
+    if (!this.selectedLayoutTarget) return
+    const { kind, index } = this.selectedLayoutTarget
+    const list =
+      kind === 'wall'
+        ? this.activeWalls
+        : kind === 'patio'
+          ? this.activePatios
+          : this.activeFurniture
+    const item = list[index]
+    if (!item) return
+    const minCol = kind === 'patio' || kind === 'furniture' ? -GARDEN_PAD_X : 0
+    const maxCol = kind === 'patio' || kind === 'furniture' ? MAP_COLS + GARDEN_PAD_X : MAP_COLS
+    const minRow = kind === 'patio' || kind === 'furniture' ? -GARDEN_PAD_Y : 0
+    const maxRow = kind === 'patio' || kind === 'furniture' ? MAP_ROWS + GARDEN_PAD_Y : MAP_ROWS
+    item.x = Math.min(maxCol - item.w, Math.max(minCol, item.x + dx))
+    item.y = Math.min(maxRow - item.h, Math.max(minRow, item.y + dy))
+    if (item.seatTile) {
+      item.seatTile = {
+        ...item.seatTile,
+        x: Math.min(MAP_COLS - 1, Math.max(0, item.seatTile.x + dx)),
+        y: Math.min(MAP_ROWS - 1, Math.max(0, item.seatTile.y + dy)),
+      }
+    }
+    this.commitLayoutChange()
+  }
+
+  resizeSelectedWall(dw, dh) {
+    if (this.selectedLayoutTarget?.kind === 'wall') {
+      const wall = this.activeWalls[this.selectedLayoutTarget.index]
+      if (!wall) return
+      wall.w = Math.min(MAP_COLS - wall.x, Math.max(1, wall.w + dw))
+      wall.h = Math.min(MAP_ROWS - wall.y, Math.max(1, wall.h + dh))
+      this.commitLayoutChange()
+      return
+    }
+    if (this.selectedLayoutTarget?.kind === 'patio') {
+      const patio = this.activePatios[this.selectedLayoutTarget.index]
+      if (!patio) return
+      patio.w = Math.min(MAP_COLS + GARDEN_PAD_X - patio.x, Math.max(2, patio.w + dw))
+      patio.h = Math.min(MAP_ROWS + GARDEN_PAD_Y - patio.y, Math.max(2, patio.h + dh))
+      this.commitLayoutChange()
+      return
+    }
+    if (this.selectedLayoutTarget?.kind === 'furniture') {
+      const item = this.activeFurniture[this.selectedLayoutTarget.index]
+      if (!item || item.type !== 'rug') return
+      item.w = Math.min(MAP_COLS - item.x, Math.max(1, item.w + dw))
+      item.h = Math.min(MAP_ROWS - item.y, Math.max(1, item.h + dh))
+      this.commitLayoutChange()
+    }
+  }
+
+  setSelectedRugColor(colorHex) {
+    if (this.selectedLayoutTarget?.kind !== 'furniture') return
+    const item = this.activeFurniture[this.selectedLayoutTarget.index]
+    if (!item || item.type !== 'rug') return
+    item.color = Number(colorHex)
+    this.commitLayoutChange()
+  }
+
+  setZoneFloorStyle(zoneId, floorStyle) {
+    if (!zoneId || !floorStyle) return
+    this.activeZoneFloors = {
+      ...(this.activeZoneFloors || {}),
+      [zoneId]: floorStyle,
+    }
+    this.selectedLayoutTarget = { kind: 'zone', zoneId }
+    this.commitLayoutChange()
+  }
+
+  toggleSelectedWallExterior() {
+    if (this.selectedLayoutTarget?.kind !== 'wall') return
+    const wall = this.activeWalls[this.selectedLayoutTarget.index]
+    if (!wall) return
+    wall.exterior = !wall.exterior
+    this.commitLayoutChange()
+  }
+
+  deleteSelectedLayoutItem() {
+    if (!this.selectedLayoutTarget) return
+    const { kind, index } = this.selectedLayoutTarget
+    if (kind === 'wall') {
+      this.activeWalls.splice(index, 1)
+    } else if (kind === 'patio') {
+      this.activePatios.splice(index, 1)
+    } else if (kind === 'furniture') {
+      this.activeFurniture.splice(index, 1)
+    }
+    this.selectedLayoutTarget = null
+    this.commitLayoutChange()
+  }
+
+  resetLayoutToDefault() {
+    clearSavedLayout()
+    const def = getDefaultLayout()
+    this.activeWalls = def.walls
+    this.activeFurniture = def.furniture
+    this.activeZoneFloors = {}
+    this.activePatios = def.patios
+    this.selectedLayoutTarget = null
+    this.collisionGrid = buildCollisionGridFrom(this.activeWalls, this.activeFurniture)
+    this.rebuildChairsFromActiveFurniture()
+    this.renderEnvironment()
+    this.notifyLayoutSelection()
+  }
+
+  renderLayoutEditOverlay() {
+    if (!this.editOverlayGfx) return
+    this.editOverlayGfx.clear()
+    if (!this.layoutEditMode) return
+
+    // Subtle 32x32 alignment grid across entire garden + office while Edit Layout Mode is active
+    const startX = -GARDEN_PAD_X * TILE_SIZE
+    const startY = -GARDEN_PAD_Y * TILE_SIZE
+    this.editOverlayGfx.lineStyle(1, 0xfbbf24, 0.14)
+    for (let c = -GARDEN_PAD_X; c <= MAP_COLS + GARDEN_PAD_X; c += 1) {
+      this.editOverlayGfx.lineBetween(c * TILE_SIZE, startY, c * TILE_SIZE, startY + TOTAL_WORLD_HEIGHT)
+    }
+    for (let r = -GARDEN_PAD_Y; r <= MAP_ROWS + GARDEN_PAD_Y; r += 1) {
+      this.editOverlayGfx.lineBetween(startX, r * TILE_SIZE, startX + TOTAL_WORLD_WIDTH, r * TILE_SIZE)
+    }
+
+    // Highlight selected ornament, wall, patio, or room floor zone
+    if (this.selectedLayoutTarget) {
+      const { kind, index, zoneId } = this.selectedLayoutTarget
+      if (kind === 'zone') {
+        const zone = OFFICE_ZONES.find((z) => z.id === zoneId)
+        if (zone) {
+          const rx = zone.bounds.x1 * TILE_SIZE
+          const ry = zone.bounds.y1 * TILE_SIZE
+          const rw = (zone.bounds.x2 - zone.bounds.x1 + 1) * TILE_SIZE
+          const rh = (zone.bounds.y2 - zone.bounds.y1 + 1) * TILE_SIZE
+          this.editOverlayGfx.fillStyle(0x10b981, 0.12)
+          this.editOverlayGfx.fillRect(rx, ry, rw, rh)
+          this.editOverlayGfx.lineStyle(3, 0x10b981, 0.9)
+          this.editOverlayGfx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2)
+        }
+        return
+      }
+      const list =
+        kind === 'wall'
+          ? this.activeWalls
+          : kind === 'patio'
+            ? this.activePatios
+            : this.activeFurniture
+      const item = list[index]
+      if (item) {
+        const rx = item.x * TILE_SIZE
+        const ry = item.y * TILE_SIZE
+        const rw = item.w * TILE_SIZE
+        const rh = item.h * TILE_SIZE
+        const color = kind === 'patio' ? 0x38bdf8 : 0xfbbf24
+        this.editOverlayGfx.fillStyle(color, 0.22)
+        this.editOverlayGfx.fillRect(rx, ry, rw, rh)
+        this.editOverlayGfx.lineStyle(3, color, 0.95)
+        this.editOverlayGfx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2)
+      }
+    }
   }
 
   applyOfficeState(state) {
