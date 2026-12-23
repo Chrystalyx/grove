@@ -42,7 +42,17 @@ function loadRecaptchaScript(siteKey) {
 
 const recaptchaHelper = {
   /**
-   * Lazily loads Google reCAPTCHA v3 (keeping the default badge visible) and executes
+   * Preloads Google reCAPTCHA v3 so the default floating badge stays visible
+   * immediately without waiting for a form submission.
+   */
+  'preload-RecaptchaScript': () => {
+    const siteKey = String(import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim()
+    if (!siteKey) return Promise.resolve(false)
+    return loadRecaptchaScript(siteKey)
+  },
+
+  /**
+   * Loads Google reCAPTCHA v3 (keeping the default badge visible) and executes
    * the given action. Returns null if VITE_RECAPTCHA_SITE_KEY is not configured.
    */
   'execute-RecaptchaAction': async (action = 'submit') => {
@@ -65,8 +75,10 @@ const recaptchaHelper = {
   },
 }
 
+recaptchaHelper.preloadRecaptchaScript = recaptchaHelper['preload-RecaptchaScript']
 recaptchaHelper.executeRecaptchaAction = recaptchaHelper['execute-RecaptchaAction']
 
+export const preloadRecaptchaScript = recaptchaHelper['preload-RecaptchaScript']
 export const executeRecaptchaAction = recaptchaHelper['execute-RecaptchaAction']
 
 export default recaptchaHelper

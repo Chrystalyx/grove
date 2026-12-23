@@ -16,7 +16,7 @@ import { ScrollTrigger } from '@/components/user/animations'
 import { Container, SectionHeading } from '@/components/user/shared'
 import PromptBox from '@/components/ui/promptBox'
 import { catalogueService } from '@/services/index'
-import { executeRecaptchaAction } from '@/helpers'
+import { executeRecaptchaAction, preloadRecaptchaScript } from '@/helpers'
 
 const GROVE_WHATSAPP_NUMBER = (
   import.meta.env.VITE_WHATSAPP_NUMBER || '6285865840194'
@@ -141,6 +141,10 @@ export default function Estimate() {
   const [estimateResult, setEstimateResult] = useState(null)
   const [estimateError, setEstimateError] = useState(null)
   const [selectedAddonCodes, setSelectedAddonCodes] = useState([])
+
+  useEffect(() => {
+    preloadRecaptchaScript()
+  }, [])
 
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {

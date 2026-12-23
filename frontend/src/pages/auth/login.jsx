@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import logoGrove from '@/assets/Logo_Grove.png'
 import { useAuth } from '@/context/authContext'
-import { executeRecaptchaAction } from '@/helpers'
+import { executeRecaptchaAction, preloadRecaptchaScript } from '@/helpers'
 
 export default function LoginPage({ onLogin = () => {} }) {
   const { login } = useAuth()
@@ -28,6 +28,10 @@ export default function LoginPage({ onLogin = () => {} }) {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+
+  useEffect(() => {
+    preloadRecaptchaScript()
+  }, [])
 
   useEffect(() => {
     if (isDarkMode) {
