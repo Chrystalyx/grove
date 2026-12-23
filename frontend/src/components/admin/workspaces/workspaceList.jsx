@@ -11,8 +11,15 @@ import {
   Sparkles,
   Loader2,
   AlertCircle,
+  Tag,
+  Check,
 } from 'lucide-react'
-import { workspaceService } from '@/services/index'
+import {
+  workspaceService,
+  catalogueService,
+  invoiceService,
+  sdlcService,
+} from '@/services/index'
 import useApi from '@/hooks/useApi'
 import { useToast } from '@/context/toastContext'
 import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
@@ -84,6 +91,152 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
   const [formDesc, setFormDesc] = useState('')
   const [formCategory, setFormCategory] = useState('Engineering')
   const [formBillingAmount, setFormBillingAmount] = useState('')
+
+  // Explicit "New Deal from Catalogue" Modal State
+  const [isDealModalOpen, setIsDealModalOpen] = useState(false)
+  const [catalogueLoading, setCatalogueLoading] = useState(false)
+  const [catalogueItems, setCatalogueItems] = useState([])
+  const [dealClientName, setDealClientName] = useState('')
+  const [dealClientEmail, setDealClientEmail] = useState('')
+  const [dealPackageId, setDealPackageId] = useState('')
+  const [dealAddonIds, setDealAddonIds] = useState([])
+  const [dealCreateInvoices, setDealCreateInvoices] = useState(true)
+  const [dealInitSdlc, setDealInitSdlc] = useState(true)
+  const [dealSubmitting, setDealSubmitting] = useState(false)
+
+  const dealPackages = useMemo(
+    () => catalogueItems.filter((it) => it.itemType === 'package'),
+    [catalogueItems]
+  )
+  const dealAddons = useMemo(
+    () => catalogueItems.filter((it) => it.itemType === 'addon'),
+    [catalogueItems]
+  )
+  const selectedDealPackage = useMemo(
+    () => dealPackages.find((p) => p.id === dealPackageId) || null,
+    [dealPackages, dealPackageId]
+  )
+  const selectedDealAddons = useMemo(
+    () => dealAddons.filter((a) => dealAddonIds.includes(a.id)),
+    [dealAddons, dealAddonIds]
+  )
+  const dealTotalIdr = useMemo(() => {
+    const pkgPrice = Number(selectedDealPackage?.price) || 0
+    const addonSum = selectedDealAddons.reduce((s, a) => s + (Number(a.price) || 0), 0)
+    return pkgPrice + addonSum
+  }, [selectedDealPackage, selectedDealAddons])
+  const dealDpAmount = Math.round(dealTotalIdr * 0.5)
+  const dealFinalAmount = dealTotalIdr - dealDpAmount
+
+  const formatRupiah = (val) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    }).format(Number(val) || 0)
+
+  const handleOpenDealModal = async () => {
+    setDealClientName('')
+    setDealClientEmail('')
+    setDealPackageId('')
+    setDealAddonIds([])
+    setDealCreateInvoices(true)
+    setDealInitSdlc(true)
+    setIsDealModalOpen(true)
+    setCatalogueLoading(true)
+    try {
+      const res = await catalogueService.getCatalogue({ isActive: 'true' })
+      const rows = Array.isArray(res?.data?.items)
+        ? res.data.items
+        : Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res)
+            ? res
+            : []
+      setCatalogueItems(rows)
+    } catch {
+      toast.error?.('Failed to load active catalogue items')
+    } finally {
+      setCatalogueLoading(false)
+    }
+  }
+
+  const toggleDealAddon = (id) => {
+    setDealAddonIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    )
+  }
+
+  const handleCreateDeal = async (e) => {
+    e.preventDefault()
+    if (!dealClientName.trim() || !selectedDealPackage) return
+    if (dealCreateInvoices && !dealClientEmail.trim()) {
+      toast.error?.('Client contact email is required to generate 50/50 invoices')
+      return
+    }
+
+    setDealSubmitting(true)
+    try {
+      const addonsLabel =
+        selectedDealAddons.length > 0
+          ? ` + Add-ons: ${selectedDealAddons.map((a) => a.name).join(', ')}`
+          : ''
+      const wsRes = await workspaceService.createWorkspace({
+        name: dealClientName.trim(),
+        category: selectedDealPackage.category || 'Engineering',
+        description: `${selectedDealPackage.name}${addonsLabel}`,
+        billingAmount: 0,
+      })
+      const createdWs = wsRes?.data || wsRes
+
+      if (dealInitSdlc && createdWs?.id) {
+        await sdlcService.initializeWorkspaceSdlc(createdWs.id)
+      }
+
+      if (dealCreateInvoices && createdWs?.id && dealTotalIdr > 0) {
+        const lineItemsBase = [
+          {
+            description: selectedDealPackage.name,
+            quantity: 1,
+            price: Math.round((Number(selectedDealPackage.price) || 0) * 0.5),
+          },
+          ...selectedDealAddons.map((a) => ({
+            description: `Add-on: ${a.name}`,
+            quantity: 1,
+            price: Math.round((Number(a.price) || 0) * 0.5),
+          })),
+        ]
+
+        await invoiceService.createInvoice({
+          workspaceId: createdWs.id,
+          client: dealClientName.trim(),
+          contact: dealClientEmail.trim(),
+          service: `${selectedDealPackage.name} — Phase 1 (50% DP)`,
+          amount: dealDpAmount,
+          status: 'pending',
+          items: lineItemsBase,
+        })
+
+        await invoiceService.createInvoice({
+          workspaceId: createdWs.id,
+          client: dealClientName.trim(),
+          contact: dealClientEmail.trim(),
+          service: `${selectedDealPackage.name} — Phase 2 (50% Final Settlement)`,
+          amount: dealFinalAmount,
+          status: 'pending',
+          items: lineItemsBase,
+        })
+      }
+
+      toast.success?.('Deal workspace created successfully')
+      setIsDealModalOpen(false)
+      await refetch()
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Failed to create deal workspace')
+    } finally {
+      setDealSubmitting(false)
+    }
+  }
 
   const filteredWorkspaces = workspaces.filter(
     (w) =>
@@ -165,7 +318,7 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           </h2>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Search bar */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
@@ -177,6 +330,15 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
               className="pl-9 pr-4 py-2 text-xs sm:text-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl focus:border-blue-500 text-zinc-900 dark:text-zinc-100 outline-hidden w-48 sm:w-64"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={handleOpenDealModal}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 rounded-xl transition-colors shrink-0 cursor-pointer"
+          >
+            <Tag className="w-4 h-4" />
+            <span>New Deal from Catalogue</span>
+          </button>
 
           {/* Create Button */}
           <button
@@ -376,6 +538,184 @@ export default function WorkspaceList({ onSelectWorkspace = () => {} }) {
           )
         })}
       </div>
+
+      {/* Explicit "New Deal from Catalogue" Modal */}
+      {isDealModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs"
+          onClick={() => setIsDealModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2">
+                <Tag className="w-5 h-5 text-emerald-500" />
+                <h3 className="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+                  New Deal from Catalogue
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDealModalOpen(false)}
+                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {catalogueLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
+              </div>
+            ) : (
+              <form onSubmit={handleCreateDeal} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                      Client / Workspace Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={dealClientName}
+                      onChange={(e) => setDealClientName(e.target.value)}
+                      placeholder="e.g. Acme Studio Web"
+                      className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl outline-hidden focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                      Client Contact Email {dealCreateInvoices ? '*' : '(Optional)'}
+                    </label>
+                    <input
+                      type="email"
+                      required={dealCreateInvoices}
+                      value={dealClientEmail}
+                      onChange={(e) => setDealClientEmail(e.target.value)}
+                      placeholder="client@company.com"
+                      className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl outline-hidden focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                    Select Catalogue Package *
+                  </label>
+                  <select
+                    required
+                    value={dealPackageId}
+                    onChange={(e) => setDealPackageId(e.target.value)}
+                    className="w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl outline-hidden focus:border-emerald-500"
+                  >
+                    <option value="">Choose an active package...</option>
+                    {dealPackages.map((pkg) => (
+                      <option key={pkg.id} value={pkg.id}>
+                        {pkg.name} — {formatRupiah(pkg.price)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {dealAddons.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Optional Add-ons
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                      {dealAddons.map((addon) => {
+                        const checked = dealAddonIds.includes(addon.id)
+                        return (
+                          <button
+                            key={addon.id}
+                            type="button"
+                            onClick={() => toggleDealAddon(addon.id)}
+                            className={`flex items-start gap-2 p-2.5 rounded-xl border text-left text-xs transition-all cursor-pointer ${
+                              checked
+                                ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200'
+                                : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 text-zinc-700 dark:text-zinc-300'
+                            }`}
+                          >
+                            <span
+                              className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                                checked
+                                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                                  : 'border-zinc-300 dark:border-zinc-700'
+                              }`}
+                            >
+                              {checked && <Check className="w-3 h-3" />}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">{addon.name}</p>
+                              <p className="text-[11px] opacity-75 tabular-nums">
+                                +{formatRupiah(addon.price)}
+                              </p>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-3.5">
+                  <label className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={dealInitSdlc}
+                      onChange={(e) => setDealInitSdlc(e.target.checked)}
+                      className="rounded border-zinc-300"
+                    />
+                    <span>Initialize full 8-phase SDLC starter documentation</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={dealCreateInvoices}
+                      onChange={(e) => setDealCreateInvoices(e.target.checked)}
+                      className="rounded border-zinc-300"
+                    />
+                    <span>Explicitly create 50% DP &amp; 50% Final Settlement invoices</span>
+                  </label>
+
+                  {selectedDealPackage && (
+                    <div className="pt-2 mt-2 border-t border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-zinc-600 dark:text-zinc-400">
+                        Total Deal: <strong className="text-zinc-900 dark:text-zinc-100 tabular-nums">{formatRupiah(dealTotalIdr)}</strong>
+                      </span>
+                      {dealCreateInvoices && (
+                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
+                          DP: {formatRupiah(dealDpAmount)} · Final: {formatRupiah(dealFinalAmount)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() => setIsDealModalOpen(false)}
+                    className="px-4 py-2 text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={dealSubmitting || !selectedDealPackage}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 rounded-xl cursor-pointer"
+                  >
+                    {dealSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Create Deal Workspace</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Create / Edit Workspace Modal (CRUD UI) */}
       {isModalOpen && (

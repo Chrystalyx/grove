@@ -7,6 +7,11 @@ import {
   Plus,
   ArrowUpRight,
   Loader2,
+  Layers,
+  Ticket,
+  Receipt,
+  CalendarClock,
+  AlertTriangle,
 } from 'lucide-react'
 import AnalyticsTrendsChart from '@/components/admin/analytics/analyticsTrendsChart'
 import MapView from '@/components/admin/analytics/mapView'
@@ -15,6 +20,7 @@ import {
   workspaceService,
   financeService,
   analyticsService,
+  sdlcService,
 } from '@/services/index'
 import useApi from '@/hooks/useApi'
 
@@ -29,6 +35,28 @@ export default function DashboardPage({ onNavigate = () => {} }) {
   const { data: analyticsOverviewData } = useApi(() =>
     analyticsService.getOverview()
   )
+  const { data: sdlcOverviewData } = useApi(() =>
+    sdlcService.getGlobalOverview()
+  )
+
+  const sdlcOverview = useMemo(() => {
+    const raw = sdlcOverviewData?.data || sdlcOverviewData
+    return (
+      raw || {
+        totalWorkspaces: 0,
+        activeSdlcWorkspaces: 0,
+        totalPhases: 0,
+        completedPhases: 0,
+        blockedPhases: 0,
+        activeTickets: 0,
+        onHoldTickets: 0,
+        overdueSlaTickets: 0,
+        pendingInvoicesCount: 0,
+        pendingInvoicesAmount: 0,
+        upcomingMilestones: [],
+      }
+    )
+  }, [sdlcOverviewData])
 
   const workspaces = useMemo(() => {
     if (!workspacesData) return []
@@ -166,6 +194,126 @@ export default function DashboardPage({ onNavigate = () => {} }) {
             </div>
           )
         })}
+      </div>
+
+      {/* SDLC & Service Desk Live Operations Strip */}
+      <div className="p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-emerald-500" />
+            <h3 className="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+              SDLC &amp; Service Desk Operations
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('workspace')}
+            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+          >
+            Open Workspaces
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500">
+              <span>Active SDLC Studios</span>
+              <Layers className="w-3.5 h-3.5 text-emerald-500" />
+            </div>
+            <p className="mt-1.5 text-xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+              {sdlcOverview.activeSdlcWorkspaces} / {sdlcOverview.totalWorkspaces}
+            </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
+              {sdlcOverview.completedPhases} completed ·{' '}
+              <span className={sdlcOverview.blockedPhases > 0 ? 'text-rose-500 font-semibold' : ''}>
+                {sdlcOverview.blockedPhases} blocked
+              </span>
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500">
+              <span>Active Tickets</span>
+              <Ticket className="w-3.5 h-3.5 text-blue-500" />
+            </div>
+            <p className="mt-1.5 text-xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+              {sdlcOverview.activeTickets}
+            </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
+              {sdlcOverview.onHoldTickets} on hold
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500">
+              <span>Overdue SLA Alerts</span>
+              <AlertTriangle
+                className={`w-3.5 h-3.5 ${
+                  sdlcOverview.overdueSlaTickets > 0 ? 'text-rose-500' : 'text-emerald-500'
+                }`}
+              />
+            </div>
+            <p
+              className={`mt-1.5 text-xl font-bold tabular-nums ${
+                sdlcOverview.overdueSlaTickets > 0
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              {sdlcOverview.overdueSlaTickets}
+            </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              {sdlcOverview.overdueSlaTickets > 0 ? 'Requires attention' : 'All SLAs healthy'}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-500">
+              <span>Pending 50/50 Invoices</span>
+              <Receipt className="w-3.5 h-3.5 text-amber-500" />
+            </div>
+            <p className="mt-1.5 text-lg font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+              {new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0,
+              }).format(Number(sdlcOverview.pendingInvoicesAmount) || 0)}
+            </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
+              {sdlcOverview.pendingInvoicesCount} pending invoice(s)
+            </p>
+          </div>
+        </div>
+
+        {Array.isArray(sdlcOverview.upcomingMilestones) &&
+          sdlcOverview.upcomingMilestones.length > 0 && (
+            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-500 mb-2">
+                <CalendarClock className="w-3.5 h-3.5" />
+                <span>Upcoming SDLC Milestones</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {sdlcOverview.upcomingMilestones.map((m) => (
+                  <button
+                    key={m.phaseId}
+                    type="button"
+                    onClick={() => onNavigate('workspace')}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-zinc-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 text-left cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                        P{m.phaseNumber}: {m.title}
+                      </p>
+                      <p className="text-[11px] text-zinc-500 truncate">{m.workspaceName}</p>
+                    </div>
+                    <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                      {m.targetDate}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
       </div>
 
       {/* 2 Column Section: Recent Activities & Fast Actions */}

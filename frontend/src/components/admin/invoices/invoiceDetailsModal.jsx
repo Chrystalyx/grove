@@ -1,8 +1,37 @@
 import React, { useEffect } from 'react'
-import { FileText, Printer, X } from 'lucide-react'
+import { Printer, X, Loader2 } from 'lucide-react'
 import { formatRupiah } from '@/helpers'
 
-export default function InvoiceDetailsModal({ invoice, onClose, onOpenPdf }) {
+const STATUS_OPTIONS = [
+  {
+    id: 'pending',
+    label: 'Pending',
+    active: 'bg-amber-600 text-white border-amber-600',
+  },
+  {
+    id: 'paid',
+    label: 'Paid',
+    active: 'bg-emerald-600 text-white border-emerald-600',
+  },
+  {
+    id: 'overdue',
+    label: 'Overdue',
+    active: 'bg-rose-600 text-white border-rose-600',
+  },
+  {
+    id: 'cancelled',
+    label: 'Cancelled',
+    active: 'bg-zinc-700 text-white border-zinc-700 dark:bg-zinc-200 dark:text-zinc-900 dark:border-zinc-200',
+  },
+]
+
+export default function InvoiceDetailsModal({
+  invoice,
+  onClose,
+  onOpenPdf,
+  onUpdateStatus,
+  isUpdating = false,
+}) {
   // Close modal on Escape key press
   useEffect(() => {
     if (!invoice) return
@@ -112,6 +141,8 @@ export default function InvoiceDetailsModal({ invoice, onClose, onOpenPdf }) {
                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : invoice.status === 'overdue'
                     ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                    : invoice.status === 'cancelled'
+                    ? 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
                     : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                 }`}
               >
@@ -120,6 +151,45 @@ export default function InvoiceDetailsModal({ invoice, onClose, onOpenPdf }) {
             </div>
           </div>
         </div>
+
+        {/* Status Update Controls */}
+        {onUpdateStatus && (
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                Update Status
+              </span>
+              {isUpdating && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-400" />
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {STATUS_OPTIONS.map((opt) => {
+                const isActive = invoice.status === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isUpdating || isActive}
+                    onClick={() => onUpdateStatus(invoice, opt.id)}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:cursor-default focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                      isActive
+                        ? opt.active
+                        : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 disabled:opacity-50'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+            {invoice.status !== 'paid' && (
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Marking as Paid records a settled Client Revenue transaction in Finance.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Line Items Table */}
         <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden text-xs">

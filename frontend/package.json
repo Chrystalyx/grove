@@ -33,6 +33,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.1.0",
+    "recharts": "^3.11.3",
     "shadcn": "^1.0.0",
     "socket.io-client": "^4.8.4",
     "swiper": "^14.4.0",

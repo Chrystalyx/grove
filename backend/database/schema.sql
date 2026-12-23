@@ -454,3 +454,49 @@ CREATE TABLE IF NOT EXISTS `catalogue_items` (
   KEY `idx_catalogue_type_active_sort` (`item_type`, `is_active`, `sort_order`),
   KEY `idx_catalogue_category` (`category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 22. SDLC Phases Table (8-Phase Delivery Lifecycle per Workspace)
+CREATE TABLE IF NOT EXISTS `sdlc_phases` (
+  `id` VARCHAR(36) NOT NULL,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `phase_number` INT NOT NULL,
+  `slug` VARCHAR(80) NOT NULL,
+  `title` VARCHAR(150) NOT NULL,
+  `description` TEXT DEFAULT NULL,
+  `status` ENUM('not-started', 'in-progress', 'blocked', 'completed') NOT NULL DEFAULT 'not-started',
+  `owner_id` VARCHAR(36) DEFAULT NULL,
+  `start_date` DATE DEFAULT NULL,
+  `target_date` DATE DEFAULT NULL,
+  `completed_at` DATETIME DEFAULT NULL,
+  `sign_off_by` VARCHAR(120) DEFAULT NULL,
+  `sign_off_at` DATETIME DEFAULT NULL,
+  `summary_notes` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_sdlc_workspace_phase_num` (`workspace_id`, `phase_number`),
+  KEY `idx_sdlc_workspace_status` (`workspace_id`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 23. SDLC Documents Table (Technical, Non-Technical, Non-IT Artifacts)
+CREATE TABLE IF NOT EXISTS `sdlc_documents` (
+  `id` VARCHAR(36) NOT NULL,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `phase_id` VARCHAR(36) NOT NULL,
+  `track` ENUM('technical', 'non-technical', 'non-it') NOT NULL DEFAULT 'non-technical',
+  `doc_type` ENUM('document', 'checklist', 'link', 'signoff') NOT NULL DEFAULT 'document',
+  `title` VARCHAR(200) NOT NULL,
+  `content` LONGTEXT DEFAULT NULL,
+  `external_url` VARCHAR(500) DEFAULT NULL,
+  `status` ENUM('draft', 'in-review', 'approved') NOT NULL DEFAULT 'draft',
+  `owner_id` VARCHAR(36) DEFAULT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_sdlc_docs_phase_track` (`phase_id`, `track`, `sort_order`),
+  KEY `idx_sdlc_docs_workspace_track` (`workspace_id`, `track`),
+  KEY `idx_sdlc_docs_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

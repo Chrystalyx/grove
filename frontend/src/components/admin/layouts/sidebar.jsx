@@ -60,7 +60,7 @@ const menuItems = [
     icon: Wallet,
   },
   {
-    id: 'invoice',
+    id: 'invoices',
     label: 'Invoice',
     icon: Receipt,
   },
@@ -222,7 +222,7 @@ export default function Sidebar({
                   <Globe
                     className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                       isWebsiteContentActive
-                        ? 'text-blue-500 dark:text-blue-400'
+                        ? 'text-emerald-400 dark:text-emerald-600'
                         : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
                     }`}
                   />
@@ -254,20 +254,23 @@ export default function Sidebar({
                             onSelectMenu(sub.id)
                             if (window.innerWidth < 1024) onClose()
                           }}
-                          className={`group flex items-center w-full gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
+                          className={`group flex items-center w-full gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
                             isSubActive
-                              ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 font-semibold shadow-2xs'
+                              ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
                               : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'
                           }`}
                         >
                           <SubIcon
                             className={`w-4 h-4 shrink-0 transition-colors ${
                               isSubActive
-                                ? 'text-blue-600 dark:text-blue-400'
+                                ? 'text-emerald-400 dark:text-emerald-600'
                                 : 'text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300'
                             }`}
                           />
-                          <span className="truncate">{sub.label}</span>
+                          <span className="truncate flex-1 text-left">{sub.label}</span>
+                          {isSubActive && (
+                            <ChevronRight className="w-3.5 h-3.5 ml-auto opacity-70" />
+                          )}
                         </button>
                       )
                     })}
@@ -299,13 +302,20 @@ export default function Sidebar({
                 title={isCollapsed ? 'Privacy Policy (UU PDP)' : undefined}
               >
                 <ShieldCheck
-                  className={`w-5 h-5 shrink-0 transition-transform ${
+                  className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                     activeMenu === 'privacy'
-                      ? 'text-emerald-500'
-                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-emerald-500'
+                      ? 'text-emerald-400 dark:text-emerald-600'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
                   }`}
                 />
-                {!isCollapsed && <span className="truncate">Privacy Policy</span>}
+                {!isCollapsed && (
+                  <>
+                    <span className="truncate flex-1 text-left">Privacy Policy</span>
+                    {activeMenu === 'privacy' && (
+                      <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                    )}
+                  </>
+                )}
               </button>
 
               <button
@@ -322,13 +332,20 @@ export default function Sidebar({
                 title={isCollapsed ? 'Terms of Service' : undefined}
               >
                 <Scale
-                  className={`w-5 h-5 shrink-0 transition-transform ${
+                  className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                     activeMenu === 'terms'
-                      ? 'text-blue-500'
-                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-blue-500'
+                      ? 'text-emerald-400 dark:text-emerald-600'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
                   }`}
                 />
-                {!isCollapsed && <span className="truncate">Terms of Service</span>}
+                {!isCollapsed && (
+                  <>
+                    <span className="truncate flex-1 text-left">Terms of Service</span>
+                    {activeMenu === 'terms' && (
+                      <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                    )}
+                  </>
+                )}
               </button>
 
               <button

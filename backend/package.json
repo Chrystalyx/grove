@@ -10,6 +10,7 @@
     "test:cms": "node tests/cmsEndToEnd.test.js",
     "test:ticket-workflow": "node tests/ticketWorkflow.test.js",
     "test:estimate": "node tests/aiEstimator.test.js",
+    "test:sdlc": "node tests/sdlcWorkflow.test.js",
     "test:ixia": "node tests/ixiaVideoPipeline.test.js",
     "video:bundle": "npm --prefix video-studio run bundle",
     "db:init": "node scripts/setupDatabase.js",

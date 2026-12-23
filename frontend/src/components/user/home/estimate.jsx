@@ -16,6 +16,7 @@ import { ScrollTrigger } from '@/components/user/animations'
 import { Container, SectionHeading } from '@/components/user/shared'
 import PromptBox from '@/components/ui/promptBox'
 import { catalogueService } from '@/services/index'
+import { executeRecaptchaAction } from '@/helpers'
 
 const GROVE_WHATSAPP_NUMBER = (
   import.meta.env.VITE_WHATSAPP_NUMBER || '6285865840194'
@@ -176,9 +177,11 @@ export default function Estimate() {
     setIsLoading(true)
     setEstimateError(null)
     try {
+      const recaptchaToken = await executeRecaptchaAction('estimate_project')
       const response = await catalogueService.estimateProject({
         brief: value,
         language: i18n.language,
+        ...(recaptchaToken ? { recaptchaToken } : {}),
       })
       const payload = response?.data || response
       if (!payload || !payload.totalCost) {
@@ -209,8 +212,14 @@ export default function Estimate() {
     if (estimateResult.language === targetLang) return
 
     let active = true
-    catalogueService
-      .estimateProject({ brief: estimateResult.brief, language: i18n.language })
+    executeRecaptchaAction('estimate_project')
+      .then((recaptchaToken) =>
+        catalogueService.estimateProject({
+          brief: estimateResult.brief,
+          language: i18n.language,
+          ...(recaptchaToken ? { recaptchaToken } : {}),
+        })
+      )
       .then((response) => {
         if (!active) return
         const payload = response?.data || response

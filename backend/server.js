@@ -24,6 +24,7 @@ const blogRoutes = require("./routes/blogRoutes");
 const aiAgentRoutes = require("./routes/aiAgentRoutes");
 const contentRoutes = require("./routes/contentRoutes");
 const catalogueRoutes = require("./routes/catalogueRoutes");
+const sdlcRoutes = require("./routes/sdlcRoutes");
 const { registerOfficeMentionListener } = require("./services/ai/agentRuntime");
 const { startOfficeLifeSim, stopOfficeLifeSim } = require("./services/ai/officeLifeSim");
 const { startTelegramBridge, stopTelegramBridge } = require("./services/channels/telegramBridge");
@@ -35,7 +36,6 @@ const app = express();
 // Security & Core Middlewares
 app.use(securityMiddleware["configure-Helmet"]());
 app.use(securityMiddleware["configure-Cors"]());
-app.use(securityMiddleware["configure-GeneralRateLimiter"]());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(loggerMiddleware["log-ApiRequest"]);
@@ -85,6 +85,7 @@ app.use("/api/admin/virtual-office", aiAgentRoutes);
 app.use("/api/admin/content", contentRoutes);
 app.use("/api/admin/catalogue", catalogueRoutes);
 app.use("/api/catalogue", catalogueRoutes);
+app.use("/api/admin/sdlc", sdlcRoutes);
 
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);

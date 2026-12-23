@@ -2,16 +2,16 @@ const express = require("express");
 const router = express.Router();
 
 const authController = require("../controllers/authController");
-const securityMiddleware = require("../middleware/securityMiddleware");
 const authMiddleware = require("../middleware/authMiddleware");
+const recaptchaMiddleware = require("../middleware/recaptchaMiddleware");
 const canvaService = require("../services/ai/canvaService");
 const canvaMcpService = require("../services/ai/canvaMcpService");
 const unsplashService = require("../services/ai/unsplashService");
 
-// Public route: Login with dedicated brute-force rate limiter
+// Public route: Login (protected by reCAPTCHA v3 when RECAPTCHA_SECRET_KEY is configured)
 router.post(
   "/login",
-  securityMiddleware["configure-AuthRateLimiter"](),
+  recaptchaMiddleware["verify-RecaptchaToken"]("admin_login"),
   authController["process-LoginUser"]
 );
 

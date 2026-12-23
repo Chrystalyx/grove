@@ -47,8 +47,12 @@ export function AuthProvider({ children }) {
     verifySession()
   }, [verifySession])
 
-  const login = async (username, password) => {
-    const response = await authService.login({ username, password })
+  const login = async (username, password, recaptchaToken = null) => {
+    const response = await authService.login({
+      username,
+      password,
+      ...(recaptchaToken ? { recaptchaToken } : {}),
+    })
     const { token: receivedToken, user: receivedUser } = response.data
 
     localStorage.setItem('grove_token', receivedToken)
