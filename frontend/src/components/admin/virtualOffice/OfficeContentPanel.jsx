@@ -19,6 +19,8 @@ import {
   Video as VideoIcon,
   FileText,
   Hash,
+  FolderArchive,
+  ChevronDown,
 } from 'lucide-react'
 import { contentService } from '@/services'
 
@@ -51,6 +53,14 @@ const STATUS_META_MAP = {
   pending_approval: {
     label: 'Perlu Approval',
     badge: 'bg-amber-500/15 text-amber-200 border-amber-400/25',
+  },
+  copy_queued: {
+    label: 'Antre ke Mike',
+    badge: 'bg-teal-500/15 text-teal-200 border-teal-400/25',
+  },
+  copywriting: {
+    label: 'Ditulis Mike',
+    badge: 'bg-teal-500/20 text-teal-100 border-teal-400/35',
   },
   queued: {
     label: 'Antre ke Sena',
@@ -93,7 +103,9 @@ export default function OfficeContentPanel({
   isLoading = false,
   onRefresh,
   onOpenNadia,
+  onOpenMike,
   onOpenSena,
+  onOpenIxia,
   onOpenCalendarDate,
   onClose,
   onInputFocusChange,
@@ -106,13 +118,50 @@ export default function OfficeContentPanel({
   const [rejectReason, setRejectReason] = useState('')
   const [copiedKey, setCopiedKey] = useState(null)
   const [error, setError] = useState(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [exportingCategory, setExportingCategory] = useState(null)
+  const [mediaSummary, setMediaSummary] = useState(null)
+
+  const loadMediaSummary = async () => {
+    try {
+      const res = await contentService.getMediaSummary()
+      setMediaSummary(res?.data || null)
+    } catch {
+      // non-fatal
+    }
+  }
+
+  useEffect(() => {
+    if (exportOpen) {
+      loadMediaSummary()
+    }
+  }, [exportOpen])
+
+  const handleExportBackup = async (category) => {
+    setExportingCategory(category)
+    setError(null)
+    try {
+      await contentService.exportBackup(category)
+      setExportOpen(false)
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || 'Gagal mengunduh backup ZIP.')
+    } finally {
+      setExportingCategory(null)
+    }
+  }
 
   const counts = useMemo(() => {
     const c = { all: items.length, pending: 0, producing: 0, ready: 0, rejected: 0 }
     for (const it of items) {
       if (it.status === 'pending_approval') c.pending += 1
-      else if (it.status === 'queued' || it.status === 'in_production') c.producing += 1
-      else if (it.status === 'ready' || it.status === 'published') c.ready += 1
+      else if (
+        it.status === 'copy_queued' ||
+        it.status === 'copywriting' ||
+        it.status === 'queued' ||
+        it.status === 'in_production'
+      ) {
+        c.producing += 1
+      } else if (it.status === 'ready' || it.status === 'published') c.ready += 1
       else if (it.status === 'rejected') c.rejected += 1
     }
     return c
@@ -122,7 +171,14 @@ export default function OfficeContentPanel({
     return items.filter((it) => {
       if (platformFilter !== 'all' && it.platform !== platformFilter) return false
       if (statusTab === 'pending') return it.status === 'pending_approval'
-      if (statusTab === 'producing') return it.status === 'queued' || it.status === 'in_production'
+      if (statusTab === 'producing') {
+        return (
+          it.status === 'copy_queued' ||
+          it.status === 'copywriting' ||
+          it.status === 'queued' ||
+          it.status === 'in_production'
+        )
+      }
       if (statusTab === 'ready') return it.status === 'ready' || it.status === 'published'
       if (statusTab === 'rejected') return it.status === 'rejected'
       return true
@@ -186,7 +242,7 @@ export default function OfficeContentPanel({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
-      className="pointer-events-auto absolute inset-0 z-40 flex flex-col bg-[#141519] text-zinc-100 overflow-hidden"
+      className="pointer-events-auto absolute inset-0 z-40 flex flex-col bg-[#141519] text-zinc-100 overflow-hidden select-text"
     >
       {/* Top Header & Filter Bar */}
       <header className="shrink-0 border-b border-white/[0.08] bg-[#141519]">
@@ -197,11 +253,106 @@ export default function OfficeContentPanel({
                 Content Hub
               </h1>
               <p className="text-[14px] leading-[1.45] text-zinc-400 mt-1">
-                Nadia Planner → Approval → Sena Produksi
+                Nadia Planner → Approval → Mike Copywriter → Sena Visual / Ixia Video
               </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              {/* Export / Backup Media & Content Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setExportOpen((prev) => !prev)}
+                  disabled={Boolean(exportingCategory)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] text-zinc-100 text-[14px] font-medium transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {exportingCategory ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-300" />
+                  ) : (
+                    <FolderArchive className="w-4 h-4 text-emerald-300" />
+                  )}
+                  <span>{exportingCategory ? 'Menyiapkan ZIP…' : 'Export & Backup'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+                </button>
+
+                {exportOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setExportOpen(false)}
+                    />
+                    <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-[#1A1C22] border border-white/[0.12] shadow-2xl p-2 z-50 space-y-1">
+                      <div className="px-3 py-2 border-b border-white/[0.08]">
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
+                          Backup Media & Content Hub
+                        </p>
+                        {mediaSummary && (
+                          <p className="text-[12px] text-zinc-300 mt-0.5">
+                            Total: {mediaSummary.totalFiles} file · {mediaSummary.totalMb} MB
+                          </p>
+                        )}
+                      </div>
+
+                      {[
+                        {
+                          id: 'all',
+                          title: 'Backup Semua (ZIP)',
+                          desc: 'Videos + Canva + Unsplash + JSON',
+                          meta: mediaSummary ? `${mediaSummary.totalFiles} file · ${mediaSummary.totalMb} MB` : '',
+                        },
+                        {
+                          id: 'videos',
+                          title: 'Export Video Ixia',
+                          desc: 'Folder uploads/ai-media/videos',
+                          meta: mediaSummary?.categories?.videos
+                            ? `${mediaSummary.categories.videos.count} file · ${mediaSummary.categories.videos.totalMb} MB`
+                            : '',
+                        },
+                        {
+                          id: 'canva',
+                          title: 'Export Output Canva',
+                          desc: 'Folder uploads/ai-media/canva',
+                          meta: mediaSummary?.categories?.canva
+                            ? `${mediaSummary.categories.canva.count} file · ${mediaSummary.categories.canva.totalMb} MB`
+                            : '',
+                        },
+                        {
+                          id: 'unsplash',
+                          title: 'Export Assets Unsplash',
+                          desc: 'Folder uploads/ai-media/unsplash',
+                          meta: mediaSummary?.categories?.unsplash
+                            ? `${mediaSummary.categories.unsplash.count} file · ${mediaSummary.categories.unsplash.totalMb} MB`
+                            : '',
+                        },
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={Boolean(exportingCategory)}
+                          onClick={() => handleExportBackup(opt.id)}
+                          className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/[0.08] transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:opacity-50"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-white truncate">
+                              {opt.title}
+                            </p>
+                            <p className="text-[11px] text-zinc-400 truncate">{opt.desc}</p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {opt.meta && (
+                              <span className="text-[11px] text-emerald-300 font-medium">
+                                {opt.meta}
+                              </span>
+                            )}
+                            <Download className="w-3.5 h-3.5 text-zinc-400" />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={() => onOpenNadia?.()}
@@ -237,7 +388,7 @@ export default function OfficeContentPanel({
               {[
                 { id: 'all', label: 'Semua', count: counts.all },
                 { id: 'pending', label: 'Approval', count: counts.pending, highlight: counts.pending > 0 },
-                { id: 'producing', label: 'Sena', count: counts.producing },
+                { id: 'producing', label: 'Mike & Sena', count: counts.producing },
                 { id: 'ready', label: 'Siap Post', count: counts.ready },
                 { id: 'rejected', label: 'Ditolak', count: counts.rejected },
               ].map((tab) => (
@@ -477,7 +628,7 @@ export default function OfficeContentPanel({
                             ) : (
                               <Check className="w-4 h-4" />
                             )}
-                            <span>Approve → Kirim ke Sena</span>
+                            <span>Approve → Kirim ke Mike</span>
                           </button>
                           <button
                             type="button"
@@ -493,36 +644,74 @@ export default function OfficeContentPanel({
                     </div>
                   )}
 
-                  {(item.status === 'queued' || item.status === 'in_production') && (
-                    <div className="p-4 rounded-2xl bg-violet-500/12 border border-violet-400/25 flex flex-wrap items-center justify-between gap-3">
+                  {(item.status === 'copy_queued' || item.status === 'copywriting') && (
+                    <div className="p-4 rounded-2xl bg-teal-500/12 border border-teal-400/25 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <Loader2 className="w-5 h-5 text-violet-300 animate-spin shrink-0" />
-                        <p className="text-[14px] leading-[1.45] text-violet-100 font-medium">
-                          {item.status === 'queued'
-                            ? 'Menunggu giliran di antrean Sena...'
-                            : 'Sena sedang membuat gambar/video, caption & hashtag...'}
+                        <Loader2 className="w-5 h-5 text-teal-300 animate-spin shrink-0" />
+                        <p className="text-[14px] leading-[1.45] text-teal-100 font-medium">
+                          {item.status === 'copy_queued'
+                            ? 'Menunggu giliran di antrean Mike (Copywriter)...'
+                            : 'Mike sedang menyusun teks per slide, caption & hashtag...'}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => onOpenSena?.()}
-                          className="px-3.5 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/35 text-violet-100 text-[12px] font-semibold cursor-pointer"
+                          onClick={() => onOpenMike?.()}
+                          className="px-3.5 py-1.5 rounded-xl bg-teal-500/25 hover:bg-teal-500/35 text-teal-100 text-[12px] font-semibold cursor-pointer"
                         >
-                          Lihat Sena
+                          Lihat Mike
                         </button>
                         <button
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleRetry(item.id)}
-                          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-violet-200 cursor-pointer"
-                          title="Kirim ulang ke Sena"
+                          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-teal-200 cursor-pointer"
+                          title="Kirim ulang ke Mike"
                         >
                           <RotateCcw className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
                   )}
+
+                  {(item.status === 'queued' || item.status === 'in_production') && (() => {
+                    const isVideoProducer =
+                      item.mediaFormat === 'video' || item.producedByAgentId === 'ai-video-producer'
+                    const producerName = isVideoProducer ? 'Ixia' : 'Sena'
+                    return (
+                      <div className="p-4 rounded-2xl bg-violet-500/12 border border-violet-400/25 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Loader2 className="w-5 h-5 text-violet-300 animate-spin shrink-0" />
+                          <p className="text-[14px] leading-[1.45] text-violet-100 font-medium">
+                            {item.status === 'queued'
+                              ? `Copy dari Mike selesai — menunggu giliran di antrean ${producerName}...`
+                              : isVideoProducer
+                                ? 'Ixia sedang merender video motion graphics + voiceover...'
+                                : 'Sena sedang mendesain visual Canva berdasarkan teks Mike...'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => (isVideoProducer ? onOpenIxia?.() : onOpenSena?.())}
+                            className="px-3.5 py-1.5 rounded-xl bg-violet-500/25 hover:bg-violet-500/35 text-violet-100 text-[12px] font-semibold cursor-pointer"
+                          >
+                            Lihat {producerName}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleRetry(item.id)}
+                            className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-violet-200 cursor-pointer"
+                            title={`Kirim ulang ke ${producerName}`}
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })()}
 
                   {item.status === 'rejected' && item.rejectionReason && (
                     <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-400/25 text-[14px] leading-[1.5] text-rose-200">
@@ -557,14 +746,84 @@ export default function OfficeContentPanel({
                     </div>
                   </div>
 
-                  {/* Hasil Produksi Sena */}
+                  {/* Teks per Slide dari Mike (Carousel / Single Post) */}
+                  {Array.isArray(item.slideCopy) && item.slideCopy.length > 0 && (
+                    <div className="space-y-3 pt-3 border-t border-white/[0.08]">
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-[12px] leading-[1.35] font-semibold uppercase tracking-[0.08em] text-teal-300">
+                          Teks per Slide dari Mike ({item.slideCopy.length} Slide)
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy(
+                              `${item.id}-slides`,
+                              item.slideCopy
+                                .map(
+                                  (s, idx) =>
+                                    `Slide ${s.slideNumber || idx + 1}: ${s.headline}${s.highlightText ? ` ${s.highlightText}` : ''}\n${s.body || ''}`
+                                )
+                                .join('\n\n')
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-teal-300 hover:text-teal-200 cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>{copiedKey === `${item.id}-slides` ? 'Tersalin!' : 'Salin Semua Slide'}</span>
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {item.slideCopy.map((s, idx) => (
+                          <div
+                            key={`${item.id}-slide-${idx}`}
+                            className="p-4 rounded-2xl bg-[#131418] border border-white/[0.07] space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-teal-300">
+                                Slide {s.slideNumber || idx + 1}
+                                {s.role ? ` · ${s.role}` : ''}
+                              </span>
+                            </div>
+                            <p className="text-[15px] leading-[1.35] font-semibold text-white">
+                              {s.headline}{' '}
+                              {s.highlightText && (
+                                <span className="text-[#B5F23E]">{s.highlightText}</span>
+                              )}
+                            </p>
+                            {s.body && (
+                              <p className="text-[13px] leading-[1.5] text-zinc-300 whitespace-pre-wrap">
+                                {s.body}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Hasil Produksi Mike & Sena */}
                   {(item.status === 'ready' || item.status === 'published') && (
                     <div className="space-y-4 pt-3 border-t border-white/[0.08]">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h3 className="text-[12px] leading-[1.35] font-semibold uppercase tracking-[0.08em] text-emerald-300">
-                          Hasil Produksi Sena
+                          {item.mediaType === 'none'
+                            ? 'Hasil Copywriting Mike (Siap Posting)'
+                            : item.mediaType === 'video' || item.producedByAgentId === 'ai-video-producer'
+                              ? 'Hasil Produksi Mike & Ixia (Video)'
+                              : 'Hasil Produksi Mike & Sena'}
                         </h3>
                         <div className="flex items-center gap-2">
+                          {item.canvaEditUrl && (
+                            <a
+                              href={item.canvaEditUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-600/85 hover:bg-violet-500 text-white text-[13px] font-semibold"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>Edit di Canva</span>
+                            </a>
+                          )}
                           <button
                             type="button"
                             onClick={() =>

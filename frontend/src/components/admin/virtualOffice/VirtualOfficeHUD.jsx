@@ -14,17 +14,20 @@ import {
   Headphones,
   Calendar,
   Clapperboard,
+  Hammer,
 } from 'lucide-react'
 import groveLogo from '@/assets/Logo_Grove-Tab.png'
 import UserAvatar from '@/components/ui/userAvatar'
 import SharedWhiteboardModal from './SharedWhiteboardModal'
 import AvatarCustomizerPanel from './AvatarCustomizerPanel'
+import LayoutEditorToolbar from './LayoutEditorToolbar'
 import AITeamPanel from './AITeamPanel'
 import AIAgentDrawer from './AIAgentDrawer'
 import JitsiMeetingStage from './JitsiMeetingStage'
 import OfficeMusicPanel from './OfficeMusicPanel'
 import OfficeCalendarPanel from './OfficeCalendarPanel'
 import OfficeContentPanel from './OfficeContentPanel'
+import OfficeChatPanel from './OfficeChatPanel'
 import OfficeSidePanels from './hud/OfficeSidePanels'
 import OfficePopovers from './hud/OfficePopovers'
 import OfficeBottomDock from './hud/OfficeBottomDock'
@@ -34,7 +37,7 @@ import {
   STATUS_META,
 } from './officeMapConfig'
 
-const MEETING_ZONE_IDS = new Set(['team-room-b'])
+const MEETING_ZONE_IDS = new Set([])
 
 export default function VirtualOfficeHUD({
   connectionStatus,
@@ -103,6 +106,24 @@ export default function VirtualOfficeHUD({
   isContentLoading = false,
   contentSyncTick = 0,
   onRefreshContent,
+  isLayoutEditMode = false,
+  layoutEditTool = 'select',
+  layoutPlacePresetId = 'plant',
+  layoutWallPresetId = 'wall_v',
+  layoutPatioPresetId = 'patio_paint',
+  selectedLayoutTarget = null,
+  onToggleLayoutEditMode,
+  onChangeLayoutEditTool,
+  onSelectLayoutPlacePreset,
+  onSelectLayoutWallPreset,
+  onSelectLayoutPatioPreset,
+  onChangeZoneFloor,
+  onChangeRugColor,
+  onNudgeLayoutItem,
+  onResizeLayoutWall,
+  onToggleLayoutWallExterior,
+  onDeleteLayoutItem,
+  onResetLayoutDefault,
   children,
 }) {
   // Left rail docked side panel: null | 'chat' | 'meetings' | 'people' | 'ai-team' | 'content' | 'music' | 'calendar' | 'office' | 'help' | 'customize'
@@ -502,6 +523,27 @@ export default function VirtualOfficeHUD({
 
         {/* Bottom Utility Actions */}
         <div className="flex flex-col items-center gap-1.5 w-full">
+          {/* Edit Office Layout & Ornaments (above Customize Pixel Avatar) */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!isLayoutEditMode) setSidePanel(null)
+              onToggleLayoutEditMode?.()
+            }}
+            className={`relative flex size-11 items-center justify-center rounded-[13px] transition-colors cursor-pointer active:scale-95 ${
+              isLayoutEditMode
+                ? 'bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/50 shadow-[0_0_16px_rgba(251,191,36,0.25)]'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
+            }`}
+            title={isLayoutEditMode ? 'Matikan Mode Edit Layout & Ornamen' : 'Edit Layout, Ornamen & Tembok'}
+            aria-label="Edit office layout and ornaments"
+          >
+            <Hammer className="w-[21px] h-[21px]" />
+            {isLayoutEditMode && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#111216]" />
+            )}
+          </button>
+
           {/* Customize Pixel Avatar */}
           <button
             type="button"
@@ -559,11 +601,7 @@ export default function VirtualOfficeHUD({
       </aside>
 
       {/* 2. Rounded Floor Frame ("Wadah", Matches TinyFloor AppShell <main>) */}
-      <main
-        className={`relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:my-2 md:mr-2 md:rounded-[18px] md:border md:border-white/[0.08] md:shadow-[0_1px_3px_rgba(0,0,0,0.35)] ${
-          isMapDark ? 'bg-[#283d2b]' : 'bg-[#5e8260]'
-        }`}
-      >
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#141519] md:my-2 md:mr-2 md:rounded-[18px] md:border md:border-white/[0.08] md:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
         <div className="relative min-h-0 flex-1">
           {children}
 
@@ -753,6 +791,13 @@ export default function VirtualOfficeHUD({
               if (nadia) onSelectAiAgent?.(nadia)
               setSidePanel(null)
             }}
+            onOpenMike={() => {
+              const mike = aiAgents.find(
+                (a) => a.id === 'ai-copywriter' || a.username === 'mike'
+              )
+              if (mike) onSelectAiAgent?.(mike)
+              setSidePanel(null)
+            }}
             onOpenSena={() => {
               const sena = aiAgents.find(
                 (a) => a.id === 'ai-visual-video-producer' || a.username === 'sena'
@@ -760,10 +805,38 @@ export default function VirtualOfficeHUD({
               if (sena) onSelectAiAgent?.(sena)
               setSidePanel(null)
             }}
+            onOpenIxia={() => {
+              const ixia = aiAgents.find(
+                (a) => a.id === 'ai-video-producer' || a.username === 'ixia'
+              )
+              if (ixia) onSelectAiAgent?.(ixia)
+              setSidePanel(null)
+            }}
             onOpenCalendarDate={(dateStr) => {
               setCalendarFocusDate(dateStr || null)
               setSidePanel('calendar')
             }}
+            onClose={() => setSidePanel(null)}
+            onInputFocusChange={onInputFocusChange}
+          />
+        )}
+
+        {sidePanel === 'chat' && (
+          <OfficeChatPanel
+            selfId={selfId}
+            selfUser={selfUser}
+            users={users}
+            aiAgents={aiAgents}
+            currentZone={currentZone}
+            chatScope={chatScope}
+            setChatScope={setChatScope}
+            filteredMessages={filteredMessages}
+            chatInput={chatInput}
+            setChatInput={setChatInput}
+            chatEndRef={chatEndRef}
+            onChatSubmit={handleChatSubmit}
+            onSendQuickHello={() => onSendChat?.('👋 Halo semuanya!', chatScope)}
+            onSelectAiAgent={onSelectAiAgent}
             onClose={() => setSidePanel(null)}
             onInputFocusChange={onInputFocusChange}
           />
@@ -894,6 +967,31 @@ export default function VirtualOfficeHUD({
             onAddStroke={onAddWhiteboardStroke}
             onClearBoard={onClearWhiteboard}
             onClose={onCloseWhiteboard}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* 2. Floating Layout Editor Toolbar (only visible when Edit Layout Mode is active) */}
+      <AnimatePresence>
+        {isLayoutEditMode && (
+          <LayoutEditorToolbar
+            tool={layoutEditTool}
+            placePresetId={layoutPlacePresetId}
+            wallPresetId={layoutWallPresetId}
+            patioPresetId={layoutPatioPresetId}
+            selectedTarget={selectedLayoutTarget}
+            onChangeTool={onChangeLayoutEditTool}
+            onSelectPlacePreset={onSelectLayoutPlacePreset}
+            onSelectWallPreset={onSelectLayoutWallPreset}
+            onSelectPatioPreset={onSelectLayoutPatioPreset}
+            onChangeZoneFloor={onChangeZoneFloor}
+            onChangeRugColor={onChangeRugColor}
+            onNudge={onNudgeLayoutItem}
+            onResizeWall={onResizeLayoutWall}
+            onToggleWallExterior={onToggleLayoutWallExterior}
+            onDeleteSelected={onDeleteLayoutItem}
+            onResetDefault={onResetLayoutDefault}
+            onExitEditMode={onToggleLayoutEditMode}
           />
         )}
       </AnimatePresence>

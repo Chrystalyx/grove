@@ -7,6 +7,8 @@ const authMiddleware = require("../middleware/authMiddleware");
 router.use(authMiddleware["authenticate-JwtToken"]);
 
 router.get("/", contentController.list);
+router.get("/media-summary", contentController.mediaSummary);
+router.get("/export", contentController.exportBackup);
 router.post("/:id/approve", contentController.approve);
 router.post("/:id/reject", contentController.reject);
 router.post("/:id/publish", contentController.publish);

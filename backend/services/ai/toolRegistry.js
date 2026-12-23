@@ -8,10 +8,14 @@ const {
   Invoice,
   CalendarEvent,
 } = require("../../models");
-const falMediaService = require("./falMediaService");
+const canvaService = require("./canvaService");
+const canvaMcpService = require("./canvaMcpService");
+const unsplashService = require("./unsplashService");
 const contentPipelineService = require("./contentPipelineService");
 const webSearchService = require("./webSearchService");
 const blogTranslationService = require("./blogTranslationService");
+const videoRenderService = require("./videoRenderService");
+const ttsService = require("./ttsService");
 const { getOfficeBridge } = require("../../socket/socketServer");
 
 const VALID_BLOG_CATEGORIES = new Set(["Technology", "Marketing", "Design"]);
@@ -217,7 +221,7 @@ const TOOLS = {
         readTime: { type: "string", description: "Estimated read time, e.g. '6 min read'" },
         coverImage: {
           type: "string",
-          description: "Cover image URL returned by media.generate_image (e.g. /uploads/ai-media/...)",
+          description: "Cover image URL returned by canva.create_design (e.g. /uploads/ai-media/canva-...png)",
         },
         sections: {
           type: "array",
@@ -285,7 +289,7 @@ const TOOLS = {
         summary,
         category,
         readTime: String(args.readTime || "6 min read").slice(0, 40),
-        authorName: context.agent?.name ? `${context.agent.name} (AI)` : "Raka (AI)",
+        authorName: context.agent?.name ? `${context.agent.name} (AI)` : "Balmond (AI)",
         authorRole: context.agent?.roleTitle || "Content & SEO Writer",
         coverImage: args.coverImage ? String(args.coverImage).trim() : null,
         sections,
@@ -449,72 +453,6 @@ const TOOLS = {
     },
   },
 
-  "media.generate_image": {
-    id: "media.generate_image",
-    name: "Generate Social Media Image",
-    description:
-      "Generate a high-quality image for Grove social media (Instagram, LinkedIn, TikTok cover) via fal.ai and save it locally.",
-    access: "read",
-    parameters: {
-      type: "object",
-      required: ["prompt"],
-      properties: {
-        prompt: {
-          type: "string",
-          description:
-            "Detailed English visual prompt describing subject, composition, lighting, style, and mood (avoid text overlays unless needed).",
-        },
-        aspectRatio: {
-          type: "string",
-          enum: ["1:1", "4:5", "9:16", "16:9"],
-          description: "1:1 (IG square), 4:5 (IG feed), 9:16 (Reels/TikTok/Shorts), 16:9 (LinkedIn/YouTube)",
-        },
-      },
-    },
-    execute: async (args = {}) => {
-      return falMediaService.generateImage({
-        prompt: args.prompt,
-        aspectRatio: args.aspectRatio || "1:1",
-      });
-    },
-  },
-
-  "media.generate_video": {
-    id: "media.generate_video",
-    name: "Generate Short Video",
-    description:
-      "Generate a short social media video (Reels/TikTok/Shorts) via fal.ai and save it locally as MP4.",
-    access: "read",
-    parameters: {
-      type: "object",
-      required: ["prompt"],
-      properties: {
-        prompt: {
-          type: "string",
-          description:
-            "Detailed English motion & camera prompt describing action, camera movement, lighting, and atmosphere.",
-        },
-        aspectRatio: {
-          type: "string",
-          enum: ["9:16", "16:9", "1:1"],
-          description: "9:16 for Reels/TikTok/Shorts, 16:9 for landscape, 1:1 for square feed",
-        },
-        duration: {
-          type: "string",
-          enum: ["5", "10"],
-          description: "Video duration in seconds ('5' or '10')",
-        },
-      },
-    },
-    execute: async (args = {}) => {
-      return falMediaService.generateVideo({
-        prompt: args.prompt,
-        aspectRatio: args.aspectRatio || "9:16",
-        duration: args.duration || "5",
-      });
-    },
-  },
-
   "content.create_plan": {
     id: "content.create_plan",
     name: "Create Social Media Content Plan",
@@ -552,6 +490,11 @@ const TOOLS = {
               scheduledTime: { type: "string", description: "HH:MM (24h, e.g. 10:00 or 18:30)" },
               hook: { type: "string", description: "Opening hook (3-second hook / first line)" },
               brief: { type: "string", description: "Detailed content brief, angle, and key points" },
+              slideCount: {
+                type: "number",
+                description:
+                  "Number of slides for Instagram carousel (e.g. 5-8 for multi-slide carousel, 1 for single post or Threads text)",
+              },
               visualPrompt: {
                 type: "string",
                 description: "Optional visual direction / scene idea for Sena",
@@ -577,7 +520,17 @@ const TOOLS = {
       properties: {
         status: {
           type: "string",
-          enum: ["all", "pending_approval", "queued", "in_production", "ready", "rejected", "published"],
+          enum: [
+            "all",
+            "pending_approval",
+            "copy_queued",
+            "copywriting",
+            "queued",
+            "in_production",
+            "ready",
+            "rejected",
+            "published",
+          ],
         },
         platform: {
           type: "string",
@@ -596,36 +549,483 @@ const TOOLS = {
     },
   },
 
-  "content.save_production": {
-    id: "content.save_production",
-    name: "Save Produced Content (Media, Caption & Hashtags)",
+  "content.save_copy": {
+    id: "content.save_copy",
+    name: "Save Copywriter Output (Slide Copy, Caption & Threads Post)",
     description:
-      "Save Sena's finished production (generated image/video URL, ready-to-post caption, and hashtags) onto an approved Content Item so it becomes Ready in the Content menu.",
+      "Save Mike's copywriting output (per-slide copy for Instagram carousels/posts, ready-to-post caption or Threads text post, and hashtags) onto an approved Content Item. For text-only Threads, marks the item Ready immediately; for visual Instagram/TikTok posts, automatically hands off to Sena for Canva design.",
     access: "read",
     parameters: {
       type: "object",
-      required: ["contentId", "caption", "hashtags"],
+      required: ["contentId", "caption"],
+      properties: {
+        contentId: { type: "string", description: "ID of the approved Content Item" },
+        slideCopy: {
+          type: "array",
+          description:
+            "Ordered per-slide text for Instagram/TikTok visual posts (1 item per slide, e.g. 8 items for an 8-slide carousel). Optional for text-only Threads.",
+          items: {
+            type: "object",
+            required: ["slideNumber", "headline"],
+            properties: {
+              slideNumber: { type: "number", description: "1-based slide index (1..N)" },
+              role: {
+                type: "string",
+                description: "Slide role e.g. 'hook_cover', 'problem', 'insight', 'proof', 'cta'",
+              },
+              headline: { type: "string", description: "Short punchy headline for the slide (2-6 words)" },
+              highlightText: {
+                type: "string",
+                description: "Optional 2-4 word accent phrase highlighted in acid lime",
+              },
+              body: {
+                type: "string",
+                description: "Concise supporting body text on the slide (max 25-35 words)",
+              },
+              visualCue: {
+                type: "string",
+                description: "Short visual note for Sena (e.g. 'dark photo_split with laptop workspace')",
+              },
+            },
+          },
+        },
+        caption: {
+          type: "string",
+          description: "Ready-to-post English Instagram caption OR complete English Threads text post",
+        },
+        hashtags: {
+          type: "array",
+          items: { type: "string" },
+          description: "Relevant hashtags (5-10 for Instagram, 0-3 for Threads)",
+        },
+      },
+    },
+    execute: async (args = {}, context = {}) => {
+      return contentPipelineService.saveMikeCopy(args, context);
+    },
+  },
+
+  "content.save_production": {
+    id: "content.save_production",
+    name: "Save Produced Content (Media, Canva URL, Caption & Hashtags)",
+    description:
+      "Save Sena's finished visual production (exported image/video URL and Canva editUrl) onto a Content Item so it becomes Ready in the Content menu. Preserves Mike's caption and hashtags if omitted.",
+    access: "read",
+    parameters: {
+      type: "object",
+      required: ["contentId"],
       properties: {
         contentId: { type: "string", description: "ID of the approved Content Item" },
         mediaUrl: {
           type: "string",
-          description: "Local URL from media.generate_image or media.generate_video (/uploads/ai-media/...), or null for text-only Threads",
+          description: "Local URL from canva.create_design exportedUrl (/uploads/ai-media/canva-...png), or null for text-only Threads",
+        },
+        canvaEditUrl: {
+          type: "string",
+          description: "Editable Canva design URL (editUrl) returned by canva.create_design or canva.mcp_generate_design",
         },
         mediaType: {
           type: "string",
           enum: ["image", "video", "none"],
           description: "Type of produced media",
         },
-        caption: { type: "string", description: "Ready-to-post Indonesian caption tailored to the platform" },
+        caption: {
+          type: "string",
+          description: "Optional English caption override (leave empty to keep Mike's caption intact)",
+        },
         hashtags: {
           type: "array",
           items: { type: "string" },
-          description: "5-10 relevant hashtags (e.g. ['#Grove', '#DigitalAgency'])",
+          description: "Optional hashtags override (leave empty to keep Mike's hashtags intact)",
+        },
+      },
+    },
+    execute: async (args = {}, context = {}) => {
+      return contentPipelineService.saveSenaProduction(args, context);
+    },
+  },
+
+  "canva.list_designs": {
+    id: "canva.list_designs",
+    name: "List Canva Designs",
+    description:
+      "List recent designs in the connected Grove Canva account so AI can check existing assets before creating a new design.",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Optional search keyword for Canva design titles" },
+        limit: { type: "number", description: "Max designs to return (default 8)" },
+      },
+    },
+    execute: async ({ query = "", limit = 8 } = {}) => {
+      const status = canvaService.getStatus();
+      if (!status.connected) {
+        return {
+          connected: false,
+          error: "Canva belum terhubung. Minta owner membuka /api/auth/canva/connect terlebih dahulu.",
+        };
+      }
+      try {
+        const result = await canvaService.listDesigns({ query, limit: Math.min(20, Number(limit) || 8) });
+        return {
+          connected: true,
+          count: result.items.length,
+          designs: result.items.map((d) => ({
+            id: d.id,
+            title: d.title,
+            editUrl: d.urls?.edit_url || null,
+            thumbnailUrl: d.thumbnail?.url || null,
+            updatedAt: d.updated_at || null,
+          })),
+        };
+      } catch (err) {
+        return { connected: true, error: err.message };
+      }
+    },
+  },
+
+  "canva.create_design": {
+    id: "canva.create_design",
+    name: "Create Branded Canva Design",
+    description:
+      "Generate a Grove-branded editorial visual (matching Grove's Dark Forest #0B1F17 / Acid Lime #B5F23E / Off-White #F6F6F2 design guidelines), upload it to Canva, create a sized Canva design with editUrl, and export a high-res PNG to /uploads/ai-media/.",
+    access: "read",
+    parameters: {
+      type: "object",
+      required: ["title"],
+      properties: {
+        title: { type: "string", description: "Canva file title (e.g. 'Grove IG Carousel - Do You Really Need a Website?')" },
+        slides: {
+          type: "array",
+          description:
+            "Optional array of slide objects (up to 12 slides) for multi-page editable Instagram Carousels! When provided, creates 1 multi-page Canva design with each slide natively editable.",
+          items: {
+            type: "object",
+            properties: {
+              headline: { type: "string" },
+              highlightText: { type: "string" },
+              subtitle: { type: "string" },
+              body: { type: "string" },
+              points: { type: "array", items: { type: "string" } },
+              statValue: { type: "string" },
+              theme: { type: "string", enum: ["dark", "light", "lime"] },
+              layout: {
+                type: "string",
+                enum: ["photo_split", "photo_hero", "editorial", "stat", "spotlight"],
+              },
+              photoUrl: { type: "string" },
+              photoStyle: { type: "string", enum: ["original", "dark_overlay", "bw"] },
+              ctaText: { type: "string" },
+            },
+          },
+        },
+        headline: { type: "string", description: "Main bold headline text for single-slide design (short & punchy, 2-6 words)" },
+        highlightText: { type: "string", description: "Accent highlighted phrase rendered in Electric Acid Lime (2-4 words)" },
+        subtitle: { type: "string", description: "Short supporting sentence below the headline" },
+        points: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional 2-5 concise bullet points for editorial checklist cards",
+        },
+        statValue: { type: "string", description: "Big hero stat for 'stat' layout (e.g. '89%', '5×', '24 Jam')" },
+        eyebrow: {
+          type: "string",
+          description:
+            "Optional top-right micro category label (leave empty by default; NEVER put '01/08' slide numbers and NEVER duplicate 'grovelabs.id' here since it is in the footer)",
+        },
+        ctaText: {
+          type: "string",
+          description:
+            "Bottom CTA text (default 'grovelabs.id'; NEVER write 'Swipe untuk lanjut' and keep 'grovelabs.id' at most once per slide)",
+        },
+        theme: {
+          type: "string",
+          enum: ["dark", "light", "lime"],
+          description: "Color theme alternating across feed: 'dark' (#0B1F17), 'light' (#F6F6F2), or 'lime' (#B5F23E)",
+        },
+        layout: {
+          type: "string",
+          enum: ["photo_split", "photo_hero", "editorial", "stat", "spotlight"],
+          description: "Visual layout: 'photo_split' (full-color Unsplash photo + bold Grove typography + overlapping lime asterisk), 'photo_hero' (full-bleed moody photo + bold headline), 'editorial' (stacked bold headline + optional points), 'stat' (giant number hero), 'spotlight' (bold circle centerpiece)",
+        },
+        photoUrl: {
+          type: "string",
+          description: "Local photo URL returned by unsplash.search_photos (e.g. /uploads/ai-media/unsplash-....jpg) to embed as an editable photo layer",
+        },
+        photoStyle: {
+          type: "string",
+          enum: ["original", "dark_overlay", "bw"],
+          description: "Photo color treatment: 'original' (full natural color, default), 'dark_overlay' (moody darker tone for text contrast), or 'bw' (optional high-contrast B&W)",
+        },
+        platform: {
+          type: "string",
+          enum: ["instagram_feed", "instagram_square", "tiktok_story", "blog_cover"],
+          description: "Canvas preset: instagram_feed (1080x1350), instagram_square (1080x1080), tiktok_story (1080x1920), blog_cover (1200x675)",
+        },
+        localMediaUrl: {
+          type: "string",
+          description: "Optional existing local image under /uploads/... to use instead of generating a branded card",
+        },
+        exportToLocal: {
+          type: "boolean",
+          description: "Whether to export PNG back to /uploads/ai-media/ (default true)",
         },
       },
     },
     execute: async (args = {}) => {
-      return contentPipelineService.saveSenaProduction(args);
+      const status = canvaService.getStatus();
+      if (!status.connected) {
+        return {
+          connected: false,
+          error: "Canva belum terhubung. Minta owner membuka /api/auth/canva/connect terlebih dahulu.",
+        };
+      }
+      try {
+        const result = await canvaService.createDesignFromLocalImage({
+          title: args.title,
+          headline: args.headline,
+          highlightText: args.highlightText || "",
+          subtitle: args.subtitle || "",
+          points: Array.isArray(args.points) ? args.points : [],
+          statValue: args.statValue || "",
+          eyebrow: args.eyebrow || "",
+          ctaText: args.ctaText || "grovelabs.id",
+          theme: args.theme || "dark",
+          layout: args.layout || (args.photoUrl ? "photo_split" : "editorial"),
+          photoUrl: args.photoUrl || null,
+          photoStyle: args.photoStyle || "original",
+          platform: args.platform || "instagram_feed",
+          localMediaUrl: args.localMediaUrl || null,
+          slides: Array.isArray(args.slides) && args.slides.length > 0 ? args.slides : null,
+          exportToLocal: args.exportToLocal !== false,
+        });
+        return {
+          connected: true,
+          ...result,
+        };
+      } catch (err) {
+        return { connected: true, error: err.message };
+      }
+    },
+  },
+
+  "unsplash.search_photos": {
+    id: "unsplash.search_photos",
+    name: "Search & Download Unsplash Photo",
+    description:
+      "Search open-source high-resolution photography on Unsplash matching a topic (English keywords) and download the best full-color photo locally so it can be embedded into Canva designs via canva.create_design (photoUrl).",
+    access: "read",
+    parameters: {
+      type: "object",
+      required: ["query"],
+      properties: {
+        query: {
+          type: "string",
+          description: "Concise English search keywords (e.g. 'modern laptop workspace', 'creative agency team', 'minimalist mobile app')",
+        },
+        orientation: {
+          type: "string",
+          enum: ["portrait", "landscape", "squarish"],
+          description: "Use 'portrait' for Instagram Feed/TikTok, 'landscape' for Blog Cover, 'squarish' for 1:1",
+        },
+        pickIndex: {
+          type: "number",
+          description: "Optional index (0-3) to pick an alternative photo from search results",
+        },
+      },
+    },
+    execute: async ({ query, orientation = "portrait", pickIndex = 0 } = {}) => {
+      return unsplashService.searchAndDownloadPhoto({ query, orientation, pickIndex });
+    },
+  },
+
+  "canva.mcp_generate_design": {
+    id: "canva.mcp_generate_design",
+    name: "Generate Editable Design via Canva MCP",
+    description:
+      "Invoke Canva's hosted MCP Server (create-design + get-create-design-async-job) to generate natively editable designs using Canva's internal Elements, Photos, Shapes, and Fonts, then export a PNG locally.",
+    access: "read",
+    parameters: {
+      type: "object",
+      required: ["query"],
+      properties: {
+        query: {
+          type: "string",
+          description: "Rich English/Indonesian creative brief describing layout, copy, color palette (#0B1F17 dark forest, #B5F23E lime, #F6F6F2 white), and mood",
+        },
+        designType: {
+          type: "string",
+          enum: ["instagram_post", "instagram_feed", "instagram_square", "instagram_story", "tiktok_story", "presentation", "poster", "facebook_post"],
+          description: "Canva MCP design type preset (default 'instagram_post')",
+        },
+        photoUrl: {
+          type: "string",
+          description: "Optional local Unsplash photo URL (/uploads/ai-media/...) to attach as a visual reference in Canva MCP",
+        },
+      },
+    },
+    execute: async ({ query, designType = "instagram_post", photoUrl = null } = {}) => {
+      return canvaMcpService.generateDesignViaMcp({ query, designType, photoUrl });
+    },
+  },
+
+  "video.list_templates": {
+    id: "video.list_templates",
+    name: "List Grove Motion Video Templates & Voices",
+    description:
+      "Return the 13 available Grove 9:16 motion graphics scene templates (hook_title, problem_illustration, browser_mockup, brand_reveal, clock_process, responsive_showcase, feature_cards, multi_device, digital_presence, objection_buster, sunburst_spotlight, kinetic_closing, outro_cta), available TTS voices (id-male, id-female, en-male, en-female), and current VPS render queue status.",
+    access: "read",
+    parameters: { type: "object", properties: {} },
+    execute: async () => {
+      return {
+        templates: videoRenderService.SCENE_CATALOG,
+        voices: ttsService.VOICE_PRESETS,
+        queue: videoRenderService.getRenderQueueStatus(),
+      };
+    },
+  },
+
+  "video.create_motion_video": {
+    id: "video.create_motion_video",
+    name: "Render Grove 9:16 Motion Video with Voiceover, BGM & SFX",
+    description:
+      "Generate a complete vertical (9:16) 2D motion graphics explainer MP4 video in Grove's brand style (#0B1F17 Deep Forest, #B5F23E Acid Lime, #F6F6F2 Off-White, Outfit + Lexend) with per-scene Neural TTS voiceover synchronized to scene durations, -14 LUFS loudness mastering, ducked BGM, and transition SFX. Runs on a VPS-safe serial queue (default 720x1280 @ 30fps).",
+    access: "read",
+    parameters: {
+      type: "object",
+      required: ["title", "scenes"],
+      properties: {
+        title: {
+          type: "string",
+          description: "Short video title (e.g. 'Grove Website Profesional untuk Bisnis')",
+        },
+        topicBadge: {
+          type: "string",
+          description: "Short uppercase top-right pill label (e.g. 'WEB & APP STUDIO', 'WEBSITE BISNIS')",
+        },
+        language: {
+          type: "string",
+          enum: ["id", "en"],
+          description: "Video voiceover language: 'id' (Indonesian) or 'en' (English)",
+        },
+        voice: {
+          type: "string",
+          enum: ["id-male", "id-female", "en-male", "en-female"],
+          description: "Neural TTS voice preset (default 'id-male' for Indonesian or 'en-male' for English)",
+        },
+        bgmStyle: {
+          type: "string",
+          enum: ["corporate", "none"],
+          description: "Background music style (default 'corporate' — ducked under VO)",
+        },
+        quality: {
+          type: "string",
+          enum: ["hd", "fhd"],
+          description: "Resolution preset: 'hd' (720x1280 @ 30fps, VPS-safe default) or 'fhd' (1080x1920 @ 30fps)",
+        },
+        showSubtitles: {
+          type: "boolean",
+          description: "Whether to burn bottom subtitles onto each scene (default false)",
+        },
+        scenes: {
+          type: "array",
+          description:
+            "Ordered array of 4 to 13 motion scenes. Alternate themes ('dark'/'light'/'accent') and provide crisp 'voiceover' text for each scene so duration syncs automatically.",
+          items: {
+            type: "object",
+            required: ["type", "headline", "voiceover"],
+            properties: {
+              type: {
+                type: "string",
+                enum: [
+                  "hook_title",
+                  "problem_illustration",
+                  "browser_mockup",
+                  "brand_reveal",
+                  "clock_process",
+                  "responsive_showcase",
+                  "feature_cards",
+                  "multi_device",
+                  "digital_presence",
+                  "objection_buster",
+                  "sunburst_spotlight",
+                  "kinetic_closing",
+                  "outro_cta",
+                ],
+              },
+              theme: { type: "string", enum: ["dark", "light", "accent"] },
+              headline: { type: "string", description: "Main bold kinetic headline (2-6 words)" },
+              highlightText: {
+                type: "string",
+                description: "Optional continuation phrase highlighted in Electric Acid Lime (do NOT repeat words from headline)",
+              },
+              subheadline: { type: "string" },
+              pillText: { type: "string", description: "Bottom CTA or topic pill text" },
+              footnote: { type: "string" },
+              voiceover: {
+                type: "string",
+                description: "Natural spoken narration for this scene (6-18 words). Scene duration auto-syncs to this audio.",
+              },
+              badgeCenter: { type: "string", description: "Center badge text for clock_process (e.g. '3-4 MINGGU')" },
+              steps: { type: "array", items: { type: "string" }, description: "3 step labels for clock_process" },
+              cards: {
+                type: "array",
+                description: "3 feature cards for feature_cards",
+                items: {
+                  type: "object",
+                  properties: {
+                    title: { type: "string" },
+                    subtitle: { type: "string" },
+                  },
+                },
+              },
+              devices: { type: "array", items: { type: "string" }, description: "Device labels for multi_device" },
+              globeLabel: { type: "string", description: "Center label on globe for digital_presence (e.g. 'grovelabs.id')" },
+              objections: {
+                type: "array",
+                items: { type: "string" },
+                description: "3 procrastination/objection pills to strike through in objection_buster",
+              },
+              floatingWords: {
+                type: "array",
+                items: { type: "string" },
+                description: "Up to 3 floating pain words for problem_illustration",
+              },
+              storefrontLabel: { type: "string", description: "Storefront sign label for problem_illustration" },
+              lines: {
+                type: "array",
+                items: { type: "string" },
+                description: "2-4 stacked kinetic lines for kinetic_closing",
+              },
+            },
+          },
+        },
+      },
+    },
+    execute: async (args = {}, context = {}) => {
+      try {
+        const bridge = getOfficeBridge();
+        if (bridge?.emitAiChatMessage && context.agent?.id) {
+          bridge.emitAiChatMessage(
+            context.agent.id,
+            `Mulai merender video "${args.title || "Grove Video"}" (${(args.scenes || []).length} scene, ${args.quality === "fhd" ? "1080x1920" : "720x1280"} @ 30fps) dengan voiceover + BGM + SFX...`,
+            "global"
+          );
+        }
+        return await videoRenderService.renderMotionVideo({
+          title: args.title,
+          topicBadge: args.topicBadge,
+          language: args.language || "id",
+          voice: args.voice || (args.language === "en" ? "en-male" : "id-male"),
+          bgmStyle: args.bgmStyle || "corporate",
+          quality: args.quality || "hd",
+          showSubtitles: Boolean(args.showSubtitles),
+          scenes: args.scenes || [],
+        });
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
     },
   },
 };

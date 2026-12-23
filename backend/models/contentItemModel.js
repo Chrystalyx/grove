@@ -54,9 +54,23 @@ const ContentItem = db.define(
       allowNull: true,
       field: "visual_prompt",
     },
+    slideCount: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 1,
+      field: "slide_count",
+    },
+    slideCopy: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: null,
+      field: "slide_copy",
+    },
     status: {
       type: DataTypes.ENUM(
         "pending_approval",
+        "copy_queued",
+        "copywriting",
         "queued",
         "in_production",
         "ready",
@@ -102,6 +116,17 @@ const ContentItem = db.define(
       defaultValue: "ai-social-media-manager",
       field: "planned_by_agent_id",
     },
+    copyByAgentId: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      defaultValue: "ai-copywriter",
+      field: "copy_by_agent_id",
+    },
+    mikeTaskId: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      field: "mike_task_id",
+    },
     producedByAgentId: {
       type: DataTypes.STRING(64),
       allowNull: true,
@@ -112,6 +137,11 @@ const ContentItem = db.define(
       type: DataTypes.STRING(64),
       allowNull: true,
       field: "sena_task_id",
+    },
+    canvaEditUrl: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      field: "canva_edit_url",
     },
     approvedByUserId: {
       type: DataTypes.STRING(36),

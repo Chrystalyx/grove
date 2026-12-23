@@ -21,6 +21,7 @@ export default function PhaserOfficeCanvas({
   onWhiteboardClick,
   onCanvasEmptyClick,
   onZoomChange,
+  onLayoutSelectionChange,
 }) {
   const containerRef = useRef(null)
   const gameRef = useRef(null)
@@ -39,6 +40,7 @@ export default function PhaserOfficeCanvas({
     onWhiteboardClick,
     onCanvasEmptyClick,
     onZoomChange,
+    onLayoutSelectionChange,
   })
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export default function PhaserOfficeCanvas({
       onWhiteboardClick,
       onCanvasEmptyClick,
       onZoomChange,
+      onLayoutSelectionChange,
     }
   })
 
@@ -80,6 +83,7 @@ export default function PhaserOfficeCanvas({
       onWhiteboardClick: () => callbacksRef.current.onWhiteboardClick?.(),
       onCanvasEmptyClick: () => callbacksRef.current.onCanvasEmptyClick?.(),
       onZoomChange: (zoom) => callbacksRef.current.onZoomChange?.(zoom),
+      onLayoutSelectionChange: (sel) => callbacksRef.current.onLayoutSelectionChange?.(sel),
     }
 
     const sceneInstance = new OfficeScene(bridge)

@@ -17,7 +17,7 @@ const { getOfficeBridge } = require("../../socket/socketServer");
 
 const TILE_SIZE = 32;
 const MAP_COLS = 64;
-const MAP_ROWS = 38;
+const MAP_ROWS = 40;
 const TICK_MS = 60;
 const ROAM_STEP_MS = 250; // 32px / 0.25s = 128 px/s relaxed natural stroll
 const SUMMON_STEP_MS = 160; // 32px / 0.16s = 200 px/s brisk walk when summoned
@@ -32,7 +32,7 @@ const ZONES = [
   { name: "Social Lounge", x1: 51, y1: 7, x2: 57, y2: 25 },
   { name: "Reading Pods", x1: 10, y1: 11, x2: 17, y2: 20 },
   { name: "Executive Office", x1: 10, y1: 21, x2: 17, y2: 30 },
-  { name: "Team Room B", x1: 30, y1: 26, x2: 43, y2: 36 },
+  { name: "Creative Department", x1: 31, y1: 26, x2: 46, y2: 37 },
 ];
 
 const WALL_RECTS = [
@@ -47,9 +47,9 @@ const WALL_RECTS = [
   // Reading Pods
   [10, 11, 8, 2], [10, 13, 1, 4], [10, 20, 1, 9], [10, 29, 8, 2],
   [11, 20, 6, 2], [17, 13, 1, 2], [17, 18, 1, 6], [17, 26, 1, 3],
-  // Main Hall Bottom & Team Room B
-  [18, 26, 6, 2], [27, 26, 4, 2], [31, 26, 3, 2], [37, 26, 7, 2], [44, 26, 7, 2],
-  [30, 28, 1, 7], [43, 28, 1, 7], [30, 35, 14, 2],
+  // Main Hall Bottom & Creative Department (31..46, 26..37)
+  [18, 26, 6, 2], [27, 26, 4, 2], [31, 26, 3, 2], [37, 26, 10, 2], [47, 26, 4, 2],
+  [31, 28, 1, 8], [46, 28, 1, 8], [31, 36, 16, 2],
 ];
 
 const SOLID_FURNITURE_RECTS = [
@@ -77,21 +77,22 @@ const SOLID_FURNITURE_RECTS = [
   [26, 12, 1, 1], [42, 11, 2, 2], [45, 12, 1, 1], [18, 13, 1, 1], [49, 22, 1, 1],
   [18, 16, 1, 1], [18, 22, 1, 1], [30, 24, 1, 1], [49, 12, 1, 1],
   [37, 24, 3, 1],
-  // Team Room B
-  [40, 28, 1, 1], [42, 29, 1, 1], [31, 28, 1, 1], [33, 31, 6, 2],
+  // Creative Department (3x3 face-to-face cubicle pod + corner decor)
+  [34, 30, 3, 2], [37, 30, 3, 2], [40, 30, 3, 2],
+  [34, 32, 3, 2], [37, 32, 3, 2], [40, 32, 3, 2],
+  [32, 28, 1, 1], [45, 28, 1, 1], [45, 31, 1, 1], [32, 35, 1, 1], [45, 35, 1, 1],
   // Outdoor trees & bushes
   [2, 3, 1, 1], [7, 6, 1, 1], [13, 4, 1, 1], [4, 11, 1, 1], [7, 18, 1, 1],
   [3, 26, 1, 1], [8, 32, 1, 1], [16, 33, 1, 1], [47, 2, 1, 1], [55, 4, 1, 1],
-  [60, 8, 1, 1], [60, 16, 1, 1], [59, 26, 1, 1], [53, 31, 1, 1], [46, 33, 1, 1],
+  [60, 8, 1, 1], [60, 16, 1, 1], [59, 26, 1, 1], [53, 31, 1, 1], [49, 34, 1, 1],
   [1, 7, 1, 1], [11, 8, 1, 1], [15, 2, 1, 1], [2, 15, 1, 1], [2, 23, 1, 1],
-  [6, 28, 1, 1], [14, 31, 1, 1], [19, 34, 1, 1], [45, 29, 1, 1], [51, 27, 1, 1],
+  [6, 28, 1, 1], [14, 31, 1, 1], [19, 34, 1, 1], [49, 29, 1, 1], [51, 27, 1, 1],
   [58, 23, 1, 1], [53, 6, 1, 1], [45, 4, 1, 1],
 ];
 
-// Rooms strictly off-limits for AI agents (Developer Room, Team Room B & Executive Office)
+// Rooms strictly off-limits for AI agents (Developer Room & Executive Office)
 const RESTRICTED_AI_ZONE_RECTS = [
   [17, 1, 14, 12], // Developer Room (cols 17..30, rows 1..12)
-  [30, 26, 14, 11], // Team Room B (cols 30..43, rows 26..36)
   [10, 20, 8, 11], // Executive Office (cols 10..17, rows 20..30)
 ];
 
@@ -134,6 +135,13 @@ const ALL_SEATS = [
   { col: 38, row: 21, faceDir: "up", kind: "desk", deskId: "desk-b4" },
   { col: 41, row: 21, faceDir: "up", kind: "desk", deskId: "desk-b5" },
   { col: 44, row: 21, faceDir: "up", kind: "desk", deskId: "desk-b6" },
+  // Creative Department Desks (3x3 face-to-face cubicle pod seats)
+  { col: 35, row: 29, faceDir: "down", kind: "desk", deskId: "desk-c1" },
+  { col: 38, row: 29, faceDir: "down", kind: "desk", deskId: "desk-c2" },
+  { col: 41, row: 29, faceDir: "down", kind: "desk", deskId: "desk-c3" },
+  { col: 35, row: 34, faceDir: "up", kind: "desk", deskId: "desk-c4" },
+  { col: 38, row: 34, faceDir: "up", kind: "desk", deskId: "desk-c5" },
+  { col: 41, row: 34, faceDir: "up", kind: "desk", deskId: "desk-c6" },
   // Outdoor Patio Benches
   { col: 5, row: 15, faceDir: "down", kind: "patio" },
   { col: 8, row: 15, faceDir: "down", kind: "patio" },
