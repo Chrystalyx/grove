@@ -4,83 +4,226 @@
     "packageSlug": "coreyhaines31/marketingskills@social",
     "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/social",
     "category": "Marketing & Social",
-    "recommendedRoles": ["Social Media Manager", "Marketing"]
+    "recommendedRoles": [
+      "Social Media Manager",
+      "Marketing"
+    ]
   },
   "content-strategy": {
     "displayName": "Content Strategy",
     "packageSlug": "coreyhaines31/marketingskills@content-strategy",
     "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/content-strategy",
     "category": "Marketing & Social",
-    "recommendedRoles": ["Social Media Manager", "Content & SEO Writer", "Marketing"]
+    "recommendedRoles": [
+      "Social Media Manager",
+      "Content & SEO Writer",
+      "Marketing"
+    ]
   },
   "short-form-video-script": {
     "displayName": "Short-Form Video Script",
     "packageSlug": "social-media-skills/skills@short-form-video-script",
     "skillsShUrl": "https://skills.sh/social-media-skills/skills/short-form-video-script",
     "category": "Marketing & Social",
-    "recommendedRoles": ["Social Media Manager", "Marketing"]
+    "recommendedRoles": [
+      "Social Media Manager",
+      "Marketing"
+    ]
   },
   "seo-audit": {
     "displayName": "SEO Audit",
     "packageSlug": "coreyhaines31/marketingskills@seo-audit",
     "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/seo-audit",
     "category": "SEO & Content",
-    "recommendedRoles": ["Content & SEO Writer", "Content"]
+    "recommendedRoles": [
+      "Content & SEO Writer",
+      "Content"
+    ]
   },
   "ai-seo": {
     "displayName": "AI SEO & GEO",
     "packageSlug": "coreyhaines31/marketingskills@ai-seo",
     "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/ai-seo",
     "category": "SEO & Content",
-    "recommendedRoles": ["Content & SEO Writer", "Content"]
+    "recommendedRoles": [
+      "Content & SEO Writer",
+      "Content"
+    ]
   },
   "copywriting": {
     "displayName": "Copywriting",
     "packageSlug": "coreyhaines31/marketingskills@copywriting",
     "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/copywriting",
     "category": "SEO & Content",
-    "recommendedRoles": ["Content & SEO Writer", "Social Media Manager", "Content", "Marketing"]
+    "recommendedRoles": [
+      "Content & SEO Writer",
+      "Social Media Manager",
+      "Content",
+      "Marketing"
+    ]
   },
   "task-management": {
     "displayName": "Task Management",
     "packageSlug": "anthropics/knowledge-work-plugins@task-management",
     "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/task-management",
     "category": "Project & Operations",
-    "recommendedRoles": ["AI Project Manager", "Operations"]
+    "recommendedRoles": [
+      "AI Project Manager",
+      "Operations"
+    ]
   },
   "sprint-planning": {
     "displayName": "Sprint Planning",
     "packageSlug": "anthropics/knowledge-work-plugins@sprint-planning",
     "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/sprint-planning",
     "category": "Project & Operations",
-    "recommendedRoles": ["AI Project Manager", "Operations"]
+    "recommendedRoles": [
+      "AI Project Manager",
+      "Operations"
+    ]
   },
   "standup": {
     "displayName": "Daily Standup & Progress",
     "packageSlug": "anthropics/knowledge-work-plugins@standup",
     "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/standup",
     "category": "Project & Operations",
-    "recommendedRoles": ["AI Project Manager", "Operations"]
+    "recommendedRoles": [
+      "AI Project Manager",
+      "Operations"
+    ]
   },
   "financial-statements": {
     "displayName": "Financial Statements",
     "packageSlug": "anthropics/knowledge-work-plugins@financial-statements",
     "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/financial-statements",
     "category": "Finance & Billing",
-    "recommendedRoles": ["Finance Analyst", "Finance"]
+    "recommendedRoles": [
+      "Finance Analyst",
+      "Finance"
+    ]
   },
   "variance-analysis": {
     "displayName": "Variance Analysis",
     "packageSlug": "anthropics/knowledge-work-plugins@variance-analysis",
     "skillsShUrl": "https://skills.sh/anthropics/knowledge-work-plugins/variance-analysis",
     "category": "Finance & Billing",
-    "recommendedRoles": ["Finance Analyst", "Finance"]
+    "recommendedRoles": [
+      "Finance Analyst",
+      "Finance"
+    ]
   },
   "finance-billing-ops": {
     "displayName": "Finance Billing Ops",
     "packageSlug": "affaan-m/ecc@finance-billing-ops",
     "skillsShUrl": "https://skills.sh/affaan-m/ecc/finance-billing-ops",
     "category": "Finance & Billing",
-    "recommendedRoles": ["Finance Analyst", "Finance"]
+    "recommendedRoles": [
+      "Finance Analyst",
+      "Finance"
+    ]
+  },
+  "copy-editing": {
+    "displayName": "Copy Editing",
+    "packageSlug": "coreyhaines31/marketingskills@copy-editing",
+    "skillsShUrl": "https://skills.sh/coreyhaines31/marketingskills/copy-editing",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "antislop-copywriting": {
+    "displayName": "Anti-Slop Copywriting",
+    "packageSlug": "miqdadbadjuber/anti-slop@antislop-copywriting",
+    "skillsShUrl": "https://skills.sh/miqdadbadjuber/anti-slop/antislop-copywriting",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "copywriting-hooks": {
+    "displayName": "Copywriting Hooks",
+    "packageSlug": "samber/cc-skills@copywriting-hooks",
+    "skillsShUrl": "https://skills.sh/samber/cc-skills/copywriting-hooks",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "ig-carousel": {
+    "displayName": "Instagram Carousel Copy",
+    "packageSlug": "jakeschincariol/instagram-agent-skill@ig-carousel",
+    "skillsShUrl": "https://skills.sh/jakeschincariol/instagram-agent-skill/ig-carousel",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "caption-writer-sms": {
+    "displayName": "Instagram Caption Writer",
+    "packageSlug": "blacktwist/social-media-skills@caption-writer-sms",
+    "skillsShUrl": "https://skills.sh/blacktwist/social-media-skills/caption-writer-sms",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "threads-post": {
+    "displayName": "Threads Text Post",
+    "packageSlug": "social-media-skills/skills@threads-post",
+    "skillsShUrl": "https://skills.sh/social-media-skills/skills/threads-post",
+    "category": "Marketing & Copywriting",
+    "recommendedRoles": [
+      "Social Media Copywriter",
+      "Social Media Manager",
+      "Marketing"
+    ]
+  },
+  "ixia-video-guidelines": {
+    "displayName": "Grove Motion Video Guidelines",
+    "category": "Video & Motion",
+    "recommendedRoles": [
+      "Motion Video Producer",
+      "Marketing"
+    ]
+  },
+  "remotion-best-practices": {
+    "displayName": "Remotion Motion Graphics",
+    "packageSlug": "remotion-dev/skills@remotion-best-practices",
+    "skillsShUrl": "https://skills.sh/remotion-dev/skills/remotion-best-practices",
+    "category": "Video & Motion",
+    "recommendedRoles": [
+      "Motion Video Producer",
+      "Marketing"
+    ]
+  },
+  "voiceover-tts": {
+    "displayName": "Voiceover & TTS Sync",
+    "packageSlug": "iamaanahmad/agents-video-editing-skills@voiceover-tts",
+    "skillsShUrl": "https://skills.sh/iamaanahmad/agents-video-editing-skills/voiceover-tts",
+    "category": "Video & Motion",
+    "recommendedRoles": [
+      "Motion Video Producer",
+      "Marketing"
+    ]
+  },
+  "ffmpeg-lufs-voiceover-mastering": {
+    "displayName": "FFmpeg LUFS Audio Mastering",
+    "packageSlug": "sickn33/agentic-awesome-skills@ffmpeg-lufs-voiceover-mastering",
+    "skillsShUrl": "https://skills.sh/sickn33/agentic-awesome-skills/ffmpeg-lufs-voiceover-mastering",
+    "category": "Video & Motion",
+    "recommendedRoles": [
+      "Motion Video Producer",
+      "Marketing"
+    ]
   }
 }

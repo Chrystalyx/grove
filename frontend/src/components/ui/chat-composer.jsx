@@ -5,6 +5,7 @@ import {
   AtSign,
   Check,
   ChevronDown,
+  Copy,
   FileText,
   Image as ImageIcon,
   Paperclip,
@@ -229,13 +230,28 @@ export function ChatComposer({
       level: inferModelLevel(activeModelValue),
     }
 
+  const [copiedMessageId, setCopiedMessageId] = useState(null)
+
+  const handleCopyMessage = async (msgId, msgText) => {
+    if (!msgText) return
+    try {
+      await navigator.clipboard.writeText(msgText)
+      setCopiedMessageId(msgId)
+      setTimeout(() => {
+        setCopiedMessageId((prev) => (prev === msgId ? null : prev))
+      }, 1500)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
   const canSend = (text.trim().length > 0 || attachments.length > 0) && !isBusy && !disabled
   const nearLimit = text.length > maxLength * 0.9
 
   return (
     <div
       className={cn(
-        'flex w-full flex-col rounded-3xl border border-white/12 bg-[#16171d]/96 text-zinc-100 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.65)] backdrop-blur-xl',
+        'select-text flex w-full flex-col rounded-3xl border border-white/12 bg-[#16171d]/96 text-zinc-100 p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.65)] backdrop-blur-xl',
         className
       )}
     >
@@ -311,33 +327,53 @@ export function ChatComposer({
                 )}
 
                 {m.text && (
-                  <div
-                    className={cn(
-                      'max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
-                      m.role === 'user'
-                        ? 'rounded-br-md bg-violet-600 text-white shadow-sm'
-                        : m.isError
-                          ? 'rounded-bl-md border border-rose-500/35 bg-rose-950/40 text-rose-200'
-                          : m.stopped
-                            ? 'rounded-bl-md border border-dashed border-white/15 text-zinc-400'
-                            : 'rounded-bl-md bg-white/[0.08] text-zinc-100 border border-white/[0.06]'
-                    )}
-                  >
-                    {m.text.split(/(@\w+)/g).map((part, i) =>
-                      /^@\w+$/.test(part) ? (
-                        <span
-                          key={i}
-                          className={cn(
-                            'font-semibold',
-                            m.role === 'user' ? 'text-violet-100 underline decoration-violet-300/60' : 'text-sky-300'
-                          )}
-                        >
-                          {part}
-                        </span>
+                  <div className={cn('group relative max-w-[88%] flex flex-col', m.role === 'user' ? 'items-end' : 'items-start')}>
+                    <div
+                      className={cn(
+                        'w-full select-text cursor-text whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
+                        m.role === 'user'
+                          ? 'rounded-br-md bg-violet-600 text-white shadow-sm'
+                          : m.isError
+                            ? 'rounded-bl-md border border-rose-500/35 bg-rose-950/40 text-rose-200'
+                            : m.stopped
+                              ? 'rounded-bl-md border border-dashed border-white/15 text-zinc-400'
+                              : 'rounded-bl-md bg-white/[0.08] text-zinc-100 border border-white/[0.06]'
+                      )}
+                    >
+                      {m.text.split(/(@\w+)/g).map((part, i) =>
+                        /^@\w+$/.test(part) ? (
+                          <span
+                            key={i}
+                            className={cn(
+                              'font-semibold',
+                              m.role === 'user' ? 'text-violet-100 underline decoration-violet-300/60' : 'text-sky-300'
+                            )}
+                          >
+                            {part}
+                          </span>
+                        ) : (
+                          part
+                        )
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyMessage(m.id, m.text)}
+                      className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer select-none"
+                      title="Salin teks pesan"
+                    >
+                      {copiedMessageId === m.id ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-400" />
+                          <span className="text-emerald-300">Tersalin</span>
+                        </>
                       ) : (
-                        part
-                      )
-                    )}
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 )}
 

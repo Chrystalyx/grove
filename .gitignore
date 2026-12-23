@@ -9,6 +9,8 @@ node_modules/
 !.env.example
 *.env
 backend/.env
+backend/.env.example
+backend/config/.canva-tokens.json
 frontend/.env
 *.pem
 *.key
@@ -26,6 +28,8 @@ dist/
 dist-ssr/
 build/
 out/
+backend/video-studio/dist-bundle/
+backend/video-studio/node_modules/
 
 # Database Dumps & Local Binary DBs
 *.dump
@@ -74,3 +78,4 @@ AGENTS.md
 # Local reference & helper tool checkouts (not part of production bundle)
 /TinyFloor-master/
 /tools/
+/references

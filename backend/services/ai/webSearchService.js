@@ -1,5 +1,5 @@
 /**
- * Live Web Research & Trending News Service for Grove AI Agents (Raka).
+ * Live Web Research & Trending News Service for Grove AI Agents (Balmond).
  * Priority:
  * 1. Tavily Search API (if TAVILY_API_KEY is set in backend/.env)
  * 2. Serper Google Search API (if SERPER_API_KEY is set in backend/.env)

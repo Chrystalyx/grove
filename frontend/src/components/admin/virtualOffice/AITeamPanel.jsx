@@ -26,6 +26,7 @@ import AISkillInspectorModal from './AISkillInspectorModal'
 import AISkillsCatalogTab from './AISkillsCatalogTab'
 
 const DESK_OPTIONS = [
+  'desk-c1', 'desk-c2', 'desk-c3', 'desk-c4', 'desk-c5', 'desk-c6',
   'desk-a1', 'desk-a2', 'desk-a3', 'desk-a4', 'desk-a5', 'desk-a6',
   'desk-b1', 'desk-b2', 'desk-b3', 'desk-b4', 'desk-b5', 'desk-b6',
 ]

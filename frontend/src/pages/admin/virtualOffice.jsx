@@ -80,14 +80,14 @@ const PREVIEW_AI_EMPLOYEES = [
   },
   {
     id: 'ai-content-seo',
-    name: 'Raka',
-    username: 'raka',
+    name: 'Balmond',
+    username: 'balmond',
     roleTitle: 'Content & SEO Writer',
     department: 'Content',
     platforms: [],
     routerModel: 'auto',
     autonomyMode: 'reactive',
-    homeDeskId: 'desk-b3',
+    homeDeskId: 'desk-c5',
     systemPrompt: 'Content & SEO Writer membantu riset topik dan draf blog Grove.',
     allowedTools: ['blogs.list', 'blogs.create_draft', 'seo.list'],
     installedSkills: ['seo-audit', 'ai-seo', 'copywriting'],
@@ -155,6 +155,12 @@ function FullscreenOfficeSession({ authUser, onExit }) {
   const [selectedAvatar, setSelectedAvatar] = useState(null)
   const [selectedDesk, setSelectedDesk] = useState(null)
   const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false)
+  const [isLayoutEditMode, setIsLayoutEditMode] = useState(false)
+  const [layoutEditTool, setLayoutEditTool] = useState('select')
+  const [layoutPlacePresetId, setLayoutPlacePresetId] = useState('plant')
+  const [layoutWallPresetId, setLayoutWallPresetId] = useState('wall_v')
+  const [layoutPatioPresetId, setLayoutPatioPresetId] = useState('patio_paint')
+  const [selectedLayoutTarget, setSelectedLayoutTarget] = useState(null)
   const [zoomLevel, setZoomLevel] = useState(1.12)
   const [seatPromptMode, setSeatPromptMode] = useState(null)
   const [activeMeeting, setActiveMeeting] = useState(null)
@@ -690,11 +696,72 @@ function FullscreenOfficeSession({ authUser, onExit }) {
       isContentLoading={isContentLoading}
       contentSyncTick={contentSyncTick}
       onRefreshContent={loadContentItems}
+      isLayoutEditMode={isLayoutEditMode}
+      layoutEditTool={layoutEditTool}
+      layoutPlacePresetId={layoutPlacePresetId}
+      layoutWallPresetId={layoutWallPresetId}
+      layoutPatioPresetId={layoutPatioPresetId}
+      selectedLayoutTarget={selectedLayoutTarget}
+      onToggleLayoutEditMode={() => {
+        setIsLayoutEditMode((prev) => {
+          const next = !prev
+          sceneRef.current?.setLayoutEditMode(next)
+          if (next) {
+            setSelectedAvatar(null)
+            setSelectedDesk(null)
+            sceneRef.current?.setLayoutEditTool(layoutEditTool, layoutEditTool === 'place' ? layoutPlacePresetId : layoutWallPresetId)
+          } else {
+            setSelectedLayoutTarget(null)
+          }
+          return next
+        })
+      }}
+      onChangeLayoutEditTool={(tool) => {
+        setLayoutEditTool(tool)
+        sceneRef.current?.setLayoutEditTool(
+          tool,
+          tool === 'place' ? layoutPlacePresetId : layoutWallPresetId
+        )
+      }}
+      onSelectLayoutPlacePreset={(presetId) => {
+        setLayoutPlacePresetId(presetId)
+        setLayoutEditTool('place')
+        sceneRef.current?.setLayoutEditTool('place', presetId)
+      }}
+      onSelectLayoutWallPreset={(presetId) => {
+        setLayoutWallPresetId(presetId)
+        setLayoutEditTool('wall')
+        sceneRef.current?.setLayoutEditTool('wall', presetId)
+      }}
+      onSelectLayoutPatioPreset={(presetId) => {
+        setLayoutPatioPresetId(presetId)
+        setLayoutEditTool('floor')
+        sceneRef.current?.setLayoutEditTool('floor', presetId)
+      }}
+      onChangeZoneFloor={(zoneId, floorStyle) => {
+        if (!floorStyle) {
+          sceneRef.current.selectedLayoutTarget = { kind: 'zone', zoneId }
+          sceneRef.current?.renderLayoutEditOverlay()
+          sceneRef.current?.notifyLayoutSelection()
+          return
+        }
+        sceneRef.current?.setZoneFloorStyle(zoneId, floorStyle)
+      }}
+      onChangeRugColor={(colorHex) => sceneRef.current?.setSelectedRugColor(colorHex)}
+      onNudgeLayoutItem={(dx, dy) => sceneRef.current?.nudgeSelectedLayoutItem(dx, dy)}
+      onResizeLayoutWall={(dw, dh) => sceneRef.current?.resizeSelectedWall(dw, dh)}
+      onToggleLayoutWallExterior={() => sceneRef.current?.toggleSelectedWallExterior()}
+      onDeleteLayoutItem={() => sceneRef.current?.deleteSelectedLayoutItem()}
+      onResetLayoutDefault={() => {
+        sceneRef.current?.resetLayoutToDefault()
+        toast.success('Layout Direset', 'Ornamen & tembok kembali ke layout bawaan Grove.')
+      }}
     >
       <PhaserOfficeCanvas
         isDark={isMapDark}
         inputFocused={inputFocused || isWhiteboardOpen}
         onSceneReady={handleSceneReady}
+        onLayoutSelectionChange={setSelectedLayoutTarget}
         onSelfMove={emitMove}
         onZoneChange={setCurrentZone}
         onProximityChange={setNearbyUserIds}
@@ -715,9 +782,9 @@ function FullscreenOfficeSession({ authUser, onExit }) {
           setSelectedAiAgentId(null)
           setSelectedAvatar({ user, coords })
         }}
-        onDeskClick={(desk, coords) => {
+        onDeskClick={() => {
           setSelectedAvatar(null)
-          setSelectedDesk({ desk, coords })
+          setSelectedDesk(null)
         }}
         onWhiteboardClick={() => {
           setSelectedAvatar(null)

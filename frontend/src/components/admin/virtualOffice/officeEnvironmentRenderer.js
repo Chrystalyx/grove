@@ -2,6 +2,10 @@ import {
   TILE_SIZE,
   WORLD_WIDTH,
   WORLD_HEIGHT,
+  GARDEN_PAD_X,
+  GARDEN_PAD_Y,
+  TOTAL_WORLD_WIDTH,
+  TOTAL_WORLD_HEIGHT,
   OFFICE_ZONES,
   WALL_SEGMENTS,
   OFFICE_DOORWAYS,
@@ -16,7 +20,11 @@ import {
   getOrCreateArmchairTextures,
   getOrCreateSofaTextures,
 } from './chairSpriteAtlas'
-import { getOrCreateDevDeskTexture, getOrCreateExecutiveDeskTexture } from './devDeskAtlas'
+import {
+  getOrCreateDevDeskTexture,
+  getOrCreateExecutiveDeskTexture,
+  getOrCreateCreativeDeskTexture,
+} from './devDeskAtlas'
 
 function drawWallSegment(scene, gfx, wall) {
   const wx = wall.x * TILE_SIZE
@@ -154,17 +162,8 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
       const texKey =
         keyMap[item.variant] || (isCoolWing ? 'vo_cubicle_cool_blue' : 'vo_cubicle_blue')
       const spr = scene.add.image(cx, cy, texKey).setTint(tint)
-      if (item.deskId) {
-        spr.setInteractive({ useHandCursor: true })
-        spr.on('pointerover', () => spr.setTint(0xd1fae5))
-        spr.on('pointerout', () => spr.setTint(tint))
-        spr.on('pointerdown', (pointer) => {
-          const cam = scene.cameras.main
-          const screenX = (cx - cam.worldView.x) * cam.zoom
-          const screenY = (cy - cam.worldView.y) * cam.zoom
-          scene.bridge.onDeskClick?.(item, { screenX, screenY })
-          pointer.event?.stopPropagation?.()
-        })
+      if (item.facing === 'down') {
+        spr.setFlipY(true)
       }
       scene.furnitureLayer.add(spr)
 
@@ -187,6 +186,28 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
       break
     }
 
+    case 'creativeDesk': {
+      const texKey = getOrCreateCreativeDeskTexture(scene, item.variant || 'figma')
+      const deskSprY = y + TILE_SIZE - 18
+      const spr = scene.add.image(cx, deskSprY, texKey).setTint(tint)
+      if (item.seatTile) {
+        spr.setInteractive({ useHandCursor: true })
+        spr.on('pointerover', () => spr.setTint(0xf5d0fe))
+        spr.on('pointerout', () => spr.setTint(tint))
+        spr.on('pointerdown', (pointer) => {
+          if (scene.layoutEditMode) return
+          scene.sitAtTile(
+            item.seatTile.x,
+            item.seatTile.y,
+            item.seatTile.faceDir || 'up'
+          )
+          pointer.event?.stopPropagation?.()
+        })
+      }
+      scene.furnitureLayer.add(spr)
+      break
+    }
+
     case 'devDesk': {
       const texKey = getOrCreateDevDeskTexture(scene, item.variant || 'ide')
       // Bottom of 36px-tall sprite aligns flush with (y + 1) * TILE_SIZE
@@ -197,6 +218,7 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
         spr.on('pointerover', () => spr.setTint(0xdbeafe))
         spr.on('pointerout', () => spr.setTint(tint))
         spr.on('pointerdown', (pointer) => {
+          if (scene.layoutEditMode) return
           scene.sitAtTile(
             item.seatTile.x,
             item.seatTile.y,
@@ -249,6 +271,7 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
         fgSpr.setTint(tint)
       }
       const onDown = (pointer) => {
+        if (scene.layoutEditMode) return
         scene.sitAtTile(item.x, item.y, dir)
         pointer.event?.stopPropagation?.()
       }
@@ -348,16 +371,15 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
     }
 
     case 'bench': {
-      gfx.fillStyle(0x000000, 0.16)
-      gfx.fillRect(x + 7, y + h - 4, w - 14, 5)
       const spr = scene.add
-        .image(cx, cy - 3, 'vo_bench_custom')
-        .setDisplaySize(54, 40)
+        .image(cx, cy - 2, 'vo_bench')
+        .setDisplaySize(60, 38)
         .setTint(tint)
         .setInteractive({ useHandCursor: true })
       spr.on('pointerover', () => spr.setTint(0xa7f3d0))
       spr.on('pointerout', () => spr.setTint(tint))
       spr.on('pointerdown', (pointer) => {
+        if (scene.layoutEditMode) return
         const seatCol = pointer.worldX < cx ? item.x : item.x + 1
         scene.sitAtTile(seatCol, item.y, item.faceDir || 'down')
         pointer.event?.stopPropagation?.()
@@ -410,6 +432,7 @@ function renderFurnitureItem(scene, gfx, item, hashString) {
         fgSpr.setTint(tint)
       })
       baseSpr.on('pointerdown', (pointer) => {
+        if (scene.layoutEditMode) return
         const clickedCol = Math.floor(pointer.worldX / TILE_SIZE)
         const seatCol = Math.max(item.x, Math.min(item.x + item.w - 1, clickedCol))
         scene.sitAtTile(seatCol, seatRow, dir)
@@ -519,7 +542,13 @@ export function renderOfficeEnvironment(scene, hashString) {
   scene.cameras.main.setBackgroundColor(scene.isDark ? 0x283d2b : 0x5e8260)
 
   const lawn = scene.add
-    .tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, `vo_grass_${suffix}`)
+    .tileSprite(
+      -GARDEN_PAD_X * TILE_SIZE,
+      -GARDEN_PAD_Y * TILE_SIZE,
+      TOTAL_WORLD_WIDTH,
+      TOTAL_WORLD_HEIGHT,
+      `vo_grass_${suffix}`
+    )
     .setOrigin(0, 0)
   scene.mapLayer.add(lawn)
 
@@ -533,25 +562,50 @@ export function renderOfficeEnvironment(scene, hashString) {
   const patioShadowGfx = scene.add.graphics()
   scene.mapLayer.add(patioShadowGfx)
 
-  OUTDOOR_PATIOS.forEach((patio) => {
-    const px = patio.x * TILE_SIZE
-    const py = patio.y * TILE_SIZE
-    const pw = patio.w * TILE_SIZE
-    const ph = patio.h * TILE_SIZE
-
-    patioShadowGfx.fillStyle(0x000000, 0.16)
-    patioShadowGfx.fillRect(px + 3, py + 4, pw, ph)
-
-    const patioTile = scene.add
-      .tileSprite(px, py, pw, ph, `vo_patio_${suffix}`)
-      .setOrigin(0, 0)
-    scene.mapLayer.add(patioTile)
-
-    const border = scene.add.graphics()
-    border.lineStyle(2, scene.isDark ? 0x262626 : 0x8c8577, 0.85)
-    border.strokeRect(px, py, pw, ph)
-    scene.mapLayer.add(border)
+  const activePatios = Array.isArray(scene.activePatios) ? scene.activePatios : OUTDOOR_PATIOS
+  const patioTileSet = new Set()
+  activePatios.forEach((patio) => {
+    const pw = Math.max(1, patio.w || 1)
+    const ph = Math.max(1, patio.h || 1)
+    for (let r = patio.y; r < patio.y + ph; r += 1) {
+      for (let c = patio.x; c < patio.x + pw; c += 1) {
+        patioTileSet.add(`${c},${r}`)
+      }
+    }
   })
+
+  const patioBorder = scene.add.graphics()
+  patioBorder.lineStyle(2, scene.isDark ? 0x262626 : 0x8c8577, 0.85)
+
+  patioTileSet.forEach((key) => {
+    const [c, r] = key.split(',').map(Number)
+    const px = c * TILE_SIZE
+    const py = r * TILE_SIZE
+    const hasTop = patioTileSet.has(`${c},${r - 1}`)
+    const hasBottom = patioTileSet.has(`${c},${r + 1}`)
+    const hasLeft = patioTileSet.has(`${c - 1},${r}`)
+    const hasRight = patioTileSet.has(`${c + 1},${r}`)
+
+    if (!hasRight) {
+      patioShadowGfx.fillStyle(0x000000, 0.16)
+      patioShadowGfx.fillRect(px + TILE_SIZE, py + 4, 3, TILE_SIZE)
+    }
+    if (!hasBottom) {
+      patioShadowGfx.fillStyle(0x000000, 0.16)
+      patioShadowGfx.fillRect(px + 3, py + TILE_SIZE, TILE_SIZE, 4)
+    }
+
+    const tileSpr = scene.add
+      .tileSprite(px, py, TILE_SIZE, TILE_SIZE, `vo_patio_${suffix}`)
+      .setOrigin(0, 0)
+    scene.mapLayer.add(tileSpr)
+
+    if (!hasTop) patioBorder.lineBetween(px, py, px + TILE_SIZE, py)
+    if (!hasBottom) patioBorder.lineBetween(px, py + TILE_SIZE, px + TILE_SIZE, py + TILE_SIZE)
+    if (!hasLeft) patioBorder.lineBetween(px, py, px, py + TILE_SIZE)
+    if (!hasRight) patioBorder.lineBetween(px + TILE_SIZE, py, px + TILE_SIZE, py + TILE_SIZE)
+  })
+  scene.mapLayer.add(patioBorder)
 
   const floorTexByStyle = {
     'stone-tile': `vo_stone_${suffix}`,
@@ -571,7 +625,8 @@ export function renderOfficeEnvironment(scene, hashString) {
     const pw = (x2 - x1 + 1) * TILE_SIZE
     const ph = (y2 - y1 + 1) * TILE_SIZE
 
-    const texKey = floorTexByStyle[zone.floorStyle] || `vo_stone_${suffix}`
+    const effectiveStyle = scene.activeZoneFloors?.[zone.id] || zone.floorStyle
+    const texKey = floorTexByStyle[effectiveStyle] || `vo_stone_${suffix}`
     const roomTile = scene.add.tileSprite(px, py, pw, ph, texKey).setOrigin(0, 0)
     scene.mapLayer.add(roomTile)
 
@@ -634,13 +689,16 @@ export function renderOfficeEnvironment(scene, hashString) {
   })
   scene.mapLayer.add(doorwayGfx)
 
+  const activeWalls = Array.isArray(scene.activeWalls) ? scene.activeWalls : WALL_SEGMENTS
+  const activeFurniture = Array.isArray(scene.activeFurniture) ? scene.activeFurniture : OFFICE_FURNITURE
+
   const wallGfx = scene.add.graphics()
-  WALL_SEGMENTS.forEach((wall) => drawWallSegment(scene, wallGfx, wall))
+  activeWalls.forEach((wall) => drawWallSegment(scene, wallGfx, wall))
   scene.mapLayer.add(wallGfx)
 
   const furnGfx = scene.add.graphics()
   scene.furnitureLayer.add(furnGfx)
-  OFFICE_FURNITURE.forEach((item) => renderFurnitureItem(scene, furnGfx, item, hashString))
+  activeFurniture.forEach((item) => renderFurnitureItem(scene, furnGfx, item, hashString))
 
   const meetingZone = OFFICE_ZONES.find((z) => z.tableBadge)
   scene.meetingBadgePos = meetingZone?.tableBadge || null

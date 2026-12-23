@@ -1,4 +1,5 @@
 const contentPipeline = require("../services/ai/contentPipelineService");
+const mediaBackupService = require("../services/ai/mediaBackupService");
 const { responseHelper } = require("../helpers");
 
 const contentController = {
@@ -11,6 +12,26 @@ const contentController = {
         .json(responseHelper["format-SuccessResponse"](items, "Content items retrieved"));
     } catch (err) {
       next(err);
+    }
+  },
+
+  mediaSummary: async (req, res, next) => {
+    try {
+      const summary = mediaBackupService.getMediaStorageSummary();
+      res
+        .status(200)
+        .json(responseHelper["format-SuccessResponse"](summary, "Media storage summary retrieved"));
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  exportBackup: async (req, res, next) => {
+    try {
+      const category = String(req.query.category || "all").toLowerCase();
+      await mediaBackupService.streamBackupZip(res, category);
+    } catch (err) {
+      if (!res.headersSent) next(err);
     }
   },
 

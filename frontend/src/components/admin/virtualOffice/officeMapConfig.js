@@ -1,8 +1,14 @@
 export const TILE_SIZE = 32
 export const MAP_COLS = 64
-export const MAP_ROWS = 38
+export const MAP_ROWS = 40
 export const WORLD_WIDTH = MAP_COLS * TILE_SIZE // 2048
-export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE // 1216
+export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE // 1280
+
+// Expanded outer garden / greenery margin on all 4 sides (left, right, top, bottom)
+export const GARDEN_PAD_X = 6 // +6 tiles (192px) each on left & right
+export const GARDEN_PAD_Y = 5 // +5 tiles (160px) each on top & bottom
+export const TOTAL_WORLD_WIDTH = WORLD_WIDTH + GARDEN_PAD_X * 2 * TILE_SIZE // 2432
+export const TOTAL_WORLD_HEIGHT = WORLD_HEIGHT + GARDEN_PAD_Y * 2 * TILE_SIZE // 1536
 
 export const STATUS_META = {
   available: {
@@ -200,12 +206,12 @@ export const OFFICE_ZONES = [
     floorStyle: 'executive-dark',
   },
   {
-    id: 'team-room-b',
-    name: 'Team Room B',
-    description: 'Secondary sync room & analytics corner',
-    bounds: { x1: 30, y1: 26, x2: 43, y2: 36 },
-    spawn: { x: 36 * TILE_SIZE, y: 29 * TILE_SIZE + 16 },
-    floorStyle: 'wood-plank',
+    id: 'creative-department',
+    name: 'Creative Department',
+    description: 'Creative studio with 3×3 face-to-face cubicle pod for 6 AI creative agents',
+    bounds: { x1: 31, y1: 26, x2: 46, y2: 37 },
+    spawn: { x: 35 * TILE_SIZE + 16, y: 28 * TILE_SIZE + 16 },
+    floorStyle: 'cream-grid',
   },
   {
     id: 'garden',
@@ -237,10 +243,11 @@ export const OFFICE_DOORWAYS = [
   { x: 17, y: 24, w: 1, h: 2, orientation: 'v', floorStyle: 'slate' }, // Reading Pods <-> Main Hall (lower)
   { x: 10, y: 17, w: 1, h: 3, orientation: 'v', floorStyle: 'cream-grid' }, // Reading Pods <-> West Patio
   { x: 24, y: 26, w: 3, h: 2, orientation: 'h', floorStyle: 'stone-tile', floorStyleSouth: 'patio' }, // Main Hall <-> Bottom Patio
-  { x: 34, y: 26, w: 3, h: 2, orientation: 'h', floorStyle: 'stone-tile', floorStyleSouth: 'wood-plank' }, // Main Hall <-> Team Room B
+  { x: 34, y: 26, w: 3, h: 2, orientation: 'h', floorStyle: 'stone-tile', floorStyleSouth: 'cream-grid' }, // Main Hall <-> Creative Department
 ]
 
 export const OUTDOOR_TREES = [
+  // Existing inner garden trees
   { x: 2, y: 3 },
   { x: 7, y: 6 },
   { x: 13, y: 4 },
@@ -255,10 +262,22 @@ export const OUTDOOR_TREES = [
   { x: 60, y: 16 },
   { x: 59, y: 26 },
   { x: 53, y: 31 },
-  { x: 46, y: 33 },
+  { x: 49, y: 34 },
+  // Expanded Top Garden Grove (y: -4..-2)
+  { x: -4, y: -3 }, { x: 4, y: -4 }, { x: 12, y: -3 }, { x: 20, y: -4 },
+  { x: 28, y: -3 }, { x: 36, y: -4 }, { x: 44, y: -3 }, { x: 52, y: -4 },
+  { x: 60, y: -3 }, { x: 67, y: -3 },
+  // Expanded Bottom Garden Grove (y: 39..41)
+  { x: -4, y: 40 }, { x: 4, y: 41 }, { x: 12, y: 40 }, { x: 22, y: 41 },
+  { x: 32, y: 40 }, { x: 42, y: 41 }, { x: 52, y: 40 }, { x: 62, y: 41 }, { x: 67, y: 39 },
+  // Expanded Left Garden Grove (x: -5..-2)
+  { x: -4, y: 4 }, { x: -3, y: 12 }, { x: -5, y: 20 }, { x: -3, y: 29 }, { x: -4, y: 35 },
+  // Expanded Right Garden Grove (x: 65..68)
+  { x: 66, y: 4 }, { x: 67, y: 12 }, { x: 66, y: 21 }, { x: 67, y: 30 }, { x: 66, y: 35 },
 ]
 
 export const OUTDOOR_BUSHES = [
+  // Existing inner garden bushes
   { x: 1, y: 7 },
   { x: 11, y: 8 },
   { x: 15, y: 2 },
@@ -267,14 +286,20 @@ export const OUTDOOR_BUSHES = [
   { x: 6, y: 28 },
   { x: 14, y: 31 },
   { x: 19, y: 34 },
-  { x: 45, y: 29 },
+  { x: 49, y: 29 },
   { x: 51, y: 27 },
   { x: 58, y: 23 },
   { x: 53, y: 6 },
   { x: 45, y: 4 },
+  // Expanded perimeter bushes (top, bottom, left, right)
+  { x: -2, y: -2 }, { x: 8, y: -2 }, { x: 24, y: -2 }, { x: 40, y: -2 }, { x: 57, y: -2 }, { x: 65, y: -2 },
+  { x: -2, y: 39 }, { x: 10, y: 39 }, { x: 28, y: 39 }, { x: 46, y: 39 }, { x: 60, y: 39 },
+  { x: -4, y: 8 }, { x: -3, y: 16 }, { x: -4, y: 25 }, { x: -3, y: 33 },
+  { x: 65, y: 9 }, { x: 66, y: 17 }, { x: 65, y: 26 }, { x: 66, y: 33 },
 ]
 
 export const OUTDOOR_FLOWERS = [
+  // Existing inner garden flowers
   { x: 5, y: 3 },
   { x: 10, y: 5 },
   { x: 15, y: 9 },
@@ -287,6 +312,11 @@ export const OUTDOOR_FLOWERS = [
   { x: 61, y: 23 },
   { x: 58, y: 10 },
   { x: 51, y: 4 },
+  // Expanded perimeter wildflowers
+  { x: -2, y: -3 }, { x: 6, y: -2 }, { x: 16, y: -2 }, { x: 32, y: -3 }, { x: 48, y: -2 }, { x: 63, y: -2 },
+  { x: -1, y: 40 }, { x: 7, y: 40 }, { x: 20, y: 39 }, { x: 37, y: 40 }, { x: 54, y: 40 }, { x: 65, y: 40 },
+  { x: -3, y: 6 }, { x: -2, y: 19 }, { x: -3, y: 28 },
+  { x: 65, y: 7 }, { x: 66, y: 14 }, { x: 65, y: 23 },
 ]
 
 /**
@@ -340,15 +370,15 @@ export const WALL_SEGMENTS = [
   // Main Hall Bottom Exterior Wall & Team Room B Divider (2-tile tall at y: 26..27)
   { x: 18, y: 26, w: 6, h: 2, exterior: true, windows: [19], doorRight: true },
   { x: 27, y: 26, w: 4, h: 2, exterior: true, windows: [28], doorLeft: true },
-  // Divider Main Hall <-> Team Room B (door at x: 34..36)
+  // Divider Main Hall <-> Creative Department (door at x: 34..36)
   { x: 31, y: 26, w: 3, h: 2, doorRight: true },
-  { x: 37, y: 26, w: 7, h: 2, doorLeft: true },
-  { x: 44, y: 26, w: 7, h: 2, exterior: true, windows: [46] },
+  { x: 37, y: 26, w: 10, h: 2, doorLeft: true },
+  { x: 47, y: 26, w: 4, h: 2, exterior: true, windows: [48] },
 
-  // Team Room B (30..43, 28..36)
-  { x: 30, y: 28, w: 1, h: 7 },
-  { x: 43, y: 28, w: 1, h: 7 },
-  { x: 30, y: 35, w: 14, h: 2, exterior: true, windows: [33, 39] },
+  // Creative Department (31..46, 28..37 — compact 3x3 face-to-face cubicle pod)
+  { x: 31, y: 28, w: 1, h: 8 },
+  { x: 46, y: 28, w: 1, h: 8 },
+  { x: 31, y: 36, w: 16, h: 2, exterior: true, windows: [34, 41] },
 ]
 
 /**
@@ -494,18 +524,34 @@ export const OFFICE_FURNITURE = [
   { type: 'armchair', x: 36, y: 24, w: 1, h: 1, solid: false, color: 0x4ea398, faceDir: 'right' },
   { type: 'armchair', x: 40, y: 24, w: 1, h: 1, solid: false, color: 0xd2b360, faceDir: 'left' },
 
-  // Team Room B (Bottom-Center)
-  { type: 'wallMonitor', x: 38, y: 26, w: 2, h: 2, solid: false },
-  { type: 'watercooler', x: 40, y: 28, w: 1, h: 1, solid: true },
-  { type: 'lamp', x: 42, y: 29, w: 1, h: 1, solid: true, variant: 'red' },
-  { type: 'plant', x: 31, y: 28, w: 1, h: 1, solid: true },
-  { type: 'diningTable', x: 33, y: 31, w: 6, h: 2, solid: true },
-  { type: 'orangeChair', x: 34, y: 30, w: 1, h: 1, solid: false, faceDir: 'down' },
-  { type: 'orangeChair', x: 36, y: 30, w: 1, h: 1, solid: false, faceDir: 'down' },
-  { type: 'orangeChair', x: 38, y: 30, w: 1, h: 1, solid: false, faceDir: 'down' },
-  { type: 'orangeChair', x: 34, y: 33, w: 1, h: 1, solid: false, faceDir: 'up' },
-  { type: 'orangeChair', x: 36, y: 33, w: 1, h: 1, solid: false, faceDir: 'up' },
-  { type: 'orangeChair', x: 38, y: 33, w: 1, h: 1, solid: false, faceDir: 'up' },
+  // Creative Department (Bottom-Center: compact 3x3 face-to-face Main Hall-style cubicle pod)
+  { type: 'wallArt', x: 32, y: 26, w: 1, h: 2, solid: false },
+  { type: 'noticeBoard', x: 38, y: 26, w: 2, h: 2, solid: false },
+  { type: 'wallMonitor', x: 40, y: 26, w: 2, h: 2, solid: false },
+  { type: 'wallArt', x: 43, y: 26, w: 1, h: 2, solid: false },
+  // Studio Creative Rugs
+  { type: 'rug', x: 33, y: 29, w: 6, h: 6, solid: false, color: 0x6d54a8 },
+  { type: 'rug', x: 39, y: 29, w: 6, h: 6, solid: false, color: 0x168073 },
+  // Row 1 Creative Cubicles (facing DOWN, chairs on north side at y=29)
+  { type: 'swivelChair', x: 35, y: 29, w: 1, h: 1, solid: false, faceDir: 'down' },
+  { type: 'cubicle', deskId: 'desk-c1', label: 'Creative 1', x: 34, y: 30, w: 3, h: 2, solid: true, variant: 'blue', facing: 'down', seatTile: { x: 35, y: 29, faceDir: 'down' } },
+  { type: 'swivelChair', x: 38, y: 29, w: 1, h: 1, solid: false, faceDir: 'down' },
+  { type: 'cubicle', deskId: 'desk-c2', label: 'Creative 2', x: 37, y: 30, w: 3, h: 2, solid: true, variant: 'green', facing: 'down', seatTile: { x: 38, y: 29, faceDir: 'down' } },
+  { type: 'swivelChair', x: 41, y: 29, w: 1, h: 1, solid: false, faceDir: 'down' },
+  { type: 'cubicle', deskId: 'desk-c3', label: 'Creative 3', x: 40, y: 30, w: 3, h: 2, solid: true, variant: 'white', facing: 'down', seatTile: { x: 41, y: 29, faceDir: 'down' } },
+  // Row 2 Creative Cubicles (facing UP, back-to-back with Row 1, chairs on south side at y=34)
+  { type: 'cubicle', deskId: 'desk-c4', label: 'Creative 4', x: 34, y: 32, w: 3, h: 2, solid: true, variant: 'code', facing: 'up', seatTile: { x: 35, y: 34, faceDir: 'up' } },
+  { type: 'swivelChair', x: 35, y: 34, w: 1, h: 1, solid: false, faceDir: 'up' },
+  { type: 'cubicle', deskId: 'desk-c5', label: 'Creative 5', x: 37, y: 32, w: 3, h: 2, solid: true, variant: 'green', facing: 'up', seatTile: { x: 38, y: 34, faceDir: 'up' } },
+  { type: 'swivelChair', x: 38, y: 34, w: 1, h: 1, solid: false, faceDir: 'up' },
+  { type: 'cubicle', deskId: 'desk-c6', label: 'Creative 6', x: 40, y: 32, w: 3, h: 2, solid: true, variant: 'blue', facing: 'up', seatTile: { x: 41, y: 34, faceDir: 'up' } },
+  { type: 'swivelChair', x: 41, y: 34, w: 1, h: 1, solid: false, faceDir: 'up' },
+  // Corner Studio Decor (plants, lamps & watercooler)
+  { type: 'plant', x: 32, y: 28, w: 1, h: 1, solid: true },
+  { type: 'lamp', x: 45, y: 28, w: 1, h: 1, solid: true, variant: 'blue' },
+  { type: 'watercooler', x: 45, y: 31, w: 1, h: 1, solid: true },
+  { type: 'plant', x: 32, y: 35, w: 1, h: 1, solid: true },
+  { type: 'lamp', x: 45, y: 35, w: 1, h: 1, solid: true, variant: 'red' },
 ]
 
 export function getZoneAtPixel(pixelX, pixelY) {

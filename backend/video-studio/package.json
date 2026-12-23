@@ -1,0 +1,21 @@
+{
+  "name": "grove-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VPS-safe Remotion Motion Graphics Studio for Grove AI Agent Ixia",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.290",
+    "@remotion/renderer": "^4.0.290",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.8.2"
+  }
+}

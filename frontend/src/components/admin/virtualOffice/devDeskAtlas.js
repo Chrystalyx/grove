@@ -189,3 +189,135 @@ export function getOrCreateExecutiveDeskTexture(scene) {
   tex.refresh()
   return key
 }
+
+const CREATIVE_DESK_THEMES = {
+  figma: {
+    screenA: '#1b1630',
+    accent1: '#f472b6',
+    accent2: '#a78bfa',
+    accent3: '#b5f23e',
+    accent4: '#38bdf8',
+    mat: '#4c1d95',
+    mug: '#f472b6',
+  },
+  video: {
+    screenA: '#0b1f17',
+    accent1: '#b5f23e',
+    accent2: '#10b981',
+    accent3: '#f59e0b',
+    accent4: '#38bdf8',
+    mat: '#0f2f24',
+    mug: '#b5f23e',
+  },
+  copy: {
+    screenA: '#1e293b',
+    accent1: '#fef08a',
+    accent2: '#38bdf8',
+    accent3: '#fb923c',
+    accent4: '#e2e8f0',
+    mat: '#0f766e',
+    mug: '#fb923c',
+  },
+  color: {
+    screenA: '#231526',
+    accent1: '#fb7185',
+    accent2: '#fbbf24',
+    accent3: '#34d399',
+    accent4: '#818cf8',
+    mat: '#9d174d',
+    mug: '#38bdf8',
+  },
+}
+
+/**
+ * Procedural 16-bit Pixel-Art Creative Studio Workstation (64x36 px at P=2).
+ * Warm birch wood desk with dual color-calibrated creative monitors (UI artboards,
+ * video timeline, color swatches, or editorial layout), white keyboard, drawing tablet, and mug.
+ */
+export function getOrCreateCreativeDeskTexture(scene, variant = 'figma') {
+  const safeVariant = CREATIVE_DESK_THEMES[variant] ? variant : 'figma'
+  const key = `vo_creative_desk_${safeVariant}`
+  if (scene.textures.exists(key)) return key
+
+  const tex = scene.textures.createCanvas(key, 32 * P, 18 * P)
+  const ctx = tex.getContext()
+  ctx.imageSmoothingEnabled = false
+  ctx.clearRect(0, 0, 32 * P, 18 * P)
+
+  const theme = CREATIVE_DESK_THEMES[safeVariant]
+  const px = (x, y, w, h, color) => {
+    ctx.fillStyle = color
+    ctx.fillRect(x * P, y * P, w * P, h * P)
+  }
+
+  // Soft floor shadow
+  px(1, 16, 30, 2, 'rgba(15, 23, 42, 0.25)')
+
+  // Sleek metal legs & warm birch front apron
+  px(2, 13, 2, 4, '#64748b')
+  px(28, 13, 2, 4, '#64748b')
+  px(1, 13, 30, 2, '#b0895a')
+  px(2, 14, 28, 1, '#8c6a43')
+
+  // Warm Scandinavian birch tabletop (bright & creative vs dark dev desk)
+  px(0, 6, 32, 8, '#3b2f26')
+  px(1, 7, 30, 6, '#e5cba4')
+  px(1, 7, 30, 1, '#f3dfc0')
+  px(1, 12, 30, 1, '#cfa978')
+
+  // Colored studio deskmat
+  px(6, 9, 18, 4, theme.mat)
+  px(7, 10, 16, 2, 'rgba(255,255,255,0.08)')
+
+  // Primary Ultrawide Creative Monitor (left-center)
+  px(4, 1, 15, 8, '#1e293b')
+  px(5, 2, 13, 6, theme.screenA)
+  px(10, 9, 3, 1, '#cbd5e1')
+  px(9, 10, 5, 1, '#94a3b8')
+
+  // Creative UI artwork inside main monitor
+  if (safeVariant === 'video') {
+    px(6, 2, 4, 4, theme.accent1)
+    px(11, 2, 6, 1, theme.accent4)
+    px(11, 4, 5, 1, theme.accent3)
+    px(6, 6, 5, 1, theme.accent1)
+    px(12, 6, 5, 1, theme.accent2)
+  } else if (safeVariant === 'color') {
+    px(6, 3, 3, 4, theme.accent1)
+    px(9, 3, 3, 4, theme.accent2)
+    px(12, 3, 3, 4, theme.accent3)
+    px(15, 3, 2, 4, theme.accent4)
+  } else {
+    px(6, 3, 5, 4, theme.accent1)
+    px(7, 4, 3, 2, '#ffffff')
+    px(12, 3, 5, 2, theme.accent2)
+    px(12, 6, 4, 1, theme.accent3)
+  }
+
+  // Secondary Studio Reference Monitor (right)
+  px(20, 2, 8, 7, '#1e293b')
+  px(21, 3, 6, 5, theme.screenA)
+  px(22, 4, 4, 1, theme.accent3)
+  px(22, 6, 3, 1, theme.accent4)
+  px(23, 9, 2, 1, '#cbd5e1')
+
+  // Compact white wireless keyboard
+  px(8, 11, 9, 2, '#f8fafc')
+  px(9, 11, 7, 1, '#cbd5e1')
+
+  // Pen display / drawing tablet on right of deskmat
+  px(19, 10, 4, 3, '#334155')
+  px(20, 11, 2, 1, theme.accent2)
+
+  // Colorful creative ceramic mug (far left)
+  px(2, 9, 3, 3, theme.mug)
+  px(2, 9, 3, 1, '#ffffff')
+  px(3, 10, 1, 1, '#6b4423')
+
+  // Mini sticky notes stack (far right)
+  px(27, 10, 3, 2, '#fef08a')
+  px(28, 11, 2, 1, '#f472b6')
+
+  tex.refresh()
+  return key
+}

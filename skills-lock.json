@@ -7,11 +7,46 @@
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
+    "antislop-copywriting": {
+      "commit": "37bbd153a9b41714acf04772ed0b6cb20660a234",
+      "computedHash": "a962d0633adffc3dd03737c03c5d6ff0e4b77a13106752fd223849303130b0bd",
+      "skillPath": "skills/antislop-copywriting/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "caption-writer-sms": {
+      "commit": "4f85b07069983b3b0b9bbe6519fed7017edcce81",
+      "computedHash": "3d91834f8ff8e6bfa2658ceaef47e5d2dea2a46d615b6954faf6e73c153e17c7",
+      "skillPath": "skills/caption-writer-sms/SKILL.md",
+      "source": "blacktwist/social-media-skills",
+      "sourceType": "github"
+    },
     "content-strategy": {
       "commit": "7f27586ad939437a79600c5643278073cdbc089d",
       "computedHash": "94a23ddb279c20ea8c7c7751eb07f548c855a5287aed8983f31e63b49e7dbf1a",
       "skillPath": "skills/content-strategy/SKILL.md",
       "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copy-editing": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "f419f842fb99de48fbc60d5b0105608c44e1f5a0cd7bff6e13785055bc1a4c30",
+      "skillPath": "skills/copy-editing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copywriting-hooks": {
+      "commit": "e5d716ee487337a59875121469094e8fa0e84fbe",
+      "computedHash": "f8f495ed55b33191c7756f75ea70f29fdb23e0e0afa2a4d9c120c8904e710c84",
+      "skillPath": "skills/copywriting-hooks/SKILL.md",
+      "source": "samber/cc-skills",
+      "sourceType": "github"
+    },
+    "ffmpeg-lufs-voiceover-mastering": {
+      "commit": "57e939a86cd8bb7ce68f30242c425343e8505f5c",
+      "computedHash": "82aa1340edc1f59f0808ff7505d868eca045fc40a6490d5ff16035fada3293aa",
+      "skillPath": "skills/ffmpeg-lufs-voiceover-mastering/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
       "sourceType": "github"
     },
     "finance-billing-ops": {
@@ -26,6 +61,20 @@
       "computedHash": "2dfb0e45821fc35806a9c0ed4c1d1918ba2be950bde3e764c38da6b3d8c96e91",
       "skillPath": "finance/skills/financial-statements/SKILL.md",
       "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ig-carousel": {
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6",
+      "computedHash": "38cb1a4a9a92b649c8c031217c0a82cc766aa888ae7e84e6b42fb651cd54d382",
+      "skillPath": "skills/ig-carousel/SKILL.md",
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github"
+    },
+    "remotion-best-practices": {
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+      "computedHash": "c19ef36c4ed94874ad98d846e01c9a16a996601e73f37ac473fd0e2e0f293b01",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
       "sourceType": "github"
     },
     "seo-audit": {
@@ -70,11 +119,25 @@
       "source": "anthropics/knowledge-work-plugins",
       "sourceType": "github"
     },
+    "threads-post": {
+      "commit": "f28cef2b7067ec64e79c9d85421c022c06659e03",
+      "computedHash": "f9017ff7235317fd077289fc57264809d9b021b6050893d21f006d84bf983880",
+      "skillPath": "skills/threads-post/SKILL.md",
+      "source": "social-media-skills/skills",
+      "sourceType": "github"
+    },
     "variance-analysis": {
       "commit": "93a4bd1e3f6d2fcdb8a826e036fe4a2c2fa006c6",
       "computedHash": "6dc81e8c565df5afb7102b690adfca65878e9ef9d53eacfa7d085ae9d25cfa91",
       "skillPath": "finance/skills/variance-analysis/SKILL.md",
       "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "voiceover-tts": {
+      "commit": "263d96de152fb725e8e01b4c7d44ee4f02a0b8a7",
+      "computedHash": "71635f42d2fe34fd9e4246d2ac53c9cbe45378d61a00f8346d2153735355eae5",
+      "skillPath": "skills/voiceover-tts/SKILL.md",
+      "source": "iamaanahmad/agents-video-editing-skills",
       "sourceType": "github"
     }
   },
