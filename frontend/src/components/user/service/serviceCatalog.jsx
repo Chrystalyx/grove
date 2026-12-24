@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   PackageCheck,
-  RefreshCw,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -435,49 +434,6 @@ export default function ServiceCatalog({
             </div>
           </div>
         </div>
-
-        {/* Dedicated Website Redesign Callout on #service-web */}
-        {pillar.id === 'web' && (
-          <div className="mt-8 flex flex-col justify-between gap-6 rounded-3xl border border-forest/15 bg-forest p-6 text-white shadow-lg sm:p-8 lg:flex-row lg:items-center">
-            <div className="flex items-start gap-4 max-w-3xl">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-lime-400 text-forest">
-                <RefreshCw className="size-6" />
-              </span>
-              <div>
-                <p className="text-xs font-bold tracking-wider text-lime-300 uppercase">
-                  {lang === 'id'
-                    ? 'Layanan Redesign & Modernisasi Website'
-                    : 'Website Redesign & Modernization'}
-                </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
-                  {lang === 'id'
-                    ? 'Sudah Punya Website Lama yang Terasa Berat atau Kurang Meyakinkan?'
-                    : 'Already Have an Outdated Website That Feels Slow or Off-Brand?'}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">
-                  {lang === 'id'
-                    ? 'Seluruh 6 paket di atas juga tersedia untuk redesign website yang sudah ada—tampilan diperbarui total, lebih cepat di HP, struktur SEO dirapikan, dan URL penting tetap aman.'
-                    : 'All 6 packages above are also available as full redesigns for your existing website—modern UI/UX, faster mobile load speed, and cleaner technical SEO without losing rankings.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="shrink-0">
-              <PillButton
-                tone="lime"
-                href="#contact"
-                onClick={(e) =>
-                  handleConsultPackage(
-                    e,
-                    lang === 'id' ? 'Redesign Website Lama' : 'Existing Website Redesign'
-                  )
-                }
-              >
-                {lang === 'id' ? 'Konsultasi Redesign Website' : 'Consult Website Redesign'}
-              </PillButton>
-            </div>
-          </div>
-        )}
       </Container>
     </section>
   );

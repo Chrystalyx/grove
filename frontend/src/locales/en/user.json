@@ -30,7 +30,14 @@
     "chipSpecialists": "40+ Engineers"
   },
   "about": {
-    "eyebrow": "Why Grove",
+    "eyebrow": "About GroveLabs",
+    "revealText": "**GroveLabs** is a modern software engineering studio crafting high-performance **websites**, seamless **redesigns**, and native-quality **mobile apps**. We unite clean architecture, thoughtful design, and transparent agile sprints to turn bold ideas into resilient digital products built to **scale**.",
+    "scrollHint": "Scroll to reveal",
+    "pillars": [
+      "Web & SaaS",
+      "Website Redesign",
+      "iOS & Android"
+    ],
     "title": "We Deliver High-Impact Digital Solutions That Fuel Your Growth",
     "description": "From early-stage MVPs to complex enterprise systems, we bridge strategic thinking and engineering craftsmanship to accelerate your time-to-market.",
     "stat1": "Years Experience",
@@ -45,7 +52,7 @@
     "point3Desc": "Clean code, rigorous testing and uncompromised cybersecurity standards.",
     "badgeTitle": "Web, Redesign & Mobile Specialists",
     "badgeDesc": "Driving measurable ROI for modern businesses.",
-    "cta": "Learn More About Us"
+    "cta": "Start a Conversation"
   },
   "logoCloud": {
     "tagline": "Trusted by selected partners & clients"

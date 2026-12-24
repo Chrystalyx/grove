@@ -3,7 +3,6 @@ import {
   ServiceHero,
   ServiceOverviewPillars,
   ServiceComparison,
-  ServiceCta,
   navigateToRoute,
   useServicePageShell,
 } from '@/components/user/service'
@@ -31,11 +30,6 @@ export default function ServicePage() {
         <ServiceOverviewPillars />
 
         <ServiceComparison showStandards showMatrix />
-
-        <ServiceCta
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
       </main>
     </UserLayout>
   )

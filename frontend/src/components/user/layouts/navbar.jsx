@@ -223,7 +223,7 @@ export default function Navbar() {
               height={36}
             />
             <span className="text-lg font-semibold tracking-tight text-forest">
-              Grove
+              GroveLabs
             </span>
           </a>
 
