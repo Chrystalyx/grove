@@ -14,6 +14,7 @@
     "test:ixia": "node tests/ixiaVideoPipeline.test.js",
     "video:bundle": "npm --prefix video-studio run bundle",
     "db:init": "node scripts/setupDatabase.js",
+    "db:sync": "node scripts/syncDatabase.js",
     "db:seed": "node database/seed.js",
     "db:seed-catalogue": "node scripts/seedCatalogue.js"
   },
