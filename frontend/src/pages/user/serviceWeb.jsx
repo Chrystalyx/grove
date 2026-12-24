@@ -4,7 +4,6 @@ import {
   ServiceSpotlight,
   ServiceCatalog,
   ServiceComparison,
-  ServiceCta,
   navigateToRoute,
   useServicePageShell,
 } from '@/components/user/service'
@@ -40,11 +39,6 @@ export default function WebServicePage() {
         />
 
         <ServiceComparison showStandards showMatrix={false} />
-
-        <ServiceCta
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
       </main>
     </UserLayout>
   )

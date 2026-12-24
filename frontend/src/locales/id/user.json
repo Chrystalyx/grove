@@ -30,7 +30,14 @@
     "chipSpecialists": "40+ Spesialis Teknologi"
   },
   "about": {
-    "eyebrow": "Mengapa Grove",
+    "eyebrow": "Tentang GroveLabs",
+    "revealText": "**GroveLabs** adalah studio rekayasa perangkat lunak modern yang membangun **website** berkinerja tinggi, **redesign** modern, serta **aplikasi mobile** berkualitas native. Kami memadukan arsitektur bersih, desain presisi, dan sprint agile yang transparan untuk mewujudkan ide besar menjadi produk digital yang siap **bertumbuh**.",
+    "scrollHint": "Gulir untuk membaca",
+    "pillars": [
+      "Web & SaaS",
+      "Redesign Website",
+      "iOS & Android"
+    ],
     "title": "Solusi Digital Berdampak Tinggi untuk Mendorong Pertumbuhan Bisnis Anda",
     "description": "Mulai dari MVP tahap awal hingga sistem enterprise berskala besar, kami menyatukan pemikiran strategis dan keahlian rekayasa perangkat lunak untuk mempercepat peluncuran produk Anda.",
     "stat1": "Tahun Pengalaman",
@@ -45,7 +52,7 @@
     "point3Desc": "Kode yang bersih, pengujian menyeluruh, dan standar keamanan data terpercaya.",
     "badgeTitle": "Spesialis Web, Redesign & Mobile",
     "badgeDesc": "Menghasilkan ROI nyata dan terukur untuk bisnis modern.",
-    "cta": "Pelajari Lebih Lanjut"
+    "cta": "Konsultasi Sekarang"
   },
   "logoCloud": {
     "tagline": "Dipercaya oleh partner & klien terpilih"
