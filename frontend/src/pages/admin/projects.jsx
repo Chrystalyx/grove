@@ -83,10 +83,6 @@ export default function ProjectsAdminPage() {
           'Seamless Workflow Integration',
           'Real-Time Analytics & Reporting',
         ],
-        results: [
-          'Reduced operational latency by **50%**',
-          'Increased team throughput by **35%**',
-        ],
         orderIndex: projects.length,
         status: 'draft',
       }

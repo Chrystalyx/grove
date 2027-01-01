@@ -32,7 +32,7 @@ export default function BlogHeader({
 
       <h1
         className={cn(
-          "max-w-3xl text-3xl font-bold tracking-tight text-forest sm:text-4xl lg:text-5xl dark:text-zinc-100",
+          "max-w-4xl text-3xl font-bold tracking-tight text-forest sm:text-5xl lg:text-6xl lg:leading-[1.12] dark:text-zinc-100",
           isCenter && "text-balance"
         )}
       >

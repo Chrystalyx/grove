@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import UserLayout from '@/components/user/layouts/userLayouts'
 import {
   ServiceHero,
@@ -5,9 +6,12 @@ import {
   ServiceComparison,
   navigateToRoute,
   useServicePageShell,
+  useServiceReveals,
 } from '@/components/user/service'
 
 export default function ServicePage() {
+  const rootRef = useRef(null)
+
   useServicePageShell({
     titleId: 'Layanan Pembuatan & Redesign Website, Aplikasi HP | Grove',
     titleEn: 'Web Development, Website Redesign & Mobile Apps | Grove',
@@ -18,19 +22,23 @@ export default function ServicePage() {
     path: '/services',
   })
 
+  useServiceReveals(rootRef)
+
   return (
-    <UserLayout>
-      <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
-        <ServiceHero
-          mode="overview"
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
+    <div ref={rootRef}>
+      <UserLayout>
+        <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
+          <ServiceHero
+            mode="overview"
+            onNavigateContact={() => navigateToRoute('#contact')}
+            onNavigateEstimate={() => navigateToRoute('#estimate')}
+          />
 
-        <ServiceOverviewPillars />
+          <ServiceOverviewPillars />
 
-        <ServiceComparison showStandards showMatrix />
-      </main>
-    </UserLayout>
+          <ServiceComparison showStandards showMatrix />
+        </main>
+      </UserLayout>
+    </div>
   )
 }

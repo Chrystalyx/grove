@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import UserLayout from '@/components/user/layouts/userLayouts'
 import {
   ServiceHero,
@@ -6,9 +7,12 @@ import {
   ServiceComparison,
   navigateToRoute,
   useServicePageShell,
+  useServiceReveals,
 } from '@/components/user/service'
 
 export default function WebServicePage() {
+  const rootRef = useRef(null)
+
   useServicePageShell({
     titleId: 'Jasa Pembuatan & Redesign Website (Statis & CMS) | Grove',
     titleEn: 'Web Development & Website Redesign (Static & CMS) | Grove',
@@ -20,27 +24,30 @@ export default function WebServicePage() {
     pillarId: 'web',
   })
 
+  useServiceReveals(rootRef)
+
   return (
-    <UserLayout>
-      <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
-        <ServiceHero
-          mode="detail"
-          activePillar="web"
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
+    <div ref={rootRef}>
+      <UserLayout>
+        <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
+          <ServiceHero
+            mode="detail"
+            activePillar="web"
+            onNavigateContact={() => navigateToRoute('#contact')}
+            onNavigateEstimate={() => navigateToRoute('#estimate')}
+          />
 
-        <ServiceSpotlight activePillar="web" />
+          <ServiceSpotlight activePillar="web" />
 
-        <ServiceCatalog
-          activePillar="web"
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
+          <ServiceCatalog
+            activePillar="web"
+            onNavigateContact={() => navigateToRoute('#contact')}
+            onNavigateEstimate={() => navigateToRoute('#estimate')}
+          />
 
-        <ServiceComparison showStandards showMatrix={false} />
-      </main>
-    </UserLayout>
+          <ServiceComparison showStandards showMatrix={false} />
+        </main>
+      </UserLayout>
+    </div>
   )
 }
-

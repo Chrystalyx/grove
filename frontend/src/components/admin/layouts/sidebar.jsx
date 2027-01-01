@@ -21,6 +21,7 @@ import {
   Scale,
   Newspaper,
   Tag,
+  MessageSquareQuote,
 } from 'lucide-react'
 
 const menuItems = [
@@ -84,6 +85,7 @@ const menuItems = [
 const websiteSubItems = [
   { id: 'content-hero', label: 'Hero Banner', icon: LayoutTemplate },
   { id: 'content-client-brand', label: 'Client & Brand', icon: Building2 },
+  { id: 'content-testimonials', label: 'Testimonials', icon: MessageSquareQuote },
   { id: 'content-faq', label: 'FAQ', icon: HelpCircle },
   { id: 'content-legal', label: 'Legal & PDP Compliance', icon: ShieldCheck },
 ]

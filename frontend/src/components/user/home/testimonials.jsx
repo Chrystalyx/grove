@@ -1,203 +1,223 @@
-import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Swiper, SwiperSlide } from 'swiper/react'
-import { Navigation, Autoplay, EffectFade, Keyboard } from 'swiper/modules'
-import { testimonials } from '@/components/user/landingData'
-import { gsap, useGsap } from '@/components/user/animations'
-import { Container, DotPattern, RemoteImage, SectionHeading } from '@/components/user/shared'
-import { cn } from '@/lib/utils'
+import { testimonials as defaultTestimonials } from '@/components/user/landingData'
+import useApi from '@/hooks/useApi'
+import { websiteContentService } from '@/services/index'
+import './testimonials.css'
 
-// Swiper official styles
-import 'swiper/css'
-import 'swiper/css/navigation'
-import 'swiper/css/effect-fade'
-
-export default function Testimonials() {
-  const { t } = useTranslation()
-  const rootRef = useRef(null)
-  const [swiperInstance, setSwiperInstance] = useState(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-
-  // Animate the active slide's content whenever the slide changes
-  useGsap(
-    (scope) => {
-      const activeSlide = scope.querySelector('.swiper-slide-active')
-      if (!activeSlide) return
-      gsap.fromTo(
-        activeSlide.querySelectorAll('[data-slide-anim]'),
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: 'power3.out',
-          stagger: 0.08,
-          overwrite: true,
-        },
-      )
-    },
-    rootRef,
-    [activeIndex],
-  )
+/**
+ * Dual flowing sine-wave SVG matching the Gemini Notebook Testimonials aesthetic,
+ * recolored to Grove's brand green palette (forest, emerald, and lime).
+ */
+function GroveWaveSvg({ mobile = false }) {
+  const uid = useId().replace(/:/g, '')
+  const primaryId = `groveWavePrimary-${uid}`
+  const secondaryId = `groveWaveSecondary-${uid}`
 
   return (
-    <section id="testimonials" ref={rootRef} className="relative bg-transparent py-20 sm:py-28">
-      {/* Subtle unclipped dot & color accent bridging smoothly across sections */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-20 -bottom-20 -z-10"
+    <svg
+      viewBox={mobile ? '0 0 800 220' : '0 0 1920 520'}
+      fill="none"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient
+          id={primaryId}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2={mobile ? '800' : '1920'}
+          y2="0"
+        >
+          <stop offset="0%" stopColor="#0f2f24" stopOpacity="0.95" />
+          <stop offset="16%" stopColor="#10b981" stopOpacity="0.88" />
+          <stop offset="32%" stopColor="#84cc16" stopOpacity="0.35" />
+          <stop offset="68%" stopColor="#84cc16" stopOpacity="0.35" />
+          <stop offset="84%" stopColor="#10b981" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#0f2f24" stopOpacity="0.95" />
+        </linearGradient>
+
+        <linearGradient
+          id={secondaryId}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2={mobile ? '800' : '1920'}
+          y2="0"
+        >
+          <stop offset="0%" stopColor="#84cc16" stopOpacity="0.85" />
+          <stop offset="18%" stopColor="#34d399" stopOpacity="0.72" />
+          <stop offset="35%" stopColor="#a7f3d0" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#a7f3d0" stopOpacity="0.28" />
+          <stop offset="82%" stopColor="#34d399" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#84cc16" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+
+      {mobile ? (
+        <>
+          <path
+            d="M-20 140 C 70 40, 150 200, 240 115 C 330 30, 420 195, 520 105 C 620 15, 710 185, 820 95"
+            stroke={`url(#${primaryId})`}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-20 100 C 90 180, 190 45, 300 135 C 410 215, 510 55, 630 140 C 710 190, 770 85, 820 110"
+            stroke={`url(#${secondaryId})`}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          {/* Primary wave: forest -> emerald -> lime */}
+          <path
+            d="M-30 390 C 45 275, 115 290, 180 375 C 245 460, 305 445, 365 320 C 415 215, 455 245, 505 375 C 545 475, 590 475, 650 320 C 730 130, 1180 130, 1265 200 C 1345 100, 1410 105, 1460 280 C 1505 435, 1555 415, 1615 315 C 1675 215, 1730 330, 1795 390 C 1855 445, 1895 390, 1950 320"
+            stroke={`url(#${primaryId})`}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          {/* Secondary wave: lime -> mint emerald */}
+          <path
+            d="M-30 250 C 75 235, 130 305, 200 365 C 280 430, 365 385, 465 325 C 590 250, 1240 245, 1365 290 C 1455 320, 1515 390, 1605 365 C 1695 340, 1795 255, 1950 240"
+            stroke={`url(#${secondaryId})`}
+            strokeWidth="3.8"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export default function Testimonials() {
+  const { t, i18n } = useTranslation()
+  const isId = i18n.language?.startsWith('id')
+  const [active, setActive] = useState(0)
+  const [progress, setProgress] = useState(0)
+  const elapsed = useRef(0)
+
+  const { data: cmsData } = useApi(
+    () => websiteContentService.getContent({ section: 'content-testimonials' }),
+    { deps: [] },
+  )
+
+  const items = useMemo(() => {
+    const sections = cmsData?.data?.sections || cmsData?.sections || {}
+    const rawVal = sections['content-testimonials']?.testimonial_items?.value
+    if (rawVal) {
+      try {
+        const parsed = JSON.parse(rawVal)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+        }
+      } catch {
+        // fallback to defaults
+      }
+    }
+    return defaultTestimonials
+  }, [cmsData])
+
+  const safeActive = active >= items.length ? 0 : active
+
+  useEffect(() => {
+    if (
+      items.length <= 1 ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return undefined
+    }
+
+    const timer = setInterval(() => {
+      elapsed.current += 1
+      if (elapsed.current >= 100) {
+        elapsed.current = 0
+        setActive((prev) => (prev + 1) % items.length)
+      }
+      setProgress(elapsed.current)
+    }, 50)
+
+    return () => clearInterval(timer)
+  }, [items.length])
+
+  const select = (index) => {
+    if (index === safeActive) return
+    elapsed.current = 0
+    setProgress(0)
+    setActive(index)
+  }
+
+  return (
+    <div id="testimonials" className="testimonials-root">
+      <section
+        className="testimonials-section"
+        aria-label={t('testimonials.ariaLabel', 'Testimonials')}
       >
-        <div className="absolute -left-32 top-16 size-104 rounded-full bg-lime-100/25 blur-[120px]" />
-        <div className="absolute -right-28 bottom-10 size-96 rounded-full bg-emerald-100/25 blur-[120px]" />
-        <DotPattern
-          color="rgba(15,47,36,0.045)"
-          size={28}
-          className="mask-[radial-gradient(ellipse_60%_50%_at_18%_45%,black_15%,transparent_75%)]"
-        />
-      </div>
+        <div className="wave-background-mobile" aria-hidden="true">
+          <GroveWaveSvg mobile />
+        </div>
 
-      <Container className="relative z-10">
-        <SectionHeading
-          eyebrow={t('testimonials.eyebrow')}
-          title={t('testimonials.title')}
-          description={t('testimonials.subtitle')}
-        />
+        <div className="quotes-carousel-container">
+          <div className="wave-background" aria-hidden="true">
+            <GroveWaveSvg />
+          </div>
+          <div className="wave-fade-overlay" aria-hidden="true" />
 
-        <div data-reveal data-delay="0.1" className="mt-12">
-          {/* Swiper Carousel */}
-          <Swiper
-            modules={[Navigation, Autoplay, EffectFade, Keyboard]}
-            effect="fade"
-            fadeEffect={{ crossFade: true }}
-            speed={600}
-            loop={testimonials.length > 1}
-            keyboard={{ enabled: true }}
-            autoplay={{
-              delay: 4000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            }}
-            onSwiper={setSwiperInstance}
-            onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
-            className="w-full"
-          >
-            {testimonials.map((item) => (
-              <SwiperSlide key={item.name}>
-                <figure
-                  data-slide
-                  className="grid items-center gap-8 overflow-hidden rounded-4xl bg-paper p-6 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12 select-none"
+          <p className="testimonials-kicker">
+            {t('testimonials.ariaLabel', isId ? 'Testimoni' : 'Testimonials')}
+          </p>
+
+          <div className="quote-content">
+            {items.map((item, index) => {
+              const quoteText = isId ? item.quoteId || item.quote : item.quote
+              const roleText = isId ? item.roleId || item.role : item.role
+
+              return (
+                <div
+                  key={item.id || `${item.name}-${index}`}
+                  className={`quote-slide${index === safeActive ? ' active' : ''}`}
+                  aria-hidden={index !== safeActive}
                 >
-                  {/* Left Column: Quote Content */}
-                  <div className="lg:col-span-7">
-                    <span
-                      data-slide-anim
-                      className="grid size-14 place-items-center rounded-2xl bg-forest text-lime-400"
-                    >
-                      <Quote className="size-7 fill-current" />
-                    </span>
-
-                    <div
-                      data-slide-anim
-                      className="mt-6 flex items-center gap-1 text-amber-500"
-                    >
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="size-5 fill-current" />
-                      ))}
-                    </div>
-
-                    <blockquote
-                      data-slide-anim
-                      className="mt-5 text-xl font-medium leading-snug tracking-tight text-forest text-pretty sm:text-2xl lg:text-[1.75rem]"
-                    >
-                      “{item.quote}”
-                    </blockquote>
-
-                    <figcaption data-slide-anim className="mt-8">
-                      <p className="text-lg font-semibold text-forest">
-                        {item.name}
-                      </p>
-                      <p className="text-sm text-forest/60">{item.role}</p>
-                    </figcaption>
+                  <div className="quote-container">
+                    <h2 className="quote">“{quoteText}”</h2>
                   </div>
-
-                  {/* Right Column: Portrait Photo */}
-                  <div className="lg:col-span-5">
-                    <div className="relative mx-auto aspect-4/5 max-w-sm overflow-hidden rounded-4xl bg-forest lg:max-w-none shadow-md">
-                      <RemoteImage
-                        src={item.image}
-                        alt={`Portrait of ${item.name}`}
-                        className="size-full object-cover object-center"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-linear-to-t from-forest/50 via-transparent to-transparent"
-                      />
-                      <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-forest/10 bg-white/90 p-4 backdrop-blur-md shadow-lg">
-                        <p className="text-sm font-semibold text-forest">
-                          {item.name}
-                        </p>
-                        <p className="text-xs text-forest/60">{item.role}</p>
-                      </div>
-                    </div>
+                  <div className="author-container">
+                    <span className="author-name">{item.name}</span>
+                    {roleText && <span className="author-role">{roleText}</span>}
                   </div>
-                </figure>
-              </SwiperSlide>
-            ))}
-          </Swiper>
+                </div>
+              )
+            })}
+          </div>
 
-          {/* Navigation & Controls */}
-          <div className="mt-8 flex items-center justify-between">
-            {/* Dots / Pill Indicators */}
+          <div className="indicators-container">
             <div
-              className="flex items-center gap-2"
-              role="tablist"
-              aria-label="Choose testimonial"
+              className="indicators"
+              aria-label={t('testimonials.chooseLabel', 'Choose a testimonial')}
             >
-              {testimonials.map((item, i) => (
+              {items.map((item, index) => (
                 <button
-                  key={item.name}
+                  key={item.id || `${item.name}-${index}`}
                   type="button"
-                  role="tab"
-                  aria-selected={activeIndex === i}
+                  className={`indicator-dot${index === safeActive ? ' active' : ''}`}
                   aria-label={`Show testimonial from ${item.name}`}
-                  onClick={() => swiperInstance?.slideToLoop(i)}
-                  className={cn(
-                    'h-2.5 rounded-full transition-all duration-300 cursor-pointer',
-                    activeIndex === i
-                      ? 'w-10 bg-forest'
-                      : 'w-2.5 bg-forest/20 hover:bg-forest/40',
-                  )}
-                />
+                  aria-pressed={index === safeActive}
+                  onClick={() => select(index)}
+                  style={{
+                    '--autoplay-progress': `${index === safeActive ? progress : 0}%`,
+                  }}
+                >
+                  <span className="progress-bar" />
+                </button>
               ))}
-            </div>
-
-            {/* Counter & Arrow Buttons */}
-            <div className="flex items-center gap-3">
-              <span className="mr-2 hidden text-sm font-medium tabular-nums text-forest/50 sm:block">
-                {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                {String(testimonials.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                onClick={() => swiperInstance?.slidePrev()}
-                aria-label="Previous testimonial"
-                className="grid size-12 place-items-center rounded-full border border-forest/15 text-forest transition-colors hover:bg-forest hover:text-white cursor-pointer"
-              >
-                <ChevronLeft className="size-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => swiperInstance?.slideNext()}
-                aria-label="Next testimonial"
-                className="grid size-12 place-items-center rounded-full bg-lime-400 text-forest transition-all hover:bg-lime-300 hover:scale-105 shadow-md cursor-pointer"
-              >
-                <ChevronRight className="size-5" />
-              </button>
             </div>
           </div>
         </div>
-      </Container>
-    </section>
+      </section>
+    </div>
   )
 }

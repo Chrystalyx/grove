@@ -14,7 +14,7 @@ export function IphoneFrame({
   return (
     <div
       className={cn(
-        'relative mx-auto w-full max-w-[280px] sm:max-w-[320px] select-none',
+        'relative mx-auto w-[280px] sm:w-[310px] max-w-full select-none',
         className
       )}
       {...props}

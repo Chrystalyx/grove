@@ -327,7 +327,6 @@ async function runE2ETests() {
         client: "Finora Capital",
         coverImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1800",
         tags: ["Fintech", "SaaS", "Web", "AI"],
-        results: ["Reduced manual workload by **65%**", "Increased data accuracy to **99%**"],
         status: "published",
       }),
     });

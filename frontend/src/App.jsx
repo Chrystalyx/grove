@@ -17,6 +17,7 @@ import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const AdminLayout = lazy(() => import('@/components/admin/layouts/adminLayouts'))
 const LoginPage = lazy(() => import('@/pages/auth/login'))
+const MockupPreviewPage = lazy(() => import('@/pages/user/mockupPreview'))
 
 function resolveRoute() {
   const rawHash = (window.location.hash || '').toLowerCase()
@@ -75,6 +76,7 @@ function resolveRoute() {
     }
 
     if (hash === '#admin' || hash.startsWith('#admin/') || hash.startsWith('#admin?')) return 'admin'
+    if (hash === '#mockup-preview' || hash.startsWith('#mockup-preview?')) return 'mockup-preview'
   }
 
   // 2. Support clean SEO URLs (/projects, /project/:slug, /blog, /blog/:slug, /contact, /privacy, /terms)
@@ -101,6 +103,7 @@ function resolveRoute() {
   if (pathname === '/project' || pathname.startsWith('/project/') || pathname.startsWith('/projects/')) return 'project'
   if (pathname === '/blog') return 'blog'
   if (pathname === '/blog-details' || pathname.startsWith('/blog/')) return 'blog-details'
+  if (pathname === '/mockup-preview') return 'mockup-preview'
 
   return 'home'
 }
@@ -206,6 +209,14 @@ function AppContent() {
 
   if (activeRoute === 'blog-details') {
     return <BlogDetailsPage />
+  }
+
+  if (activeRoute === 'mockup-preview') {
+    return (
+      <Suspense fallback={<AdminLoadingScreen />}>
+        <MockupPreviewPage />
+      </Suspense>
+    )
   }
 
   if (activeRoute === 'login') {

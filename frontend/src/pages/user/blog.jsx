@@ -153,7 +153,7 @@ export default function BlogPage() {
         {/* Reusable Blog Block Component */}
         <Blog
           posts={dynamicPosts}
-          eyebrow={t('blogPage.eyebrow', 'Grove Insights & Perspectives')}
+          eyebrow=""
           heading={t('blogPage.heading', 'Engineering, Design & Digital Craft')}
           description={t(
             'blogPage.description',

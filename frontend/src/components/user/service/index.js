@@ -8,10 +8,11 @@ export {
   navigateToRoute,
   resolveSolutionFromHash,
   useServicePageShell,
+  useServiceReveals,
 } from './serviceHelpers'
 export {
+  SERVICE_MOCKUP_CONFIG,
   SERVICE_PILLARS,
   PRODUCTION_STANDARDS,
   PLATFORM_MATRIX,
 } from './serviceData'
-

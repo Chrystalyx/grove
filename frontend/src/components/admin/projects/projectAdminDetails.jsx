@@ -173,7 +173,6 @@ export default function ProjectAdminDetails({
 
   const processList = Array.isArray(project.process) ? project.process : []
   const featuresList = Array.isArray(project.features) ? project.features : []
-  const results = Array.isArray(project.results) ? project.results : []
 
   // Handler for uploading new project image(s)
   const handleImageFileChange = async (e) => {
@@ -497,7 +496,7 @@ export default function ProjectAdminDetails({
                         : 'border-zinc-200 dark:border-zinc-800 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={imgUrl} alt="" className="size-full object-cover" />
+                    <RemoteImage src={imgUrl} alt="" className="size-full object-cover" />
                     
                     {/* Badge Cover */}
                     {isCover && (
@@ -617,29 +616,6 @@ export default function ProjectAdminDetails({
             />
           </div>
         </div>
-
-        {/* Results & Impact Section (Inline Editable) */}
-        <div className="space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-          <h3 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100">
-            Results & Impact
-          </h3>
-          <p className="text-xs text-zinc-400">
-            Format: One bullet per line. Bold important text with `**bold**`.
-          </p>
-          <InlineEditableField
-            value={results.join('\n')}
-            onSave={(val) => {
-              const newResults = val.split('\n').map((r) => r.trim()).filter(Boolean)
-              return onUpdateProject({ results: newResults })
-            }}
-            type="textarea"
-            rows={4}
-            placeholder="Reduced manual workload by **65%**&#10;Increased throughput by **40%**"
-            displayClassName="space-y-3 text-sm sm:text-base text-zinc-700 dark:text-zinc-300"
-            emptyText="No results recorded. Click here to edit."
-          />
-        </div>
-
       </div>
     </div>
   )

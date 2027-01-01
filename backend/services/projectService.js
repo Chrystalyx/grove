@@ -1,5 +1,66 @@
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const sharp = require("sharp");
 const { Op } = require("sequelize");
 const { Project } = require("../models");
+
+const PROJECT_UPLOADS_DIR = path.join(__dirname, "..", "uploads", "projects");
+
+/**
+ * Saves base64 data-URI images to /uploads/projects/ so MySQL stores short URLs
+ * instead of multi-megabyte base64 blobs.
+ */
+async function persistImageValue(value, prefix = "project") {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  const match = /^data:image\/([a-z0-9+.-]+);base64,(.+)$/i.exec(trimmed);
+  if (!match) return value;
+
+  if (!fs.existsSync(PROJECT_UPLOADS_DIR)) {
+    fs.mkdirSync(PROJECT_UPLOADS_DIR, { recursive: true });
+  }
+
+  const rawExt = match[1].toLowerCase().split("+")[0];
+  const buffer = Buffer.from(match[2], "base64");
+  const safePrefix = slugify(prefix) || "project";
+  const uniqueId = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+
+  if (rawExt === "svg") {
+    const filename = `${safePrefix}-${uniqueId}.svg`;
+    await fs.promises.writeFile(path.join(PROJECT_UPLOADS_DIR, filename), buffer);
+    return `/uploads/projects/${filename}`;
+  }
+
+  const filename = `${safePrefix}-${uniqueId}.webp`;
+  const output = await sharp(buffer)
+    .rotate()
+    .webp({ quality: 88 })
+    .toBuffer();
+  await fs.promises.writeFile(path.join(PROJECT_UPLOADS_DIR, filename), output);
+  return `/uploads/projects/${filename}`;
+}
+
+async function normalizeProjectMedia(payload, slugHint) {
+  const next = { ...payload };
+  const urlCache = new Map();
+
+  const resolveMedia = async (val) => {
+    if (typeof val !== "string" || !val.startsWith("data:image/")) return val;
+    if (urlCache.has(val)) return urlCache.get(val);
+    const savedUrl = await persistImageValue(val, slugHint);
+    urlCache.set(val, savedUrl);
+    return savedUrl;
+  };
+
+  if (Object.prototype.hasOwnProperty.call(next, "coverImage") && next.coverImage) {
+    next.coverImage = await resolveMedia(next.coverImage);
+  }
+  if (Array.isArray(next.galleryImages)) {
+    next.galleryImages = await Promise.all(next.galleryImages.map(resolveMedia));
+  }
+  return next;
+}
 
 function slugify(text) {
   return String(text)
@@ -108,7 +169,6 @@ const projectService = {
       solution = null,
       process = [],
       features = [],
-      results = [],
       tags = [],
       orderIndex = 0,
       status = "published",
@@ -138,6 +198,11 @@ const projectService = {
       existing = await Project.findOne({ where: { slug: finalSlug }, paranoid: false });
     }
 
+    const normalized = await normalizeProjectMedia(
+      { coverImage, galleryImages },
+      finalSlug
+    );
+
     return await Project.create({
       title: title.trim(),
       slug: finalSlug,
@@ -147,13 +212,12 @@ const projectService = {
       duration,
       services,
       client,
-      coverImage,
-      galleryImages: Array.isArray(galleryImages) ? galleryImages : [],
+      coverImage: normalized.coverImage,
+      galleryImages: Array.isArray(normalized.galleryImages) ? normalized.galleryImages : [],
       challenge,
       solution,
       process: Array.isArray(process) ? process : [],
       features: Array.isArray(features) ? features : [],
-      results: Array.isArray(results) ? results : [],
       tags: Array.isArray(tags) ? tags : [],
       orderIndex: Number(orderIndex) || 0,
       status: status === "draft" ? "draft" : "published",
@@ -181,7 +245,12 @@ const projectService = {
       payload.slug = slugCandidate;
     }
 
-    await project.update(payload);
+    const normalizedPayload = await normalizeProjectMedia(
+      payload,
+      payload.slug || project.slug || project.title
+    );
+
+    await project.update(normalizedPayload);
     return project;
   },
 

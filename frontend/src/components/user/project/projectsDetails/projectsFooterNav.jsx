@@ -22,18 +22,18 @@ function PaginationButton({ project, direction }) {
       <a
         href={`#project/${project.slug}`}
         aria-label={`${t(isNext ? 'projectPage.next' : 'projectPage.prev', fallbackLabel)}: ${project.title}`}
-        className="group flex min-w-0 items-center gap-2.5 sm:gap-4 transition-colors hover:text-forest"
+        className="group flex min-w-0 items-center gap-3 sm:gap-4 transition-colors hover:text-forest"
       >
         {!isNext && (
-          <span className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
+          <span className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
             <ArrowLeft className="size-4" />
           </span>
         )}
-        <span className="line-clamp-1 max-w-[150px] sm:max-w-[260px] text-xs sm:text-sm md:text-base font-semibold text-forest transition-opacity group-hover:opacity-70">
+        <span className="font-user-heading line-clamp-2 max-w-[180px] sm:max-w-[300px] text-sm sm:text-base md:text-lg font-semibold leading-snug text-forest transition-opacity group-hover:opacity-70">
           {project.title}
         </span>
         {isNext && (
-          <span className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
+          <span className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-full border border-forest/20 transition-all duration-300 group-hover:bg-forest group-hover:border-forest group-hover:text-white">
             <ArrowRight className="size-4" />
           </span>
         )}

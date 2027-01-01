@@ -92,7 +92,7 @@ async function main() {
 
     const composition = await selectComposition({
       serveUrl,
-      id: "GroveExplainer",
+      id: job.compositionId || "GroveExplainer",
       inputProps,
       chromiumOptions,
     });
