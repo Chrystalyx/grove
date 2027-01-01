@@ -21,6 +21,7 @@ import {
   Scale,
   Newspaper,
   Tag,
+  Target,
 } from 'lucide-react'
 
 const menuItems = [
@@ -33,6 +34,11 @@ const menuItems = [
     id: 'users',
     label: 'Users',
     icon: Users,
+  },
+  {
+    id: 'crm',
+    label: 'CRM & Leads',
+    icon: Target,
   },
   {
     id: 'workspace',
