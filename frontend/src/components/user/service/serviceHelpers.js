@@ -1,7 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import 'lenis/dist/lenis.css';
-import { startSmoothScroll } from '@/components/user';
+import {
+  gsap,
+  ScrollTrigger,
+  startSmoothScroll,
+  useGsap,
+} from '@/components/user/animations';
 import { usePageSeo, SITE_URL } from '@/lib/seo';
 import { SERVICE_PILLARS } from './serviceData';
 
@@ -163,9 +168,75 @@ export function useServicePageShell({
     window.scrollTo(0, 0);
 
     const stopSmoothScroll = startSmoothScroll();
+    const refresh = () => ScrollTrigger.refresh();
+    const refreshTimer = setTimeout(refresh, 450);
+
+    const onLangChange = () => setTimeout(refresh, 100);
+    i18n.on('languageChanged', onLangChange);
+
     return () => {
+      clearTimeout(refreshTimer);
+      i18n.off('languageChanged', onLangChange);
       stopSmoothScroll();
       if (hadDarkMode) html.classList.add('dark');
     };
-  }, [path]);
+  }, [i18n, path]);
+}
+
+/**
+ * Seamless GSAP + ScrollTrigger reveals & depth parallax for Service pages.
+ */
+export function useServiceReveals(scopeRef) {
+  useGsap((scope) => {
+    gsap.utils.toArray('[data-srv-reveal]', scope).forEach((el) => {
+      const delay = Number(el.dataset.delay || 0);
+      gsap.from(el, {
+        y: 44,
+        opacity: 0,
+        duration: 0.95,
+        delay,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          once: true,
+        },
+      });
+    });
+
+    gsap.utils.toArray('[data-srv-stagger]', scope).forEach((group) => {
+      const items = group.querySelectorAll('[data-srv-item]');
+      if (!items.length) return;
+      gsap.from(items, {
+        y: 28,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.08,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: group,
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    });
+
+    gsap.utils.toArray('[data-srv-parallax]', scope).forEach((el) => {
+      const amount = Number(el.dataset.srvParallax || 5);
+      gsap.fromTo(
+        el,
+        { yPercent: -amount },
+        {
+          yPercent: amount,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el.parentElement || el,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.15,
+          },
+        }
+      );
+    });
+  }, scopeRef);
 }

@@ -1,14 +1,19 @@
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Container, PillButton, RemoteImage } from '@/components/user/shared';
-import { HERO_SHOWCASE, SERVICE_PILLARS } from './serviceData';
-import { navigateToContact, pickLocale } from './serviceHelpers';
+import { ArrowUpRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
+import { DotPattern, PillButton } from '@/components/user/shared'
+import { StudioDisplay } from '@/components/ui/MacMockup'
+import { MacbookPro } from '@/components/ui/MacbookProUI'
+import { Iphone16Pro } from '@/components/ui/IphoneUI'
+import { IphoneSwipper } from '@/components/ui/IphoneSwipper'
+import { SERVICE_MOCKUP_CONFIG } from './serviceData'
+import { navigateToContact, pickLocale } from './serviceHelpers'
 
 const PILLAR_SWITCH_ITEMS = [
   { id: 'overview', route: '#services', label: { id: 'Semua Layanan', en: 'All Services' } },
-  { id: 'web', route: '#service-web', label: { id: 'Web Development & Redesign', en: 'Web Development & Redesign' } },
-  { id: 'mobile', route: '#service-mobile', label: { id: 'Aplikasi HP (Android & iOS)', en: 'Mobile Apps (Android & iOS)' } },
-];
+  { id: 'web', route: '#service-web', label: { id: 'Web Development', en: 'Web Development' } },
+  { id: 'mobile', route: '#service-mobile', label: { id: 'Mobile Apps', en: 'Mobile Apps' } },
+]
 
 export default function ServiceHero({
   mode = 'overview',
@@ -16,207 +21,180 @@ export default function ServiceHero({
   onNavigateContact,
   onNavigateEstimate,
 }) {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'id'
 
-  const resolvedMode =
-    mode === 'detail' && activePillar ? activePillar : mode;
-  const isOverview = resolvedMode === 'overview';
-  const currentPillar = !isOverview ? SERVICE_PILLARS[resolvedMode] : null;
-  const showcase = HERO_SHOWCASE[resolvedMode] || HERO_SHOWCASE.overview;
+  const resolvedMode = mode === 'detail' && activePillar ? activePillar : mode
 
   const heroTitle =
     resolvedMode === 'web'
       ? t('servicePage.webHeroTitle')
       : resolvedMode === 'mobile'
         ? t('servicePage.mobileHeroTitle')
-        : t('servicePage.heroTitle');
+        : t('servicePage.heroTitle')
 
   const heroSubtitle =
     resolvedMode === 'web'
       ? t('servicePage.webHeroSubtitle')
       : resolvedMode === 'mobile'
         ? t('servicePage.mobileHeroSubtitle')
-        : t('servicePage.heroSubtitle');
+        : t('servicePage.heroSubtitle')
 
   const handleContact = (e) => {
     if (onNavigateContact) {
-      e.preventDefault();
-      onNavigateContact();
-      return;
+      e.preventDefault()
+      onNavigateContact()
+      return
     }
-    navigateToContact(e);
-  };
+    navigateToContact(e)
+  }
 
   const handleEstimate = (e) => {
     if (onNavigateEstimate) {
-      e.preventDefault();
-      onNavigateEstimate();
+      e.preventDefault()
+      onNavigateEstimate()
     }
-  };
+  }
 
   return (
-    <section className="relative pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
-      <Container className="max-w-[1480px] px-5 sm:px-8 lg:px-12">
-        {/* Top bar: Catalog label + Page Switcher Pills */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-forest/10 pb-5">
-          <span className="text-xs font-bold tracking-[0.14em] text-forest uppercase">
-            {currentPillar
-              ? pickLocale(currentPillar.badge, lang)
-              : t('servicePage.eyebrow')}
-          </span>
+    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28">
+      {/* Seamless Ambient Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <div className="absolute -top-20 right-0 size-128 rounded-full bg-lime-100/35 blur-[130px]" />
+        <div className="absolute bottom-0 -left-24 size-112 rounded-full bg-emerald-100/30 blur-[130px]" />
+        <DotPattern
+          color="rgba(15,47,36,0.05)"
+          size={28}
+          className="mask-[radial-gradient(ellipse_70%_55%_at_65%_40%,black_20%,transparent_75%)]"
+        />
+      </div>
 
-          {/* Dedicated Page Navigation Pills */}
-          <div className="flex flex-wrap items-center gap-2 rounded-full border border-forest/10 bg-paper p-1.5">
-            {PILLAR_SWITCH_ITEMS.map((item) => {
-              const isActive = resolvedMode === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.route}
-                  className={
-                    isActive
-                      ? 'inline-flex items-center rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200'
-                      : 'inline-flex items-center rounded-full px-4 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-forest/5 hover:text-forest'
-                  }
-                >
-                  <span>{pickLocale(item.label, lang)}</span>
-                </a>
-              );
-            })}
-          </div>
-        </div>
+      <div className="mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-12">
+        {/* Minimalist Seamless Route Navigation Tabs (Zero Badges) */}
+        <nav
+          aria-label="Service categories"
+          className="mb-12 flex flex-wrap items-center gap-6 border-b border-forest/10 sm:gap-8"
+        >
+          {PILLAR_SWITCH_ITEMS.map((item) => {
+            const isActive = resolvedMode === item.id
+            return (
+              <a
+                key={item.id}
+                href={item.route}
+                className={cn(
+                  'relative pb-4 text-sm font-semibold tracking-tight transition-colors sm:text-base',
+                  isActive
+                    ? 'text-forest'
+                    : 'text-forest/45 hover:text-forest/80',
+                )}
+              >
+                <span>{pickLocale(item.label, lang)}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-forest"
+                  />
+                )}
+              </a>
+            )
+          })}
+        </nav>
 
-        {/* Wide 12-column editorial layout: Left messaging (7 cols), Right visual showcase (5 cols) */}
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Clear, high-readability commercial copy */}
-          <div className="lg:col-span-7">
-            <h1 className="font-display text-3xl leading-[1.12] font-bold tracking-tight text-forest sm:text-5xl lg:text-[3.35rem]">
+        {/* Widescreen Editorial Hero Grid */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Clean Typography & Direct Actions */}
+          <div data-srv-reveal className="lg:col-span-6">
+            <h1 className="font-user-heading text-3xl font-bold leading-[1.1] tracking-tight text-forest sm:text-5xl lg:text-[3.4rem]">
               {heroTitle}
             </h1>
 
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink/80 sm:text-xl">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-forest/70 sm:text-lg">
               {heroSubtitle}
             </p>
 
-            {/* Primary Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-9 flex flex-wrap items-center gap-3.5">
               <PillButton href="#contact" onClick={handleContact}>
                 {t('servicePage.ctaConsult')}
               </PillButton>
               <a
                 href="#estimate"
                 onClick={handleEstimate}
-                className="inline-flex items-center gap-2.5 rounded-full border border-forest/20 bg-eggwhite px-6 py-3.5 text-base font-semibold text-forest transition-colors duration-200 hover:border-forest hover:bg-paper"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-forest/15 bg-white/80 px-6 text-sm font-semibold text-forest backdrop-blur-xs transition-colors hover:border-forest/35 hover:bg-paper sm:text-base"
               >
-                {t('servicePage.ctaEstimate')}
-                <ArrowUpRight className="h-4 w-4 text-forest/70" />
+                <span>{t('servicePage.ctaEstimate')}</span>
+                <ArrowUpRight className="size-4 text-forest/65" />
               </a>
             </div>
-
-            {/* Plain-language commercial reassurance strip */}
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-forest/10 bg-paper p-4">
-                <p className="text-xs font-bold tracking-wider text-ink/55 uppercase">
-                  {t('servicePage.paymentSplitLabel')}
-                </p>
-                <p className="mt-1.5 font-display text-lg font-bold text-forest tabular-nums">
-                  {t('servicePage.paymentSplitValue')}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-forest/10 bg-paper p-4">
-                <p className="text-xs font-bold tracking-wider text-ink/55 uppercase">
-                  {t('servicePage.ownershipLabel')}
-                </p>
-                <p className="mt-1.5 font-display text-lg font-bold text-forest">
-                  {t('servicePage.ownershipValue')}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-forest/10 bg-paper p-4">
-                <p className="text-xs font-bold tracking-wider text-ink/55 uppercase">
-                  {currentPillar
-                    ? t('servicePage.timelineLabel')
-                    : t('servicePage.overviewBadgeLabel')}
-                </p>
-                <p className="mt-1.5 flex items-center gap-1.5 font-display text-lg font-bold text-forest tabular-nums">
-                  <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
-                  <span>
-                    {currentPillar
-                      ? resolvedMode === 'web'
-                        ? lang === 'id'
-                          ? '3 – 8 Minggu'
-                          : '3 – 8 Weeks'
-                        : lang === 'id'
-                          ? '5 – 10 Minggu'
-                          : '5 – 10 Weeks'
-                      : t('servicePage.overviewBadgeValue')}
-                  </span>
-                </p>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column: Visual Open-Source Photo Showcase filling the right side */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-[2rem] border border-forest/15 bg-forest p-3 shadow-xl shadow-forest/10 sm:p-4">
-              {/* Primary Showcase Photo */}
-              <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl">
-                <RemoteImage
-                  src={showcase.mainImage}
-                  alt={heroTitle}
-                  priority
-                  width={1200}
-                  height={825}
-                  className="h-full w-full object-cover"
+          {/* Right Column: Purpose-Mapped Device Mockup Stage */}
+          <div data-srv-reveal data-delay="0.1" className="lg:col-span-6">
+            {resolvedMode === 'web' ? (
+              /* Web Development Hero -> MacMockup (StudioDisplay) */
+              <div className="relative flex items-center justify-center py-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-10 bottom-4 h-32 rounded-full bg-emerald-200/35 blur-3xl"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/80 via-forest/15 to-transparent" />
-
-                {/* Floating Stat Badges inside photo */}
-                <div className="absolute right-3 bottom-3 left-3 flex flex-wrap items-end justify-between gap-3 sm:right-4 sm:bottom-4 sm:left-4">
-                  {showcase.stats.map((stat, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-xl border border-white/15 bg-forest/90 px-4 py-2.5 text-white backdrop-blur-md"
-                    >
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-xl font-bold text-lime-300 tabular-nums sm:text-2xl">
-                          {stat.value}
-                        </span>
-                        <span className="text-sm font-semibold text-white">
-                          {pickLocale(stat.unit, lang)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-white/80">
-                        {pickLocale(stat.label, lang)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom Visual Strip with Secondary Photo + Plain Explanation */}
-              <div className="mt-3 grid grid-cols-1 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 sm:grid-cols-12">
-                <div className="overflow-hidden rounded-xl sm:col-span-4">
-                  <RemoteImage
-                    src={showcase.secondaryImage}
-                    alt={pickLocale(showcase.caption, lang)}
-                    width={450}
-                    height={300}
-                    className="aspect-[16/10] h-full w-full object-cover"
+                <div data-srv-parallax="4" className="relative z-10 flex w-full justify-center">
+                  <StudioDisplay
+                    size="lg"
+                    src={SERVICE_MOCKUP_CONFIG.web.heroStudioDisplay}
+                    alt={heroTitle}
+                    className="w-full max-w-[600px]"
                   />
                 </div>
-                <div className="sm:col-span-8">
-                  <p className="text-sm leading-relaxed font-medium text-white/90 sm:text-base">
-                    {pickLocale(showcase.caption, lang)}
-                  </p>
+              </div>
+            ) : resolvedMode === 'mobile' ? (
+              /* Mobile Apps Hero -> IphoneSwipper (3-Phone Stacked Carousel) */
+              <div className="relative flex items-end justify-center overflow-hidden border-b border-forest/10 pt-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-12 bottom-0 h-36 rounded-full bg-lime-200/35 blur-3xl"
+                />
+                <div className="relative z-10 w-full">
+                  <IphoneSwipper
+                    images={SERVICE_MOCKUP_CONFIG.mobile.swipperSlides}
+                    className="h-[440px] sm:h-[510px] md:h-[550px] pt-10"
+                  />
                 </div>
               </div>
-            </div>
+            ) : (
+              /* Overview Hero (#services) -> Dual Ecosystem (MacbookPro + Iphone16Pro) */
+              <div className="relative mx-auto flex w-full max-w-[640px] items-center justify-center py-4 pb-8 sm:pb-10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-8 -z-10 rounded-full bg-linear-to-tr from-emerald-100/45 via-lime-100/35 to-transparent blur-3xl"
+                />
+                <div data-srv-parallax="3.5" className="w-full pr-10 sm:pr-16">
+                  <MacbookPro
+                    src={SERVICE_MOCKUP_CONFIG.overview.heroMacbook}
+                    width="100%"
+                    height="auto"
+                    viewBox="0 0 650 400"
+                    className="h-auto w-full drop-shadow-[0_24px_45px_rgba(15,47,36,0.16)]"
+                  />
+                </div>
+                <div
+                  data-srv-parallax="7"
+                  className="absolute right-0 -bottom-1 w-[115px] sm:right-2 sm:w-[148px] md:w-[162px]"
+                >
+                  <Iphone16Pro
+                    src={SERVICE_MOCKUP_CONFIG.overview.heroIphone}
+                    width="100%"
+                    height="auto"
+                    viewBox="0 0 200 400"
+                    className="h-auto w-full drop-shadow-[0_22px_40px_rgba(15,47,36,0.26)]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      </Container>
+      </div>
     </section>
-  );
+  )
 }

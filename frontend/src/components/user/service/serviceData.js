@@ -1,6 +1,277 @@
 export const unsplash = (id, w = 1200) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
+/**
+ * Centralized Mockup Asset Configuration for #services, #service-web, and #service-mobile.
+ * Replace these placeholder paths with your own WebP assets when ready:
+ * - StudioDisplay / SafariMockup (16:9)   -> 1600 x 900 px (or 1920 x 1080 px)
+ * - MacbookPro / MacbookSwipper (15.5:10) -> 1548 x 1000 px (or 1440 x 930 px)
+ * - IpadMockup (4:3)                      -> 1600 x 1200 px
+ * - IphoneSwipper / IphoneMockup / Iphone16Pro (9:19.5) -> 780 x 1690 px (or 1179 x 2556 px)
+ */
+export const SERVICE_MOCKUP_CONFIG = {
+  overview: {
+    heroMacbook: '/assets/service/Dashboard.webp', // 1548 x 1000 px (MacbookPro)
+    heroIphone: unsplash('1616469829941-c7200edec809', 800), // 780 x 1690 px (Iphone16Pro)
+  },
+  web: {
+    // Hero: MacMockup (StudioDisplay — 1600 x 900 px)
+    heroStudioDisplay: '/assets/service/Dashboard.webp',
+    // Overview Pillar & Interactive Swipper: MacbookSwipper (1548 x 1000 px)
+    macbookSlides: [
+      {
+        src: '/assets/service/Dashboard.webp',
+        alt: 'Business Analytics & CMS Dashboard',
+      },
+      {
+        src: unsplash('1460925895917-afdab827c52f', 1500),
+        alt: 'Corporate Web Platform Interface',
+      },
+      {
+        src: unsplash('1547658719-da2b51169166', 1500),
+        alt: 'Modern Responsive Landing Page',
+      },
+      {
+        src: unsplash('1551288049-bebda4e38f71', 1500),
+        alt: 'Real-Time Operations Web Portal',
+      },
+    ],
+    // Spotlight Multi-Device Responsive Stage: SafariMockup (1600x900) + IpadMockup (1600x1200)
+    spotlightSafari: '/assets/service/Dashboard.webp',
+    spotlightSafariUrl: 'grovelabs.id',
+    spotlightIpad: unsplash('1460925895917-afdab827c52f', 1600),
+    // Per-package preview videos/images inside Catalog Explorer (MacVideoMockup / MacbookPro)
+    packageScreens: {
+      'web-landing-static': {
+        videos: [
+          {
+            src: '/assets/service/Purrsona_Showcase_1440x900.mp4',
+            label: 'GroveCats',
+          },
+          {
+            src: '/assets/service/SmartWatch_Showcase_1440x900.mp4',
+            label: 'GroveWatch',
+          },
+        ],
+        desktop: '/assets/service/Dashboard.webp',
+        tablet: unsplash('1547658719-da2b51169166', 1200),
+        url: 'grovelabs.id/launch',
+      },
+      'web-landing-cms': {
+        videos: [
+          {
+            src: '/assets/service/AURORA_Showcase_1440x900.mp4',
+            label: 'GroveToGlow',
+          },
+        ],
+        desktop: unsplash('1542744173-8e7e53415bb0', 1600),
+        tablet: '/assets/service/Dashboard.webp',
+        url: 'grovelabs.id/promo-cms',
+      },
+      'web-profile-static': {
+        videos: [
+          {
+            src: '/assets/service/STRUCTURA_Showcase_1440x900.mp4',
+            label: 'GroveBuilds',
+          },
+        ],
+        desktop: unsplash('1460925895917-afdab827c52f', 1600),
+        tablet: unsplash('1497215728101-856f4ea42174', 1200),
+        url: 'grovelabs.id/company',
+      },
+      'web-profile-cms': {
+        videos: [
+          {
+            src: '/assets/service/CreativeGroove_Showcase_1440x900.mp4',
+            label: 'Creative Groove',
+          },
+        ],
+        desktop: '/assets/service/Dashboard.webp',
+        tablet: unsplash('1460925895917-afdab827c52f', 1200),
+        url: 'grovelabs.id/profile-cms',
+      },
+      'web-corporate-static': {
+        videos: [
+          {
+            src: '/assets/service/PIXOR_Showcase_1440x900.mp4',
+            label: 'GroveVisual',
+          },
+        ],
+        desktop: unsplash('1497215728101-856f4ea42174', 1600),
+        tablet: '/assets/service/Dashboard.webp',
+        url: 'grovelabs.id/enterprise',
+      },
+      'web-corporate-cms': {
+        videos: [
+          {
+            src: '/assets/service/Vpay_Showcase_1440x900.mp4',
+            label: 'GroveTech',
+          },
+        ],
+        desktop: unsplash('1551288049-bebda4e38f71', 1600),
+        tablet: '/assets/service/Dashboard.webp',
+        url: 'grovelabs.id/portal',
+      },
+      'web-ecommerce-catalog': {
+        videos: [
+          {
+            src: '/assets/service/CatalogSneakers_Showcase_1440x900.mp4',
+            label: 'Sneakers Store',
+          },
+          {
+            src: '/assets/service/GroveFurniture_Showcase_1440x900.mp4',
+            label: 'Furniture Store',
+          },
+          {
+            src: '/assets/service/GroveClothes_Showcase_1440x900.mp4',
+            label: 'Fashion Store',
+          },
+        ],
+        desktop: '/assets/service/Dashboard.webp',
+        tablet: unsplash('1556742049-0cfed4f6a45d', 1200),
+        url: 'grovelabs.id/store',
+      },
+      'web-system-inventory': {
+        videos: [
+          {
+            src: '/assets/service/Grove_WMS_Showcase_1440x900.mp4',
+            label: 'WMS',
+          },
+        ],
+        desktop: '/assets/service/Dashboard.webp',
+        tablet: '/assets/service/Dashboard.webp',
+        url: 'grovelabs.id/inventory',
+      },
+      'web-system-hris': {
+        videos: [
+          {
+            src: '/assets/service/Zenwork_Cinematic_1440x900.mp4',
+            label: 'HRIS',
+          },
+        ],
+        desktop: '/assets/service/Custom_Website.png',
+        tablet: '/assets/service/Custom_Website.png',
+        url: 'grovelabs.id/hris',
+      },
+      'web-system-finance': {
+        videos: [
+          {
+            src: '/assets/service/Finexy_Cinematic_1440x900.mp4',
+            label: 'Finance',
+          },
+        ],
+        desktop: '/assets/service/Dashboard.webp',
+        tablet: '/assets/service/Dashboard.webp',
+        url: 'grovelabs.id/finance',
+      },
+      'web-system-erp': {
+        videos: [
+          {
+            src: '/assets/service/SignalDesk_Cinematic_1440x900.mp4',
+            label: 'Mini-ERP',
+          },
+        ],
+        desktop: '/assets/service/Custom_Website.png',
+        tablet: '/assets/service/Custom_Website.png',
+        url: 'grovelabs.id/erp',
+      },
+      'web-custom': {
+        desktop: '/assets/service/Custom_Website.png',
+        tablet: '/assets/service/Custom_Website.png',
+        url: 'grovelabs.id/custom',
+      },
+    },
+  },
+  mobile: {
+    // Hero & Overview Pillar: IphoneSwipper (3-Phone Stacked Carousel — 780 x 1690 px)
+    swipperSlides: [
+      {
+        src: unsplash('1616469829941-c7200edec809', 800),
+        alt: 'Mobile Booking & Wallet App',
+      },
+      {
+        src: unsplash('1551288049-bebda4e38f71', 800),
+        alt: 'Executive Mobile Analytics App',
+      },
+      {
+        src: unsplash('1555774698-0b77e0d5fac6', 800),
+        alt: 'Customer Store & Catalog App',
+      },
+      {
+        src: unsplash('1512941937669-90a1b58e7e9c', 800),
+        alt: 'Field Operations & Notification App',
+      },
+    ],
+    // Spotlight Interactive Full Frame: IphoneMockup (PhoneMockupBasic — 780 x 1690 px)
+    spotlightCarousel: [
+      {
+        src: unsplash('1616469829941-c7200edec809', 800),
+        alt: 'Home Screen Customer Experience',
+      },
+      {
+        src: unsplash('1556742049-0cfed4f6a45d', 800),
+        alt: 'Instant Push Notification Flow',
+      },
+      {
+        src: unsplash('1512941937669-90a1b58e7e9c', 800),
+        alt: 'Offline-Ready Field App',
+      },
+    ],
+    // Per-solution 3-phone slides inside Mobile Catalog Explorer (IphoneSwipper — 780 x 1690 px)
+    packageScreens: {
+      'mobile-catalog-whatsapp': {
+        slides: [
+          { src: unsplash('1555774698-0b77e0d5fac6', 800), alt: 'Catalog & Order Home' },
+          { src: unsplash('1556742049-0cfed4f6a45d', 800), alt: 'Product Variants & Cart' },
+          { src: unsplash('1616469829941-c7200edec809', 800), alt: 'WhatsApp Checkout Flow' },
+        ],
+      },
+      'mobile-loyalty-member': {
+        slides: [
+          { src: unsplash('1556742049-0cfed4f6a45d', 800), alt: 'Digital Member QR Card' },
+          { src: unsplash('1616469829941-c7200edec809', 800), alt: 'Points & Voucher Redemption' },
+          { src: unsplash('1512941937669-90a1b58e7e9c', 800), alt: 'Promo Feed & Campaigns' },
+        ],
+      },
+      'mobile-booking-appointment': {
+        slides: [
+          { src: unsplash('1616469829941-c7200edec809', 800), alt: 'Service & Slot Picker' },
+          { src: unsplash('1512941937669-90a1b58e7e9c', 800), alt: 'QRIS & VA Payment Flow' },
+          { src: unsplash('1556742049-0cfed4f6a45d', 800), alt: 'Automated Booking Reminders' },
+        ],
+      },
+      'mobile-commerce-checkout': {
+        slides: [
+          { src: unsplash('1555774698-0b77e0d5fac6', 800), alt: 'Mobile Storefront & Filters' },
+          { src: unsplash('1556742049-0cfed4f6a45d', 800), alt: 'Automated Checkout & Shipping' },
+          { src: unsplash('1551288049-bebda4e38f71', 800), alt: 'In-App Order Tracking' },
+        ],
+      },
+      'mobile-field-ops-hris': {
+        slides: [
+          { src: unsplash('1512941937669-90a1b58e7e9c', 800), alt: 'GPS Check-In & Attendance' },
+          { src: unsplash('1551288049-bebda4e38f71', 800), alt: 'Field Inspection & Photo Proof' },
+          { src: unsplash('1616469829941-c7200edec809', 800), alt: 'Supervisor Approvals & Logs' },
+        ],
+      },
+      'mobile-marketplace-tracking': {
+        slides: [
+          { src: unsplash('1551288049-bebda4e38f71', 800), alt: 'Multi-Role Marketplace Home' },
+          { src: unsplash('1512941937669-90a1b58e7e9c', 800), alt: 'Live Map & Driver Tracking' },
+          { src: unsplash('1555774698-0b77e0d5fac6', 800), alt: 'Partner Payouts & Console' },
+        ],
+      },
+      'mobile-custom': {
+        slides: [
+          { src: unsplash('1616469829941-c7200edec809', 800), alt: 'Custom Mobile Architecture' },
+          { src: unsplash('1551288049-bebda4e38f71', 800), alt: 'Tailored Enterprise Workflows' },
+          { src: unsplash('1555774698-0b77e0d5fac6', 800), alt: 'Cross-Platform Native UX' },
+        ],
+      },
+    },
+  },
+};
+
 export const HERO_SHOWCASE = {
   overview: {
     mainImage: unsplash('1522071820081-009f0129c71c', 1200),
@@ -160,7 +431,7 @@ export const SERVICE_PILLARS = {
           id: 'UMKM, peluncuran produk baru, kampanye Meta/Google Ads, event, dan bisnis jasa yang butuh halaman penawaran super cepat.',
           en: 'SMBs, new product launches, Meta/Google Ads campaigns, events, and service businesses needing a fast sales page.',
         },
-        timeline: { id: '5 – 7 Hari Kerja', en: '5 – 7 Business Days' },
+        timeline: { id: '2 – 4 Hari Kerja', en: '2 – 4 Business Days' },
         startingTier: { id: 'Paling Cepat & Ringan', en: 'Fastest & Leanest Launch' },
         image: unsplash('1460925895917-afdab827c52f', 1200),
         secondaryImage: unsplash('1551288049-bebda4e38f71', 800),
@@ -221,7 +492,7 @@ export const SERVICE_PILLARS = {
           id: 'Brand dengan promo berkala, kursus/webinar, klinik, dan bisnis yang sering memperbarui harga atau testimoni tanpa menunggu developer.',
           en: 'Brands running seasonal promos, courses, clinics, and teams that frequently update pricing or testimonials.',
         },
-        timeline: { id: '7 – 10 Hari Kerja', en: '7 – 10 Business Days' },
+        timeline: { id: '3 – 5 Hari Kerja', en: '3 – 5 Business Days' },
         startingTier: { id: 'Bebas Update Promo Sendiri', en: 'Self-Editable Promotions' },
         image: unsplash('1542744173-8e7e53415bb0', 1200),
         secondaryImage: unsplash('1552664730-d307ca884978', 800),
@@ -262,7 +533,7 @@ export const SERVICE_PILLARS = {
         deliverables: [
           { id: '1 halaman landing page responsif + panel admin CMS', en: '1 responsive landing page + CMS admin panel' },
           { id: 'Panduan singkat edit konten untuk tim Anda', en: 'Quick content editing guide for your team' },
-          { id: 'Setup domain, SSL HTTPS, SEO on-page & garansi 30 hari', en: 'Domain, HTTPS SSL, on-page SEO & 30-day support' },
+          { id: 'Setup domain, SSL HTTPS, SEO on-page & garansi bug 3 bulan', en: 'Domain, HTTPS SSL, on-page SEO & 3-month bug warranty' },
         ],
       },
       {
@@ -282,7 +553,7 @@ export const SERVICE_PILLARS = {
           id: 'Perusahaan jasa, kontraktor, konsultan, firma hukum, klinik, dan studio kreatif yang ingin meningkatkan kepercayaan klien B2B maupun B2C.',
           en: 'Service firms, contractors, consultants, law practices, clinics, and agencies building strong B2B/B2C trust.',
         },
-        timeline: { id: '10 – 14 Hari Kerja', en: '10 – 14 Business Days' },
+        timeline: { id: '~1 Minggu', en: '~1 Week' },
         startingTier: { id: 'Favorit Bisnis Berkembang', en: 'Growing Business Favorite' },
         image: unsplash('1497366216548-37526070297c', 1200),
         secondaryImage: unsplash('1486406146926-c627a92ad1ab', 800),
@@ -343,7 +614,7 @@ export const SERVICE_PILLARS = {
           id: 'Agensi, pengembang properti, perusahaan B2B, klinik, dan bisnis aktif yang ingin rutin menambah studi kasus atau artikel SEO di Google.',
           en: 'Agencies, property developers, B2B firms, clinics, and active teams publishing case studies or SEO articles.',
         },
-        timeline: { id: '2 – 3 Minggu', en: '2 – 3 Weeks' },
+        timeline: { id: '1 – 2 Minggu', en: '1 – 2 Weeks' },
         startingTier: { id: 'Paling Populer · Siap SEO Blog', en: 'Most Popular · SEO Blog Ready' },
         image: unsplash('1497215728101-856f4ea42174', 1200),
         secondaryImage: unsplash('1522071820081-009f0129c71c', 800),
@@ -384,7 +655,7 @@ export const SERVICE_PILLARS = {
         deliverables: [
           { id: 'Website 2–5 halaman + CMS (Proyek, Blog/Artikel, FAQ)', en: '2–5 page website + CMS (Projects, Blog, FAQ)' },
           { id: 'Optimasi SEO teknis, sitemap & panduan admin', en: 'Technical SEO setup, sitemap & admin training' },
-          { id: 'Garansi perbaikan 30 hari & hak milik kode 100%', en: '30-day post-launch warranty & 100% ownership' },
+          { id: 'Garansi perbaikan bug 3 bulan & hak milik kode 100%', en: '3-month bug warranty & 100% ownership' },
         ],
       },
       {
@@ -404,7 +675,7 @@ export const SERVICE_PILLARS = {
           id: 'Perusahaan manufaktur, distributor nasional, grup bisnis multi-divisi, institusi pendidikan, dan korporasi yang mengutamakan citra resmi & kecepatan.',
           en: 'Manufacturers, national distributors, multi-division groups, institutions, and corporations prioritizing authority and speed.',
         },
-        timeline: { id: '3 – 4 Minggu', en: '3 – 4 Weeks' },
+        timeline: { id: '1 – 2 Minggu', en: '1 – 2 Weeks' },
         startingTier: { id: 'Standar Korporasi · Super Cepat', en: 'Corporate Grade · Ultra-Fast' },
         image: unsplash('1486406146926-c627a92ad1ab', 1200),
         secondaryImage: unsplash('1497366216548-37526070297c', 800),
@@ -465,7 +736,7 @@ export const SERVICE_PILLARS = {
           id: 'Perusahaan bertumbuh pesat, grup korporasi, lembaga, dan brand besar yang membutuhkan skalabilitas konten tinggi dan kendali penuh tim internal.',
           en: 'Fast-growing enterprises, corporate groups, institutions, and established brands needing full internal content control.',
         },
-        timeline: { id: '4 – 6 Minggu', en: '4 – 6 Weeks' },
+        timeline: { id: '2 – 3 Minggu', en: '2 – 3 Weeks' },
         startingTier: { id: 'Paket Korporat Terlengkap', en: 'Complete Corporate Suite' },
         image: unsplash('1551434678-e076c223a692', 1200),
         secondaryImage: unsplash('1551288049-bebda4e38f71', 800),
@@ -506,7 +777,210 @@ export const SERVICE_PILLARS = {
         deliverables: [
           { id: 'Website korporat 6–10 halaman + dashboard CMS penuh', en: '6–10 page corporate website + full CMS dashboard' },
           { id: 'Pelatihan tim admin & dokumentasi pengelolaan konten', en: 'Admin team training & content management guide' },
-          { id: 'Optimasi SEO lengkap, garansi 30 hari & hak milik 100%', en: 'Full SEO optimization, 30-day warranty & 100% ownership' },
+          { id: 'Optimasi SEO lengkap, garansi bug 3 bulan & hak milik 100%', en: 'Full SEO optimization, 3-month bug warranty & 100% ownership' },
+        ],
+      },
+      {
+        id: 'web-ecommerce-catalog',
+        code: 'WEB-07',
+        scopeBadge: { id: 'E-Commerce · + Admin', en: 'E-Commerce · + Admin' },
+        tierType: 'cms',
+        name: {
+          id: 'Katalog / Toko Online',
+          en: 'Catalog / Online Store',
+        },
+        tagline: {
+          id: 'Katalog produk dan toko online lengkap dengan varian, keranjang belanja, checkout via WhatsApp, serta panel admin stok & pesanan.',
+          en: 'Product catalog and online store with variants, shopping cart, WhatsApp checkout, and inventory/order admin.',
+        },
+        bestFor: {
+          id: 'Brand retail, F&B, fashion, distributor, dan bisnis yang ingin menampilkan katalog produk rapi serta menerima pesanan langsung lewat WhatsApp.',
+          en: 'Retail brands, F&B, fashion, distributors, and businesses showcasing product catalogs with seamless WhatsApp orders.',
+        },
+        timeline: { id: '2 – 3 Minggu', en: '2 – 3 Weeks' },
+        startingTier: { id: 'Siap Jualan Online', en: 'Ready for Online Sales' },
+        image: unsplash('1556742049-0cfed4f6a45d', 1200),
+        secondaryImage: unsplash('1460925895917-afdab827c52f', 800),
+        outcomeSummary: {
+          id: 'Pelanggan dapat menelusuri kategori dan varian produk dari HP, memasukkan ke keranjang, lalu langsung checkout ke WhatsApp sementara tim Anda mengelola stok & pesanan dari panel admin.',
+          en: 'Shoppers browse product categories and variants on mobile, add items to cart, and check out via WhatsApp while your team manages inventory and orders from the admin panel.',
+        },
+        highlights: [
+          {
+            title: { id: 'Katalog Produk, Kategori & Varian Lengkap', en: 'Structured Product Categories & Variants' },
+            desc: {
+              id: 'Tampilkan foto produk, harga, ukuran/warna, dan halaman detail yang rapi agar pembeli mudah memilih.',
+              en: 'Showcase product photos, pricing, size/color variants, and clean detail pages so shoppers choose effortlessly.',
+            },
+          },
+          {
+            title: { id: 'Keranjang Belanja & Checkout WhatsApp', en: 'Shopping Cart & WhatsApp Checkout' },
+            desc: {
+              id: 'Ringkasan pesanan, jumlah barang, dan total harga otomatis terkirim rapi ke WhatsApp tim sales Anda.',
+              en: 'Order summaries, item quantities, and totals flow straight into your sales team’s WhatsApp cleanly.',
+            },
+          },
+          {
+            title: { id: 'Panel Admin Stok, Katalog & Pesanan', en: 'Inventory, Catalog & Order Admin Panel' },
+            desc: {
+              id: 'Tambah produk baru, ubah harga, pantau stok, dan kelola pesanan masuk kapan saja dari satu dashboard.',
+              en: 'Add new products, update pricing, track inventory, and manage incoming orders from one dashboard.',
+            },
+          },
+          {
+            title: { id: 'Pengalaman Belanja Mobile-First', en: 'Mobile-First Shopping Experience' },
+            desc: {
+              id: 'Dirancang ringan dan nyaman dioperasikan dengan satu tangan di layar HP untuk konversi lebih tinggi.',
+              en: 'Designed lightweight and thumb-friendly on mobile screens to keep browsing fast and boost conversions.',
+            },
+          },
+        ],
+        deliverables: [
+          { id: 'Kategori produk, varian, dan halaman detail produk', en: 'Product categories, variants, and detail pages' },
+          { id: 'Keranjang belanja dan alur checkout via WhatsApp', en: 'Shopping cart and checkout flow via WhatsApp' },
+          { id: 'Panel admin untuk manajemen stok, katalog, dan pesanan', en: 'Admin panel for inventory, catalog, and order management' },
+          { id: 'Pengalaman belanja responsif mobile-first', en: 'Responsive mobile-first shopping experience' },
+          { id: 'Garansi perbaikan bug 3 bulan setelah rilis', en: '3-month bug warranty after launch' },
+        ],
+      },
+      {
+        id: 'web-system-inventory',
+        code: 'WEB-08',
+        scopeBadge: { id: 'Sistem Bisnis · Inventory', en: 'Business System · Inventory' },
+        tierType: 'system',
+        name: {
+          id: 'Sistem Inventory & Gudang',
+          en: 'Inventory & Warehouse System',
+        },
+        tagline: {
+          id: 'Aplikasi web internal untuk manajemen produk, SKU, mutasi stok masuk/keluar, Purchase Order supplier, hingga stock opname real-time.',
+          en: 'Custom web app for product catalog, SKU stock tracking, stock-in/out mutations, supplier purchase orders, and real-time stock opname.',
+        },
+        bestFor: {
+          id: 'Retail, distributor, F&B, gudang bahan baku, dan bisnis berkembang yang ingin meninggalkan pencatatan stok manual di Excel.',
+          en: 'Retailers, distributors, F&B, raw-material warehouses, and growing teams replacing manual stock spreadsheets.',
+        },
+        timeline: { id: '3 – 4 Minggu', en: '3 – 4 Weeks' },
+        startingTier: { id: 'Kontrol Stok Real-Time', en: 'Real-Time Stock Control' },
+        image: '/assets/service/Dashboard.webp',
+        secondaryImage: '/assets/service/Dashboard.webp',
+        outcomeSummary: {
+          id: 'Pantau sisa stok, nilai inventori, peringatan barang menipis, serta histori keluar-masuk barang secara akurat tanpa biaya langganan per user.',
+          en: 'Monitor stock levels, inventory valuation, low-stock alerts, and full stock mutation history accurately with zero per-user SaaS fees.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Dashboard ringkasan SKU, nilai stok & notifikasi stok menipis', en: 'Overview dashboard with SKU summary, stock value & low-stock alerts' },
+          { id: 'Master data produk, kategori, varian & konversi satuan', en: 'Product, category, variant & unit master catalog' },
+          { id: 'Pencatatan stok masuk/keluar & kartu stok digital (ledger)', en: 'Stock-in, stock-out & digital stock ledger tracking' },
+          { id: 'Manajemen supplier, Purchase Order (PO) & stock opname', en: 'Supplier directory, Purchase Orders (PO) & stock opname' },
+          { id: 'Laporan stok harian/bulanan dengan ekspor Excel & PDF', en: 'Daily/monthly inventory reports with Excel & PDF export' },
+          { id: 'Hak akses per role (Gudang, Supervisor, Owner) & garansi bug 3 bulan', en: 'Role-based user access (Warehouse, Supervisor, Owner) & 3-month bug warranty' },
+        ],
+      },
+      {
+        id: 'web-system-hris',
+        code: 'WEB-09',
+        scopeBadge: { id: 'Sistem Bisnis · HRIS', en: 'Business System · HRIS' },
+        tierType: 'system',
+        name: {
+          id: 'Sistem HRIS & Manajemen Karyawan',
+          en: 'HRIS & Employee Management',
+        },
+        tagline: {
+          id: 'Aplikasi web HR untuk database karyawan, absensi online, jadwal shift, approval cuti/lembur, hingga payroll & slip gaji digital.',
+          en: 'Internal HR web app covering employee directory, online attendance, shift scheduling, leave/overtime approvals, and digital payslips.',
+        },
+        bestFor: {
+          id: 'Perusahaan dengan 15–200+ karyawan yang ingin merapikan absensi, pengajuan cuti, dan penggajian bulanan dalam satu sistem internal.',
+          en: 'Companies with 15–200+ staff streamlining attendance, leave approvals, and monthly payroll in one internal system.',
+        },
+        timeline: { id: '3 – 5 Minggu', en: '3 – 5 Weeks' },
+        startingTier: { id: 'Bebas Biaya per Karyawan', en: 'Zero Per-Employee Fees' },
+        image: '/assets/service/Custom_Website.png',
+        secondaryImage: '/assets/service/Custom_Website.png',
+        outcomeSummary: {
+          id: 'Tim HR tidak lagi rekap absensi dan hitung gaji manual tiap bulan—semua data karyawan, cuti, dan slip gaji PDF terpusat dan 100% milik perusahaan.',
+          en: 'Eliminate manual attendance recaps and spreadsheet payroll—centralize employee records, approvals, and PDF payslips with 100% ownership.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Dashboard HR: karyawan aktif, kehadiran harian & antrean approval', en: 'HR dashboard with active headcount, daily attendance & pending approvals' },
+          { id: 'Direktori karyawan, arsip kontrak & struktur departemen', en: 'Employee directory, contract records & department hierarchy' },
+          { id: 'Absensi online berbasis web/lokasi & pengaturan jadwal shift', en: 'Online attendance check-in/out & flexible shift schedules' },
+          { id: 'Pengajuan cuti, izin & lembur dengan alur approval atasan', en: 'Leave, permit & overtime requests with manager approval flow' },
+          { id: 'Perhitungan payroll bulanan & cetak slip gaji digital (PDF)', en: 'Monthly payroll calculation & downloadable PDF digital payslips' },
+          { id: 'Laporan HR (Excel/PDF), kontrol akses RBAC & garansi bug 3 bulan', en: 'Excel/PDF HR reports, role-based access & 3-month bug warranty' },
+        ],
+      },
+      {
+        id: 'web-system-finance',
+        code: 'WEB-10',
+        scopeBadge: { id: 'Sistem Bisnis · Finance', en: 'Business System · Finance' },
+        tierType: 'system',
+        name: {
+          id: 'Sistem Keuangan, Invoice & Arus Kas',
+          en: 'Finance, Invoicing & Cashflow',
+        },
+        tagline: {
+          id: 'Sistem keuangan web untuk pembuatan invoice otomatis, pencatatan piutang/utang, kontrol pengeluaran, dan laporan laba rugi.',
+          en: 'Web-based financial management system for automated invoicing, receivables/payables, expense tracking, and profit & loss reports.',
+        },
+        bestFor: {
+          id: 'Agensi, kontraktor, perusahaan jasa, dan distributor yang butuh kontrol kas masuk/keluar serta penagihan klien yang rapi.',
+          en: 'Agencies, contractors, service firms, and distributors needing clear cashflow visibility and structured client billing.',
+        },
+        timeline: { id: '3 – 5 Minggu', en: '3 – 5 Weeks' },
+        startingTier: { id: 'Arus Kas & Penagihan Rapi', en: 'Clean Cashflow & Billing' },
+        image: '/assets/service/Dashboard.webp',
+        secondaryImage: '/assets/service/Dashboard.webp',
+        outcomeSummary: {
+          id: 'Pantau pemasukan, pengeluaran, invoice jatuh tempo, hingga laporan Laba Rugi secara real-time untuk keputusan bisnis yang lebih cepat.',
+          en: 'Track revenue, operational expenses, overdue invoices, and Profit & Loss statements in real time for faster business decisions.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Dashboard keuangan: pemasukan, pengeluaran, kas bersih & jatuh tempo', en: 'Finance dashboard with income, expenses, net cashflow & overdue invoices' },
+          { id: 'Pembuatan invoice PDF otomatis & pelacakan status pembayaran', en: 'Automated PDF invoicing with Unpaid/Partial/Paid status tracking' },
+          { id: 'Buku piutang klien (AR) & daftar tagihan vendor (AP)', en: 'Client receivables & vendor payables ledger' },
+          { id: 'Pencatatan kas masuk/keluar & reimbursement staf + upload struk', en: 'Income, operational expense & staff reimbursement tracker with receipt uploads' },
+          { id: 'Laporan Arus Kas & Laba Rugi per periode (ekspor Excel & PDF)', en: 'Cashflow and Profit & Loss reports per period (Excel & PDF export)' },
+          { id: 'Multi-akun kas/bank, audit trail & garansi bug 3 bulan', en: 'Multi-account cash/bank tracking, audit trail & 3-month bug warranty' },
+        ],
+      },
+      {
+        id: 'web-system-erp',
+        code: 'WEB-11',
+        scopeBadge: { id: 'Sistem Bisnis · Mini-ERP', en: 'Business System · Mini-ERP' },
+        tierType: 'system',
+        name: {
+          id: 'Integrated Mini-ERP Suite',
+          en: 'Integrated Mini-ERP Suite',
+        },
+        tagline: {
+          id: 'Platform bisnis terpadu yang menyatukan Inventory, Sales & Invoice, Keuangan, serta Core HR dalam satu sistem tanpa biaya sewa per user.',
+          en: 'All-in-one internal business platform connecting Inventory, Sales & Invoicing, Finance, and Core HR under one roof with zero per-user fees.',
+        },
+        bestFor: {
+          id: 'Perusahaan berkembang & multi-divisi yang ingin menyatukan operasional gudang, penjualan, keuangan, dan tim dalam satu dashboard.',
+          en: 'Growing multi-department companies unifying warehouse, sales, finance, and team operations in one custom dashboard.',
+        },
+        timeline: { id: '6 – 10 Minggu', en: '6 – 10 Weeks' },
+        startingTier: { id: 'Satu Sistem Lintas Divisi', en: 'Unified Cross-Division Suite' },
+        image: '/assets/service/Custom_Website.png',
+        secondaryImage: '/assets/service/Custom_Website.png',
+        outcomeSummary: {
+          id: 'Setiap divisi bekerja dari sumber data yang sama—penjualan otomatis memotong stok dan mencatat arus kas, dengan kontrol penuh di tangan manajemen.',
+          en: 'Every department runs on one source of truth—sales automatically update inventory and cashflow with full management oversight.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Executive dashboard lintas divisi (Sales, Stok, Cashflow & Tim)', en: 'Executive dashboard unifying Sales, Inventory, Cashflow & Team KPIs' },
+          { id: 'Modul Inventory & Purchasing tersinkronisasi otomatis ke transaksi', en: 'Integrated Inventory & Purchasing module synced with transactions' },
+          { id: 'Modul Sales Order, Penawaran, Surat Jalan & Invoice otomatis', en: 'Sales Orders, Quotations, Delivery Notes & automated Invoicing' },
+          { id: 'Modul Keuangan & Arus Kas terhubung langsung ke Invoice & PO', en: 'Connected Finance & Cashflow ledger linked directly to invoices & POs' },
+          { id: 'Modul Core HR (direktori karyawan, absensi, cuti & payroll dasar)', en: 'Core HR module (employee directory, attendance, leave & basic payroll)' },
+          { id: 'Approval berjenjang multi-role (RBAC), audit trail & garansi bug 3 bulan', en: 'Multi-role RBAC approvals, full audit trail & 3-month bug warranty' },
         ],
       },
     ],
@@ -591,369 +1065,201 @@ export const SERVICE_PILLARS = {
     ],
     solutions: [
       {
-        id: 'mobile-booking',
+        id: 'mobile-catalog-whatsapp',
         code: 'MOB-01',
-        scopeBadge: { id: 'Android & iOS · Reservasi', en: 'Android & iOS · Booking' },
+        scopeBadge: { id: 'Android & iOS · Katalog', en: 'Android & iOS · Catalog' },
         tierType: 'customer',
         name: {
-          id: 'Aplikasi Pemesanan & Reservasi (Android & iOS)',
-          en: 'Booking & Reservation App (Android & iOS)',
+          id: 'Aplikasi Katalog & Order (Alur WhatsApp)',
+          en: 'Catalog & Order App (WhatsApp Flow)',
         },
         tagline: {
-          id: 'Mudahkan pelanggan memilih layanan, menentukan jadwal, dan menyelesaikan pembayaran reservasi langsung dari HP tanpa antre chat admin.',
-          en: 'Let customers pick services, book time slots, and confirm payments straight from their phones without waiting on manual chats.',
+          id: 'Aplikasi mobile untuk UMKM, bakery, atau brand retail agar pelanggan bisa melihat katalog, mengisi keranjang, dan mengirim order terstruktur ke WhatsApp.',
+          en: 'Mobile app for UMKM, bakeries, or retail brands to browse catalogs, manage carts, and send structured orders to WhatsApp.',
         },
         bestFor: {
-          id: 'Klinik kesehatan & kecantikan, barbershop/salon, studio olahraga, rental, bengkel, dan jasa layanan panggilan (home service).',
-          en: 'Health & beauty clinics, salons, fitness studios, rentals, workshops, and home-service providers.',
+          id: 'UMKM, bakery, F&B, dan brand retail yang ingin punya aplikasi sendiri dengan alur order cepat langsung ke WhatsApp.',
+          en: 'SMBs, bakeries, F&B, and retail brands launching a branded mobile catalog wired straight to WhatsApp.',
         },
-        timeline: { id: '6 – 9 Minggu', en: '6 – 9 Weeks' },
-        startingTier: { id: 'Android & iPhone Siap Rilis', en: 'Android & iOS Store Ready' },
-        image: unsplash('1512941937669-90a1b58e7e9c', 1200),
+        timeline: { id: '4 – 6 Minggu', en: '4 – 6 Weeks' },
+        startingTier: { id: 'Cepat Rilis · Android & iOS', en: 'Fast Launch · Android & iOS' },
+        image: unsplash('1555774698-0b77e0d5fac6', 1200),
         secondaryImage: unsplash('1556742049-0cfed4f6a45d', 800),
         outcomeSummary: {
-          id: 'Pelanggan melihat slot jadwal yang tersedia secara real-time, memesan cabang atau terapis favorit, membayar via QRIS/VA, dan menerima pengingat otomatis sebelum jadwal.',
-          en: 'Customers see real-time slot availability, pick branches or specialists, pay via QRIS/VA, and receive automatic reminders.',
+          id: 'Pelanggan menjelajah katalog produk, memilih varian, dan mengirim ringkasan keranjang terstruktur langsung ke WhatsApp admin Anda tanpa ribet.',
+          en: 'Shoppers browse categories and variants, build their cart, and send structured order summaries directly to your sales WhatsApp.',
         },
-        highlights: [
-          {
-            title: { id: 'Kalender Slot Real-Time Anti Bentrok', en: 'Conflict-Free Real-Time Slot Booking' },
-            desc: {
-              id: 'Jadwal yang sudah dipesan otomatis terkunci sehingga tidak ada lagi double booking antar pelanggan.',
-              en: 'Booked time slots lock automatically so your front desk never deals with double bookings again.',
-            },
-          },
-          {
-            title: { id: 'Pengingat Otomatis Sebelum Jadwal', en: 'Automated Appointment Reminders' },
-            desc: {
-              id: 'Push notification otomatis mengingatkan pelanggan 1 hari dan 1 jam sebelum jadwal untuk menekan angka batal hadir.',
-              en: 'Automatic push alerts remind customers ahead of appointments to cut down no-shows.',
-            },
-          },
-          {
-            title: { id: 'Pembayaran DP / Lunas via QRIS & VA', en: 'Instant Deposit & Full Payments' },
-            desc: {
-              id: 'Terhubung dengan payment gateway lokal agar pembayaran diverifikasi otomatis tanpa kirim bukti transfer manual.',
-              en: 'Connected to local payment gateways for automatic verification without manual receipt checks.',
-            },
-          },
-          {
-            title: { id: 'Riwayat Kunjungan & Rating Layanan', en: 'Booking History & Service Ratings' },
-            desc: {
-              id: 'Pelanggan mudah mengulang pesanan sebelumnya dan memberikan ulasan bintang untuk menjaga kualitas tim Anda.',
-              en: 'Users rebook past visits in one tap and leave star reviews to keep service quality high.',
-            },
-          },
-        ],
+        highlights: [],
         deliverables: [
-          { id: 'Aplikasi Android & iOS siap tayang di Play Store & App Store', en: 'Android & iOS apps ready for Play Store & App Store' },
-          { id: 'Dashboard admin web untuk atur jadwal, cabang & staf', en: 'Web admin dashboard to manage slots, branches & staff' },
-          { id: 'Pendampingan rilis toko aplikasi & garansi 30 hari', en: 'Store publishing support & 30-day bug-fix warranty' },
+          { id: 'Build Android & iOS (Flutter / React Native)', en: 'Android & iOS build (Flutter/React Native)' },
+          { id: 'Katalog produk, kategori, varian, dan keranjang belanja', en: 'Product catalog, categories, variants, and cart' },
+          { id: 'Checkout langsung ke WhatsApp & panel admin dasar', en: 'Direct WhatsApp checkout payload & basic admin panel' },
+          { id: 'Setup push notification & garansi bug 3 bulan', en: 'Push notification setup & 3-month bug warranty' },
         ],
       },
       {
-        id: 'mobile-commerce',
+        id: 'mobile-loyalty-member',
         code: 'MOB-02',
-        scopeBadge: { id: 'Android & iOS · E-Commerce', en: 'Android & iOS · Commerce' },
+        scopeBadge: { id: 'Android & iOS · Loyalty', en: 'Android & iOS · Loyalty' },
         tierType: 'customer',
         name: {
-          id: 'Aplikasi Toko Online & Katalog Produk',
-          en: 'Mobile Store & Product Catalog App',
+          id: 'Aplikasi Loyalty & Member Digital',
+          en: 'Loyalty & Digital Member App',
         },
         tagline: {
-          id: 'Toko online bermerk bisnis Anda sendiri di HP pelanggan—lengkap dengan keranjang belanja, promo flash sale, cek ongkir, dan pelacakan paket.',
-          en: 'Your own branded mobile storefront on customer phones—complete with cart, flash promos, shipping rates, and order tracking.',
+          id: 'Aplikasi retensi pelanggan untuk jaringan F&B, klinik, atau gerai retail dengan kartu member QR, poin, voucher, dan feed promo.',
+          en: 'Customer retention app for F&B chains, clinics, or retail outlets with QR member cards, points, vouchers, and promo feeds.',
         },
         bestFor: {
-          id: 'Brand fashion, F&B, skincare, grosir/reseller, dan distributor yang ingin membangun jalur penjualan langsung tanpa potongan komisi marketplace.',
-          en: 'Fashion, F&B, skincare, wholesale/reseller brands, and distributors growing direct sales without marketplace fees.',
+          id: 'Kafe, restoran, klinik kecantikan, dan jaringan ritel yang ingin meningkatkan repeat order lewat poin member & voucher.',
+          en: 'Cafes, restaurants, clinics, and retail chains boosting repeat visits with QR points and vouchers.',
         },
-        timeline: { id: '6 – 10 Minggu', en: '6 – 10 Weeks' },
-        startingTier: { id: 'Jualan Langsung Tanpa Potongan', en: 'Zero Marketplace Commission' },
-        image: unsplash('1556742049-0cfed4f6a45d', 1200),
-        secondaryImage: unsplash('1556740758-90de374c12ad', 800),
-        outcomeSummary: {
-          id: 'Pelanggan menjelajah katalog produk, klaim voucher diskon, checkout cepat via QRIS/e-wallet, dan melacak resi pengiriman langsung di satu aplikasi.',
-          en: 'Shoppers browse your catalog, apply promo vouchers, check out via QRIS/e-wallet, and track deliveries in one app.',
-        },
-        highlights: [
-          {
-            title: { id: 'Katalog Cepat dengan Filter & Varian Produk', en: 'Fast Catalog with Filters & Variants' },
-            desc: {
-              id: 'Tampilkan foto produk tajam, pilihan ukuran/warna, harga grosir/reseller, dan status stok real-time.',
-              en: 'Showcase sharp product photography, size/color variants, tier pricing, and live inventory counts.',
-            },
-          },
-          {
-            title: { id: 'Checkout Instan & Hitung Ongkir Otomatis', en: 'One-Tap Checkout & Auto Shipping Rates' },
-            desc: {
-              id: 'Terintegrasi dengan kurir pengiriman dan metode pembayaran QRIS, Virtual Account, serta e-wallet.',
-              en: 'Integrated with domestic couriers plus QRIS, bank virtual accounts, and e-wallet checkout.',
-            },
-          },
-          {
-            title: { id: 'Push Notification Promo & Keranjang Tertinggal', en: 'Promo Blasts & Cart Reminders' },
-            desc: {
-              id: 'Kirim notifikasi peluncuran produk baru atau pengingat keranjang belanja langsung ke HP pelanggan.',
-              en: 'Notify customers about new drops, flash deals, or abandoned carts right on their phones.',
-            },
-          },
-          {
-            title: { id: 'Sinkronisasi Stok & Order ke Admin Web', en: 'Synced Inventory & Order Dashboard' },
-            desc: {
-              id: 'Kelola produk, cetak label kirim, dan pantau omzet harian secara rapi dari panel admin web.',
-              en: 'Manage SKUs, shipping labels, and daily sales reports cleanly from your web admin panel.',
-            },
-          },
-        ],
-        deliverables: [
-          { id: 'Aplikasi belanja Android & iOS sesuai identitas brand Anda', en: 'Branded Android & iOS shopping app' },
-          { id: 'Dashboard admin produk, pesanan, voucher & laporan penjualan', en: 'Admin panel for SKUs, orders, vouchers & sales reports' },
-          { id: 'Integrasi pembayaran & kurir + garansi perbaikan 30 hari', en: 'Payment & courier integration + 30-day warranty' },
-        ],
-      },
-      {
-        id: 'mobile-loyalty',
-        code: 'MOB-03',
-        scopeBadge: { id: 'Android & iOS · Retensi', en: 'Android & iOS · Retention' },
-        tierType: 'customer',
-        name: {
-          id: 'Aplikasi Membership & Poin Loyalitas',
-          en: 'Membership & Loyalty Rewards App',
-        },
-        tagline: {
-          id: 'Ubah pembeli sekali datang menjadi pelanggan setia lewat kartu member digital QR, kumpul poin otomatis, tier VIP, dan penukaran voucher.',
-          en: 'Turn one-time visitors into loyal repeat buyers with digital QR membership cards, automatic points, VIP tiers, and voucher rewards.',
-        },
-        bestFor: {
-          id: 'Kafe & restoran, jaringan ritel, klinik kecantikan, pusat kebugaran, dan brand multi-cabang yang fokus meningkatkan repeat order.',
-          en: 'Cafes & restaurants, retail chains, beauty clinics, gyms, and multi-branch brands focused on repeat business.',
-        },
-        timeline: { id: '5 – 8 Minggu', en: '5 – 8 Weeks' },
-        startingTier: { id: 'Tingkatkan Repeat Order', en: 'Boost Repeat Purchases' },
+        timeline: { id: '6 – 8 Minggu', en: '6 – 8 Weeks' },
+        startingTier: { id: 'Tingkatkan Repeat Order', en: 'Boost Repeat Visits' },
         image: unsplash('1556740758-90de374c12ad', 1200),
         secondaryImage: unsplash('1512941937669-90a1b58e7e9c', 800),
         outcomeSummary: {
-          id: 'Pelanggan cukup menunjukkan QR Member di kasir untuk mengumpulkan poin, naik level Silver/Gold/VIP, dan menukar voucher diskon kapan saja.',
-          en: 'Members scan their QR code at checkout to earn points, unlock VIP tiers, and redeem rewards anytime.',
+          id: 'Pelanggan cukup menunjukkan QR Member di kasir untuk mengumpulkan poin, menukar voucher, dan melihat promo terbaru langsung dari aplikasi brand Anda.',
+          en: 'Members scan their QR code at checkout to collect points, redeem vouchers, and browse live brand promos.',
         },
-        highlights: [
-          {
-            title: { id: 'Kartu Member Digital & Scan QR di Kasir', en: 'Digital QR Membership Card' },
-            desc: {
-              id: 'Tidak perlu cetak kartu fisik lagi—kasir cukup scan QR dari HP pelanggan untuk mencatat poin transaksi.',
-              en: 'Eliminate plastic cards—cashiers simply scan the customer’s phone QR to award points instantly.',
-            },
-          },
-          {
-            title: { id: 'Level Membership & Hadiah Ulang Tahun', en: 'Tiered Perks & Birthday Rewards' },
-            desc: {
-              id: 'Atur level Bronze/Silver/Gold serta voucher otomatis saat ulang tahun pelanggan untuk menjaga kedekatan brand.',
-              en: 'Configure Bronze/Silver/Gold tiers and automated birthday vouchers to delight loyal members.',
-            },
-          },
-          {
-            title: { id: 'Katalog Tukar Poin & Kode Referral', en: 'Rewards Catalog & Referral Codes' },
-            desc: {
-              id: 'Dorong pelanggan mengajak teman lewat kode referral berhadiah poin atau potongan harga otomatis.',
-              en: 'Grow organically with built-in referral codes that reward both existing members and their friends.',
-            },
-          },
-          {
-            title: { id: 'Database Pelanggan & Analitik Retensi', en: 'Customer Database & Retention Insights' },
-            desc: {
-              id: 'Kenali pelanggan paling aktif, cabang terlaris, dan efektivitas setiap promo dari dashboard admin.',
-              en: 'Identify top spenders, busiest branches, and promo redemption rates in one admin view.',
-            },
-          },
-        ],
+        highlights: [],
         deliverables: [
-          { id: 'Aplikasi membership Android & iOS + fitur scan kasir', en: 'Android & iOS loyalty app + cashier QR scanning' },
-          { id: 'Dashboard manajemen poin, voucher, tier & data member', en: 'Admin panel for points, vouchers, tiers & member CRM' },
-          { id: 'Pelatihan tim kasir/admin & garansi 30 hari', en: 'Staff training & 30-day post-launch support' },
+          { id: 'Login OTP/email, kartu member QR/barcode & buku poin', en: 'Auth (OTP/email), digital member QR/barcode, and points ledger' },
+          { id: 'Penukaran voucher & CMS banner promo', en: 'Voucher redemption & promo banner CMS' },
+          { id: 'Dashboard admin untuk manajemen member & kampanye', en: 'Admin dashboard for member & campaign management' },
+          { id: 'Pendampingan rilis store & garansi bug 3 bulan', en: 'Store submission support & 3-month bug warranty' },
         ],
       },
       {
-        id: 'mobile-field',
+        id: 'mobile-booking-appointment',
+        code: 'MOB-03',
+        scopeBadge: { id: 'Android & iOS · Booking', en: 'Android & iOS · Booking' },
+        tierType: 'customer',
+        name: {
+          id: 'Aplikasi Booking & Antrean',
+          en: 'Booking & Queue App',
+        },
+        tagline: {
+          id: 'Aplikasi reservasi jadwal dan slot untuk klinik, salon, bengkel, atau lapangan olahraga lengkap dengan pengingat otomatis dan pembayaran DP.',
+          en: 'Appointment and slot-booking app for clinics, salons, workshops, or sports courts with automated reminders and DP payments.',
+        },
+        bestFor: {
+          id: 'Klinik kesehatan & kecantikan, salon/barbershop, bengkel, dan venue olahraga yang butuh reservasi slot real-time.',
+          en: 'Clinics, salons, workshops, and sports venues managing real-time slots and deposit payments.',
+        },
+        timeline: { id: '6 – 10 Minggu', en: '6 – 10 Weeks' },
+        startingTier: { id: 'Reservasi & Pembayaran Otomatis', en: 'Automated Slots & Payments' },
+        image: unsplash('1512941937669-90a1b58e7e9c', 1200),
+        secondaryImage: unsplash('1556742049-0cfed4f6a45d', 800),
+        outcomeSummary: {
+          id: 'Pelanggan melihat ketersediaan jadwal staf atau lapangan secara real-time, bayar DP via QRIS/VA/e-Wallet, dan mendapat pengingat otomatis sebelum jadwal.',
+          en: 'Customers inspect live staff or court slots, pay deposits via QRIS/VA/e-Wallet, and get automatic reminders.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Katalog layanan, slot ketersediaan staf/lapangan & alur booking', en: 'Service catalog, staff/court availability slots, and booking flow' },
+          { id: 'Integrasi payment gateway (QRIS, VA, e-Wallet)', en: 'Payment gateway integration (QRIS, VA, e-Wallet)' },
+          { id: 'Pengingat jadwal otomatis & panel jadwal staf/admin', en: 'Automated booking reminders & staff/admin schedule panel' },
+          { id: 'Garansi perbaikan bug 3 bulan setelah rilis', en: '3-month bug warranty after launch' },
+        ],
+      },
+      {
+        id: 'mobile-commerce-checkout',
         code: 'MOB-04',
+        scopeBadge: { id: 'Android & iOS · Commerce', en: 'Android & iOS · Commerce' },
+        tierType: 'customer',
+        name: {
+          id: 'Aplikasi Mobile Commerce Lengkap',
+          en: 'Full Mobile Commerce App',
+        },
+        tagline: {
+          id: 'Toko online mobile end-to-end dengan checkout otomatis, hitung ongkir, pelacakan pesanan di aplikasi, dan dashboard admin stok.',
+          en: 'End-to-end mobile storefront with automated checkout, shipping calculation, order tracking, and inventory admin.',
+        },
+        bestFor: {
+          id: 'Brand fashion, skincare, F&B, dan distributor yang ingin membangun kanal belanja mobile penuh tanpa komisi marketplace.',
+          en: 'Fashion, skincare, F&B, and retail brands growing direct mobile commerce without marketplace fees.',
+        },
+        timeline: { id: '8 – 12 Minggu', en: '8 – 12 Weeks' },
+        startingTier: { id: 'Checkout & Ongkir Otomatis', en: 'Automated Checkout & Shipping' },
+        image: unsplash('1556742049-0cfed4f6a45d', 1200),
+        secondaryImage: unsplash('1556740758-90de374c12ad', 800),
+        outcomeSummary: {
+          id: 'Pengalaman belanja native dari pencarian produk, wishlist, pembayaran otomatis, hingga lacak resi pengiriman dalam satu aplikasi milik brand Anda.',
+          en: 'Complete native shopping from search and wishlist to automated payments, shipping rates, and live order tracking.',
+        },
+        highlights: [],
+        deliverables: [
+          { id: 'Pencarian, filter, wishlist, keranjang & callback pembayaran otomatis', en: 'Search, filters, wishlist, cart, and automated payment callbacks' },
+          { id: 'Integrasi ongkir/cek resi & status pesanan di dalam aplikasi', en: 'Shipping rate/resi integration & in-app order status' },
+          { id: 'Dashboard manajemen stok, promo, dan pesanan', en: 'Inventory, promo, and order management dashboard' },
+          { id: 'Garansi perbaikan bug 3 bulan setelah rilis', en: '3-month bug warranty after launch' },
+        ],
+      },
+      {
+        id: 'mobile-field-ops-hris',
+        code: 'MOB-05',
         scopeBadge: { id: 'Android & iOS · Operasional', en: 'Android & iOS · Field Ops' },
         tierType: 'internal',
         name: {
-          id: 'Aplikasi Operasional Tim Lapangan & Absensi',
-          en: 'Field Team Operations & Attendance App',
+          id: 'Aplikasi Operasional Lapangan & Absensi',
+          en: 'Field Operations & Attendance App',
         },
         tagline: {
-          id: 'Pantau kehadiran, rute kunjungan, checklist tugas, dan foto bukti kerja teknisi, kurir, atau sales lapangan secara real-time dengan validasi GPS.',
-          en: 'Track attendance, visit routes, task checklists, and photo proof from technicians, couriers, or field sales in real time with GPS verification.',
+          id: 'Aplikasi internal untuk kunjungan sales, inspeksi, atau teknisi lapangan dengan absensi GPS, foto bukti kerja, dan sinkronisasi offline.',
+          en: 'Internal workforce app for sales visits, inspections, or field technicians with GPS check-in, photo proof, and offline sync.',
         },
         bestFor: {
-          id: 'Perusahaan logistik, distributor, kontraktor proyek, tim sales lapangan, teknisi perawatan, dan perusahaan dengan banyak cabang.',
-          en: 'Logistics firms, distributors, project contractors, field sales, maintenance technicians, and multi-site teams.',
+          id: 'Perusahaan logistik, distributor, kontraktor, tim sales lapangan, dan teknisi servis dengan mobilitas tinggi.',
+          en: 'Logistics, distributors, contractors, field sales, and service technicians operating on-site.',
         },
-        timeline: { id: '6 – 9 Minggu', en: '6 – 9 Weeks' },
-        startingTier: { id: 'Kontrol Lapangan Akurat', en: 'Accurate Field Visibility' },
+        timeline: { id: '8 – 14 Minggu', en: '8 – 14 Weeks' },
+        startingTier: { id: 'GPS & Offline-First', en: 'GPS & Offline-First' },
         image: unsplash('1586528116311-ad8dd3c8310d', 1200),
         secondaryImage: unsplash('1531482615713-2afd69097998', 800),
         outcomeSummary: {
-          id: 'Staf lapangan melakukan check-in GPS, mengambil foto bukti kerja berstempel waktu, serta mengirim laporan harian langsung ke dashboard kantor pusat—bahkan saat sinyal lemah.',
-          en: 'Field staff clock in via GPS, snap timestamped proof photos, and submit daily reports to HQ—even when signal is spotty.',
+          id: 'Staf lapangan melakukan check-in GPS, mengunggah foto bukti pekerjaan, dan tetap bisa mencatat laporan meski sinyal lemah lalu tersinkronisasi otomatis.',
+          en: 'Field staff clock in with GPS, upload photo evidence, and queue reports offline for automatic sync when online.',
         },
-        highlights: [
-          {
-            title: { id: 'Absensi Selfie + Validasi Titik GPS', en: 'Selfie Check-In + GPS Geofencing' },
-            desc: {
-              id: 'Pastikan kehadiran dan kunjungan pelanggan tercatat akurat lengkap dengan koordinat lokasi dan jam masuk.',
-              en: 'Verify staff attendance and client visits accurately with location coordinates and server timestamps.',
-            },
-          },
-          {
-            title: { id: 'Daftar Tugas Harian & Foto Bukti Kerja', en: 'Daily Task Lists & Photo Proof' },
-            desc: {
-              id: 'Staf menerima penugasan harian di HP dan mengunggah foto sebelum-sesudah atau tanda tangan digital penerima.',
-              en: 'Assign daily jobs directly to phones and collect before/after photos or digital customer signatures.',
-            },
-          },
-          {
-            title: { id: 'Tetap Berjalan Saat Sinyal Lemah (Offline-First)', en: 'Works Through Weak Signal (Offline-First)' },
-            desc: {
-              id: 'Data kunjungan dan foto tersimpan aman di perangkat lalu tersinkronisasi otomatis begitu sinyal kembali stabil.',
-              en: 'Logs and photos save locally on the device and sync automatically once connectivity returns.',
-            },
-          },
-          {
-            title: { id: 'Rekap Kinerja & Ekspor Laporan Kantor', en: 'Automated Attendance & Job Reports' },
-            desc: {
-              id: 'Supervisor dapat memantau progres tim secara langsung dan mengekspor rekap absensi atau tugas dalam satu klik.',
-              en: 'Supervisors monitor live team progress and export attendance or job sheets in one click.',
-            },
-          },
-        ],
+        highlights: [],
         deliverables: [
-          { id: 'Aplikasi tim lapangan Android & iOS (offline-ready)', en: 'Offline-ready Android & iOS field staff app' },
-          { id: 'Dashboard monitoring GPS, penugasan & rekap laporan', en: 'Web console for GPS monitoring, dispatch & reports' },
-          { id: 'Pelatihan supervisor & garansi teknis 30 hari', en: 'Supervisor training & 30-day technical warranty' },
+          { id: 'Absensi GPS, unggah foto bukti kerja & antrean offline-first', en: 'GPS attendance, photo evidence upload, and offline-first queue' },
+          { id: 'Hak akses per role (staf, supervisor, admin) & alur approval', en: 'Role-based access (staff, supervisor, admin) & approval flow' },
+          { id: 'Ekspor laporan (CSV/PDF) & catatan audit (audit logs)', en: 'Exportable reports (CSV/PDF) & audit logs' },
+          { id: 'Garansi perbaikan bug 3 bulan setelah rilis', en: '3-month bug warranty after launch' },
         ],
       },
       {
-        id: 'mobile-executive',
-        code: 'MOB-05',
-        scopeBadge: { id: 'Android & iOS · Manajemen', en: 'Android & iOS · Executive' },
+        id: 'mobile-marketplace-tracking',
+        code: 'MOB-06',
+        scopeBadge: { id: 'Android & iOS · Enterprise', en: 'Android & iOS · Enterprise' },
         tierType: 'internal',
         name: {
-          id: 'Aplikasi Pantauan Bisnis & Laporan Pemilik',
-          en: 'Business Monitoring & Owner Report App',
+          id: 'Marketplace Multi-Role & Live Tracking',
+          en: 'Multi-Role Marketplace & Tracking Suite',
         },
         tagline: {
-          id: 'Pantau omzet harian, arus kas, stok kritis, performa cabang, dan lakukan persetujuan transaksi penting langsung dari HP Anda kapan saja.',
-          en: 'Monitor daily revenue, cash flow, low-stock alerts, branch performance, and approve key transactions from your phone anytime.',
+          id: 'Ekosistem aplikasi multi-role skalabel (pelanggan, mitra/driver, admin) dengan pelacakan order/lokasi real-time dan sistem payout.',
+          en: 'Scalable multi-role app ecosystem (customer, partner/driver, admin) with real-time order/location tracking and payouts.',
         },
         bestFor: {
-          id: 'Pemilik bisnis, direktur, dan manajer operasional yang sering beraktivitas di luar kantor namun butuh angka bisnis real-time.',
-          en: 'Business owners, directors, and operations managers who travel frequently yet need real-time business numbers.',
+          id: 'Platform on-demand, marketplace multi-vendor, logistik kurir, dan perusahaan skala menengah–enterprise.',
+          en: 'On-demand platforms, multi-vendor marketplaces, delivery fleets, and scaling enterprises.',
         },
-        timeline: { id: '5 – 8 Minggu', en: '5 – 8 Weeks' },
-        startingTier: { id: 'Keputusan Cepat dari Genggaman', en: 'Decisions at Your Fingertips' },
+        timeline: { id: '16 – 24 Minggu', en: '16 – 24 Weeks' },
+        startingTier: { id: 'Ekosistem Multi-Role', en: 'Multi-Role Ecosystem' },
         image: unsplash('1551288049-bebda4e38f71', 1200),
         secondaryImage: unsplash('1460925895917-afdab827c52f', 800),
         outcomeSummary: {
-          id: 'Tanpa menunggu rekap Excel sore hari, Anda langsung melihat grafik penjualan per cabang, saldo kas, serta menyetujui pengajuan pembelian dalam 1 ketukan.',
-          en: 'Skip waiting for end-of-day spreadsheets—view live branch sales charts, cash balances, and approve requests in one tap.',
+          id: 'Menghubungkan pelanggan, mitra/driver, dan tim admin dalam satu ekosistem real-time lengkap dengan peta live tracking, notifikasi, dan logika escrow/payout.',
+          en: 'Unify customers, partners/drivers, and admins with live map tracking, real-time notifications, and escrow/payout workflows.',
         },
-        highlights: [
-          {
-            title: { id: 'Ringkasan Omzet, Laba & Performa Cabang', en: 'Live Revenue, Profit & Branch KPIs' },
-            desc: {
-              id: 'Visualisasi grafik bersih yang membandingkan performa hari ini, minggu ini, dan bulan lalu dalam satu layar.',
-              en: 'Clean visual charts comparing today, this week, and last month across branches on a single screen.',
-            },
-          },
-          {
-            title: { id: 'Persetujuan Pengajuan 1 Ketukan (Approval)', en: 'One-Tap Request Approvals' },
-            desc: {
-              id: 'Terima notifikasi saat ada pengajuan biaya, diskon besar, atau PO baru, lalu setujui atau tolak langsung dari HP.',
-              en: 'Get instant alerts for expense requests, large discounts, or purchase orders and approve or reject on the go.',
-            },
-          },
-          {
-            title: { id: 'Peringatan Dini Stok & Target Harian', en: 'Smart Low-Stock & Target Alerts' },
-            desc: {
-              id: 'Sistem otomatis memberi peringatan jika stok produk menipis atau ada anomali transaksi di cabang.',
-              en: 'Automatic alerts warn you when key inventory runs low or unusual transactions occur at any branch.',
-            },
-          },
-          {
-            title: { id: 'Keamanan Akses Khusus Manajemen', en: 'Executive-Grade Biometric Security' },
-            desc: {
-              id: 'Dilengkapi login biometrik (Face ID / Sidik Jari) dan hak akses berbasis peran untuk menjaga kerahasiaan data finansial.',
-              en: 'Protected with Face ID / fingerprint login and role-based permissions to safeguard sensitive financial data.',
-            },
-          },
-        ],
+        highlights: [],
         deliverables: [
-          { id: 'Aplikasi eksekutif Android & iOS terhubung ke sistem Anda', en: 'Executive Android & iOS app connected to your data' },
-          { id: 'Fitur notifikasi approval & ringkasan laporan otomatis', en: 'Approval alerts & automated executive KPI summaries' },
-          { id: 'Pengaturan keamanan akun manajemen & garansi 30 hari', en: 'Management security setup & 30-day support' },
-        ],
-      },
-      {
-        id: 'mobile-support',
-        code: 'MOB-06',
-        scopeBadge: { id: 'Android & iOS · Layanan Klien', en: 'Android & iOS · Support' },
-        tierType: 'customer',
-        name: {
-          id: 'Aplikasi Layanan Pelanggan & Notifikasi Real-Time',
-          en: 'Customer Service & Real-Time Notification App',
-        },
-        tagline: {
-          id: 'Tingkatkan kepuasan pelanggan lewat tiket bantuan, live chat terstruktur, riwayat garansi/tagihan, dan notifikasi status pengerjaan secara real-time.',
-          en: 'Elevate customer satisfaction with structured support tickets, live chat, billing/warranty history, and real-time service status updates.',
-        },
-        bestFor: {
-          id: 'Penyedia layanan berlangganan (ISP, properti/apartemen, SaaS, bengkel resmi, dan perusahaan jasa B2B) yang menangani banyak tiket klien.',
-          en: 'Subscription businesses, property management, service centers, and B2B service firms handling ongoing client support.',
-        },
-        timeline: { id: '5 – 8 Minggu', en: '5 – 8 Weeks' },
-        startingTier: { id: 'Respons Cepat & Terukur', en: 'Fast, Trackable Support' },
-        image: unsplash('1522071820081-009f0129c71c', 1200),
-        secondaryImage: unsplash('1531482615713-2afd69097998', 800),
-        outcomeSummary: {
-          id: 'Pelanggan melaporkan kendala lengkap dengan foto, memantau progres penanganan secara transparan, dan menerima pemberitahuan instan begitu tiket selesai.',
-          en: 'Clients submit issues with photos, watch resolution progress transparently, and get notified the instant their ticket is resolved.',
-        },
-        highlights: [
-          {
-            title: { id: 'Tiket Bantuan & Lampiran Foto Langsung', en: 'Support Tickets with Instant Photo Upload' },
-            desc: {
-              id: 'Setiap permintaan bantuan tercatat rapi dengan nomor tiket sehingga tidak ada keluhan pelanggan yang terlewat.',
-              en: 'Every inquiry gets a tracked ticket number with photo attachments so no client issue slips through.',
-            },
-          },
-          {
-            title: { id: 'Live Chat & Pemberitahuan Status Instan', en: 'Live Chat & Real-Time Status Updates' },
-            desc: {
-              id: 'Pelanggan langsung mendapat push notification setiap kali admin membalas pesan atau memperbarui status pengerjaan.',
-              en: 'Push notifications alert clients immediately whenever support replies or updates resolution progress.',
-            },
-          },
-          {
-            title: { id: 'Pusat Informasi, Tagihan & Riwayat Layanan', en: 'Self-Service FAQ, Billing & History' },
-            desc: {
-              id: 'Sediakan panduan mandiri, riwayat invoice/pembayaran, dan status garansi agar beban tim CS lebih ringan.',
-              en: 'Give clients self-service guides, invoice history, and warranty records to reduce repetitive CS load.',
-            },
-          },
-          {
-            title: { id: 'Dashboard SLA & Penilaian Kepuasan Klien', en: 'SLA Tracking & CSAT Ratings' },
-            desc: {
-              id: 'Ukur kecepatan respon tim CS dan skor kepuasan pelanggan setelah setiap tiket selesai ditangani.',
-              en: 'Measure team response times and collect customer satisfaction ratings as soon as tickets close.',
-            },
-          },
-        ],
-        deliverables: [
-          { id: 'Aplikasi layanan pelanggan Android & iOS', en: 'Customer service Android & iOS mobile app' },
-          { id: 'Dashboard helpdesk web, manajemen tiket & notifikasi', en: 'Web helpdesk console, ticket queue & push center' },
-          { id: 'Pelatihan tim CS & garansi teknis 30 hari', en: 'Support team onboarding & 30-day warranty' },
+          { id: 'Alur aplikasi pelanggan & mitra/driver + konsol admin web', en: 'Customer & partner/driver app flows plus web admin console' },
+          { id: 'Pelacakan peta/status live, chat/notifikasi & logika escrow/payout', en: 'Live map/status tracking, chat/notifications, and escrow/payout logic' },
+          { id: 'Dokumentasi API, QA staging & pendampingan rilis store', en: 'API documentation, QA staging, and store release support' },
+          { id: 'Garansi perbaikan bug 3 bulan setelah rilis', en: '3-month bug warranty after launch' },
         ],
       },
     ],
@@ -989,12 +1295,12 @@ export const PRODUCTION_STANDARDS = [
     code: '03',
     image: unsplash('1531482615713-2afd69097998', 600),
     title: {
-      id: 'Diajari Sampai Bisa + Garansi 30 Hari',
-      en: 'Guided Training + 30-Day Warranty',
+      id: 'Diajari Sampai Bisa + Garansi Bug 3 Bulan',
+      en: 'Guided Training + 3-Month Bug Warranty',
     },
     description: {
-      id: 'Tim Anda kami pandu cara pakainya langkah demi langkah. Kami juga mendampingi selama 30 hari penuh setelah rilis untuk memastikan semuanya berjalan lancar.',
-      en: 'We train your team step by step and stay by your side for 30 full days after launch to make sure everything runs smoothly.',
+      id: 'Tim Anda kami pandu cara pakainya langkah demi langkah. Kami juga memberikan garansi perbaikan bug selama 3 bulan penuh setelah rilis agar sistem berjalan lancar.',
+      en: 'We train your team step by step and back every launch with a full 3-month bug warranty so everything runs smoothly.',
     },
   },
 ];

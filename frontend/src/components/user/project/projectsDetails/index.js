@@ -1,6 +1,4 @@
 export { default as ProjectsHeader, default as ProjectHeader } from './projectsHeader'
 export { default as ProjectsGallery, default as ProjectGallery } from './projectsGallery'
 export { default as ProjectsOverview, default as ProjectOverview } from './projectsOverview'
-export { default as ProjectsMedia, default as ProjectMedia } from './projectsMedia'
-export { default as ProjectsResults, default as ProjectResults } from './projectsResults'
 export { default as ProjectsFooterNav, default as ProjectFooterNav } from './projectsFooterNav'

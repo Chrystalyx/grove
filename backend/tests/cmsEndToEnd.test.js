@@ -159,10 +159,6 @@ async function runCmsE2ETests() {
       solution: "Engineered sub-5ms reactive data pipelines with binary serialization.",
       process: ["Architecture Audit", "Kernel Bypass Protocol", "WebSocket Pipeline", "Chaos Verification"],
       features: ["Sub-5ms telemetry", "Zero-copy serialization", "Deterministic order routing"],
-      results: [
-        { metric: "98%", label: "Latency Reduction" },
-        { metric: "100%", label: "Uptime SLA" },
-      ],
       tags: ["React", "Node.js", "MySQL", "WebSockets", "Finance"],
       status: "published",
     };
@@ -185,7 +181,6 @@ async function runCmsE2ETests() {
     assert.strictEqual(dbProject.challenge, projectPayload.challenge);
     assert.strictEqual(dbProject.status, "published");
     assert.strictEqual(dbProject.process.length, 4);
-    assert.strictEqual(dbProject.results.length, 2);
     assert.strictEqual(dbProject.tags.length, 5);
     console.log("✓ Project persisted accurately in MySQL 'projects' table.");
 
@@ -202,7 +197,6 @@ async function runCmsE2ETests() {
     assert.strictEqual(publicProjectDetailRes.status, 200, "Public GET /api/projects/:slug must return HTTP 200");
     assert.strictEqual(publicProjectDetailRes.body.data.title, projectPayload.title);
     assert.strictEqual(publicProjectDetailRes.body.data.services, projectPayload.services);
-    assert.strictEqual(publicProjectDetailRes.body.data.results[0].metric, "98%");
     console.log("✓ Project details delivered accurately for user case study view (#/project/:slug).");
 
     // Project Draft Isolation Verification

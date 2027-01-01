@@ -145,11 +145,8 @@
     "reset": "Submit another brief"
   },
   "testimonials": {
-    "eyebrow": "Client Stories",
-    "title": "Trusted by Forward-Thinking Leaders",
-    "subtitle": "Hear directly from founders and executives who transformed their businesses with Grove.",
-    "prev": "Previous slide",
-    "next": "Next slide"
+    "ariaLabel": "Testimonials",
+    "chooseLabel": "Choose a testimonial"
   },
   "ctaBanner": {
     "badge": "Let's build together",
@@ -211,9 +208,6 @@
     "solution": "Our Solution",
     "process": "Design & Development Process",
     "features": "Key Features We Designed",
-    "resultsTitle": "Results & Impact",
-    "ctaTitle": "Partnerships That Grow Stronger After Every Project",
-    "ctaButton": "Let's Start a Project",
     "prev": "Previous project",
     "next": "Next project",
     "prevSlide": "Previous image",

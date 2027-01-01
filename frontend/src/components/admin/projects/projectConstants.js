@@ -13,7 +13,6 @@ export const EMPTY_PROJECT_FORM = {
   challenge: '',
   solution: '',
   tagsString: 'React, Node.js, Cloud',
-  resultsString: 'Reduced manual latency by **50%**\nIncreased user engagement by **40%**',
   orderIndex: 0,
   status: 'published',
 }

@@ -315,7 +315,7 @@ const RDF_CSS = `
 `
 
 export function RidgelineDitherFooter({
-  name = 'Grove',
+  name = 'GroveLabs',
   brandHref = '#home',
   logo,
   tagline,
@@ -762,7 +762,7 @@ export function RidgelineDitherFooter({
             >
               {logo ?? (
                 <span className="grid size-9 place-items-center rounded-xl bg-white border border-forest/15 p-1.5 shadow-xs">
-                  <img src={logoGrove} alt="Grove" className="size-full object-contain" />
+                  <img src={logoGrove} alt="GroveLabs" className="size-full object-contain" />
                 </span>
               )}
               <span>{name}</span>
@@ -912,6 +912,7 @@ export default function Footer() {
         { label: t('nav.home', isId ? 'Beranda' : 'Home'), href: '#home' },
         { label: t('nav.services', isId ? 'Layanan' : 'Services'), href: '#services' },
         { label: t('nav.projects', isId ? 'Proyek' : 'Projects'), href: '#projects', badge: 'New' },
+        { label: t('nav.blog', 'Blog'), href: '#blog' },
         { label: t('nav.contact', isId ? 'Hubungi Kami' : 'Contact'), href: '#contact' },
       ],
     },
@@ -934,7 +935,7 @@ export default function Footer() {
 
   return (
     <RidgelineDitherFooter
-      name="Grove"
+      name="GroveLabs"
       brandHref="#home"
       tagline={t('footer.tagline', 'We design, build, and redesign future-ready websites, mobile apps, and AI products for ambitious teams around the world.')}
       columns={columns}

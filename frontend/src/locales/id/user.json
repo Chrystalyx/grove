@@ -145,11 +145,8 @@
     "reset": "Kirim brief lainnya"
   },
   "testimonials": {
-    "eyebrow": "Cerita Klien",
-    "title": "Dipercaya oleh Para Pemimpin Bisnis",
-    "subtitle": "Dengarkan langsung pengalaman para pendiri dan eksekutif yang bertransformasi bersama Grove.",
-    "prev": "Slide sebelumnya",
-    "next": "Slide berikutnya"
+    "ariaLabel": "Testimoni",
+    "chooseLabel": "Pilih testimoni"
   },
   "ctaBanner": {
     "badge": "Mari Berkolaborasi",
@@ -211,9 +208,6 @@
     "solution": "Solusi Kami",
     "process": "Proses Desain & Pengembangan",
     "features": "Fitur Utama yang Kami Rancang",
-    "resultsTitle": "Hasil & Dampak",
-    "ctaTitle": "Kemitraan yang Semakin Kuat Setelah Setiap Proyek",
-    "ctaButton": "Mulai Proyek Anda",
     "prev": "Proyek sebelumnya",
     "next": "Proyek berikutnya",
     "prevSlide": "Gambar sebelumnya",

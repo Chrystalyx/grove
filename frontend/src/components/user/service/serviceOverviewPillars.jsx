@@ -1,166 +1,182 @@
-import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Container, RemoteImage } from '@/components/user/shared';
-import { SERVICE_PILLARS } from './serviceData';
-import { pickLocale } from './serviceHelpers';
+import { ArrowUpRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
+import { StudioDisplay } from '@/components/ui/MacMockup'
+import { IphoneSwipper } from '@/components/ui/IphoneSwipper'
+import { SERVICE_MOCKUP_CONFIG, SERVICE_PILLARS } from './serviceData'
+import { pickLocale } from './serviceHelpers'
+
+const WEB_STARTING_PRICES = {
+  'web-landing-static': { idr: 1500000, usd: 245 },
+  'web-landing-cms': { idr: 3000000, usd: 190 },
+  'web-profile-static': { idr: 3000000, usd: 190 },
+  'web-profile-cms': { idr: 6000000, usd: 375 },
+  'web-corporate-static': { idr: 5000000, usd: 315 },
+  'web-corporate-cms': { idr: 10000000, usd: 625 },
+  'web-ecommerce-catalog': { idr: 7000000, usd: 440 },
+  'web-system-inventory': { idr: 12000000, usd: 750 },
+  'web-system-hris': { idr: 15000000, usd: 950 },
+  'web-system-finance': { idr: 15000000, usd: 950 },
+  'web-system-erp': { idr: 35000000, usd: 2200 },
+}
+
+const MOBILE_STARTING_PRICES = {
+  'mobile-catalog-whatsapp': { idr: 18000000, usd: 1125 },
+  'mobile-loyalty-member': { idr: 28000000, usd: 1750 },
+  'mobile-booking-appointment': { idr: 38000000, usd: 2375 },
+  'mobile-commerce-checkout': { idr: 55000000, usd: 3438 },
+  'mobile-field-ops-hris': { idr: 65000000, usd: 4063 },
+  'mobile-marketplace-tracking': { idr: 120000000, usd: 7500 },
+}
+
+function formatStartFrom(priceObj, lang) {
+  if (!priceObj) return null
+  if (lang === 'en') {
+    return `Start from $${Math.round(priceObj.usd).toLocaleString('en-US')}`
+  }
+  return `Mulai dari Rp ${Math.round(priceObj.idr).toLocaleString('id-ID')}`
+}
 
 export default function ServiceOverviewPillars() {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
-  const pillars = [SERVICE_PILLARS.web, SERVICE_PILLARS.mobile];
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'id'
+  const pillars = [SERVICE_PILLARS.web, SERVICE_PILLARS.mobile]
 
   return (
     <section className="relative py-16 sm:py-24">
-      <Container className="max-w-[1480px] px-5 sm:px-8 lg:px-12">
-        {/* Section Header */}
-        <div className="mb-14 flex flex-col justify-between gap-6 border-b border-forest/10 pb-8 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
-            <span className="text-xs font-bold tracking-[0.16em] text-forest/70 uppercase">
-              {t('servicePage.overviewPillarsEyebrow')}
-            </span>
-            <h2 className="mt-2.5 font-display text-3xl leading-[1.12] font-bold tracking-tight text-forest sm:text-4xl lg:text-5xl">
-              {t('servicePage.overviewPillarsTitle')}
-            </h2>
-          </div>
-          <p className="max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg">
+      <div className="mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-12">
+        {/* Clean Minimal Section Header */}
+        <div
+          data-srv-reveal
+          className="mb-16 flex flex-col justify-between gap-4 border-b border-forest/10 pb-8 lg:flex-row lg:items-end"
+        >
+          <h2 className="max-w-2xl font-user-heading text-3xl font-bold leading-[1.12] tracking-tight text-forest sm:text-4xl lg:text-[2.75rem]">
+            {t('servicePage.overviewPillarsTitle')}
+          </h2>
+          <p className="max-w-lg text-sm leading-relaxed text-forest/65 sm:text-base">
             {t('servicePage.overviewPillarsSubtitle')}
           </p>
         </div>
 
-        {/* Two Wide Visual Pillar Showcases */}
-        <div className="space-y-12">
-          {pillars.map((pillar) => {
-            const isWeb = pillar.id === 'web';
+        {/* Seamless Alternating Device Showcases (Web & Mobile) */}
+        <div className="space-y-24 lg:space-y-32">
+          {pillars.map((pillar, index) => {
+            const isWeb = pillar.id === 'web'
+            const isReversed = index % 2 === 1
             const ctaLabel = isWeb
               ? t('servicePage.exploreWebPage')
-              : t('servicePage.exploreMobilePage');
+              : t('servicePage.exploreMobilePage')
 
             return (
               <article
                 key={pillar.id}
-                className="overflow-hidden rounded-[2rem] border border-forest/15 bg-paper p-6 sm:p-8 lg:p-10"
+                data-srv-reveal
+                className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16"
               >
-                {/* Top Row: Pillar Identity + Hero Visual Banner */}
-                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-                  <div className="lg:col-span-6">
-                    <h3 className="font-display text-3xl font-bold tracking-tight text-forest sm:text-4xl">
-                      {pickLocale(pillar.title, lang)}
-                    </h3>
-                    <p className="mt-2 font-display text-lg font-semibold text-forest/80 sm:text-xl">
-                      {pickLocale(pillar.subtitle, lang)}
-                    </p>
-                    <p className="mt-4 text-base leading-relaxed text-ink/80 sm:text-lg">
-                      {pickLocale(pillar.description, lang)}
-                    </p>
-
-                    {/* Who is this for checklist */}
-                    <div className="mt-6 space-y-2.5">
-                      {pillar.idealForList.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-3">
-                          <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" />
-                          <span className="text-base leading-snug text-ink/85">
-                            {pickLocale(item, lang)}
-                          </span>
-                        </div>
-                      ))}
+                {/* Interactive Device Stage */}
+                <div
+                  className={cn(
+                    'lg:col-span-6',
+                    isReversed ? 'lg:order-2' : 'lg:order-1',
+                  )}
+                >
+                  {isWeb ? (
+                    <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[2.25rem] bg-linear-to-b from-paper/90 via-white to-paper/60 px-4 py-10 ring-1 ring-forest/10 sm:min-h-[460px] sm:px-6 lg:px-8">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-12 bottom-4 h-32 rounded-full bg-emerald-200/30 blur-3xl"
+                      />
+                      <div data-srv-parallax="4" className="relative z-10 flex w-full justify-center">
+                        <StudioDisplay
+                          size="xl"
+                          src={SERVICE_MOCKUP_CONFIG.web.heroStudioDisplay}
+                          alt="Web Development Showcase"
+                          className="max-w-full"
+                        />
+                      </div>
                     </div>
-
-                    <div className="mt-8 flex flex-wrap items-center gap-4">
-                      <a
-                        href={pillar.route}
-                        className="inline-flex items-center gap-3 rounded-full bg-forest px-7 py-4 text-base font-semibold text-white transition-colors duration-200 hover:bg-forest-mid"
-                      >
-                        <span>{ctaLabel}</span>
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime-400 text-forest">
-                          <ArrowUpRight className="h-4 w-4" />
-                        </span>
-                      </a>
+                  ) : (
+                    <div className="relative flex min-h-[340px] items-end justify-center overflow-hidden rounded-[2.25rem] bg-linear-to-b from-paper/90 via-white to-paper/60 px-3 pt-8 pb-0 ring-1 ring-forest/10 sm:min-h-[420px]">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-12 bottom-2 h-32 rounded-full bg-lime-200/35 blur-3xl"
+                      />
+                      <div className="relative z-10 w-full">
+                        <IphoneSwipper
+                          images={SERVICE_MOCKUP_CONFIG.mobile.swipperSlides}
+                          compact
+                          className="h-[310px] sm:h-[365px] md:h-[390px] pt-6"
+                        />
+                      </div>
                     </div>
+                  )}
+                </div>
+
+                {/* Concise Editorial Copy + Scannable 6-Item Index */}
+                <div
+                  className={cn(
+                    'lg:col-span-6',
+                    isReversed ? 'lg:order-1' : 'lg:order-2',
+                  )}
+                >
+                  <h3 className="font-user-heading text-3xl font-bold tracking-tight text-forest sm:text-4xl">
+                    {pickLocale(pillar.title, lang)}
+                  </h3>
+                  <p className="mt-3 max-w-xl text-base leading-relaxed text-forest/70 sm:text-lg">
+                    {pickLocale(pillar.plainSummary, lang)}
+                  </p>
+
+                  {/* Clean Hairline Solution List (Zero Photos, Zero Badges) */}
+                  <div
+                    data-srv-stagger
+                    className="mt-8 divide-y divide-forest/10 border-y border-forest/10"
+                  >
+                    {pillar.solutions.map((solution, sIdx) => {
+                      const priceMap = isWeb ? WEB_STARTING_PRICES : MOBILE_STARTING_PRICES
+                      const startPriceLabel = formatStartFrom(priceMap[solution.id], lang)
+
+                      return (
+                        <a
+                          key={solution.id}
+                          href={`${pillar.route}?solution=${solution.id}`}
+                          data-srv-item
+                          className="group flex items-center justify-between gap-4 py-3.5 transition-colors hover:text-forest"
+                        >
+                          <div className="flex items-baseline gap-3.5">
+                            <span className="text-xs font-semibold text-forest/40 tabular-nums">
+                              {String(sIdx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="text-sm font-semibold text-forest/90 transition-transform duration-200 group-hover:translate-x-1 sm:text-base">
+                              {pickLocale(solution.name, lang)}
+                            </span>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-3">
+                            <span className="hidden whitespace-nowrap text-xs font-medium text-forest/55 tabular-nums sm:inline">
+                              {startPriceLabel || pickLocale(solution.timeline, lang)}
+                            </span>
+                            <ArrowUpRight className="size-4 text-forest/40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-forest" />
+                          </div>
+                        </a>
+                      )
+                    })}
                   </div>
 
-                  {/* Right Side: Large Open-Source Visual Preview */}
-                  <div className="lg:col-span-6">
+                  <div className="mt-8">
                     <a
                       href={pillar.route}
-                      className="group relative block overflow-hidden rounded-3xl border border-forest/15 bg-eggwhite p-3 shadow-lg shadow-forest/5"
+                      className="inline-flex items-center gap-2.5 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-forest-soft hover:scale-[1.02]"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
-                        <RemoteImage
-                          src={pillar.heroImage}
-                          alt={pickLocale(pillar.title, lang)}
-                          width={1200}
-                          height={750}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />
-                        <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-4">
-                          <p className="max-w-md text-sm leading-relaxed font-medium text-white sm:text-base">
-                            {pickLocale(pillar.plainSummary, lang)}
-                          </p>
-                          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime-400 text-forest transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                            <ArrowUpRight className="h-5 w-5" />
-                          </span>
-                        </div>
-                      </div>
+                      <span>{ctaLabel}</span>
+                      <ArrowUpRight className="size-4 text-lime-400" />
                     </a>
                   </div>
                 </div>
-
-                {/* Bottom Row: 6 Photo-Backed Product Cards inside this Pillar */}
-                <div className="mt-10 border-t border-forest/10 pt-8">
-                  <div className="mb-5 flex items-center justify-between">
-                    <p className="text-sm font-bold tracking-wider text-forest uppercase">
-                      {t('servicePage.solutionsIncludedLabel')} ({pillar.solutions.length})
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {pillar.solutions.map((solution) => (
-                      <a
-                        key={solution.id}
-                        href={`${pillar.route}?solution=${solution.id}`}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-forest/10 bg-eggwhite transition-colors duration-200 hover:border-forest/35"
-                      >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-forest/5">
-                          <RemoteImage
-                            src={solution.image}
-                            alt={pickLocale(solution.name, lang)}
-                            width={600}
-                            height={375}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        </div>
-
-                        <div className="flex flex-1 flex-col justify-between p-5">
-                          <div>
-                            <h4 className="font-display text-lg leading-snug font-bold text-forest group-hover:text-forest-mid">
-                              {pickLocale(solution.name, lang)}
-                            </h4>
-                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink/75">
-                              {pickLocale(solution.tagline, lang)}
-                            </p>
-                          </div>
-
-                          <div className="mt-4 flex items-center justify-between border-t border-forest/10 pt-3 text-xs font-semibold text-forest/75 tabular-nums">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5 text-forest/60" />
-                              {pickLocale(solution.timeline, lang)}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-bold text-forest">
-                              {lang === 'id' ? 'Lihat Detail' : 'View Details'}
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
               </article>
-            );
+            )
           })}
         </div>
-      </Container>
+      </div>
     </section>
-  );
+  )
 }

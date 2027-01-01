@@ -29,6 +29,7 @@ const CONTENT_TITLES = {
   'content-excellence': 'Website Content / Excellence',
   'content-project': 'Website Content / Project',
   'content-client-brand': 'Website Content / Client & Brand',
+  'content-testimonials': 'Website Content / Testimonials',
   'content-faq': 'Website Content / FAQ',
   'content-legal': 'Website Content / Legal & PDP Compliance',
   'privacy': 'Legal & Compliance / Privacy Policy (UU PDP No. 27/2022)',
@@ -62,6 +63,7 @@ const VALID_ADMIN_MENUS = new Set([
   'content-excellence',
   'content-project',
   'content-client-brand',
+  'content-testimonials',
   'content-faq',
   'content-legal',
   'privacy',
@@ -269,6 +271,7 @@ function AdminPageRenderer({
     case 'content-excellence':
     case 'content-project':
     case 'content-client-brand':
+    case 'content-testimonials':
     case 'content-faq':
     case 'content-legal':
       return <WebsiteContentPage contentKey={activeMenu} />

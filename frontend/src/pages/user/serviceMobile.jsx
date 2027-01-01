@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import UserLayout from '@/components/user/layouts/userLayouts'
 import {
   ServiceHero,
@@ -6,9 +7,12 @@ import {
   ServiceComparison,
   navigateToRoute,
   useServicePageShell,
+  useServiceReveals,
 } from '@/components/user/service'
 
 export default function MobileServicePage() {
+  const rootRef = useRef(null)
+
   useServicePageShell({
     titleId: 'Jasa Pembuatan Aplikasi Android & iOS Bisnis | Grove',
     titleEn: 'Custom Android & iOS Mobile App Development | Grove',
@@ -20,27 +24,30 @@ export default function MobileServicePage() {
     pillarId: 'mobile',
   })
 
+  useServiceReveals(rootRef)
+
   return (
-    <UserLayout>
-      <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
-        <ServiceHero
-          mode="detail"
-          activePillar="mobile"
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
+    <div ref={rootRef}>
+      <UserLayout>
+        <main id="main-content" className="relative isolate overflow-x-clip bg-eggwhite">
+          <ServiceHero
+            mode="detail"
+            activePillar="mobile"
+            onNavigateContact={() => navigateToRoute('#contact')}
+            onNavigateEstimate={() => navigateToRoute('#estimate')}
+          />
 
-        <ServiceSpotlight activePillar="mobile" />
+          <ServiceSpotlight activePillar="mobile" />
 
-        <ServiceCatalog
-          activePillar="mobile"
-          onNavigateContact={() => navigateToRoute('#contact')}
-          onNavigateEstimate={() => navigateToRoute('#estimate')}
-        />
+          <ServiceCatalog
+            activePillar="mobile"
+            onNavigateContact={() => navigateToRoute('#contact')}
+            onNavigateEstimate={() => navigateToRoute('#estimate')}
+          />
 
-        <ServiceComparison showStandards showMatrix={false} />
-      </main>
-    </UserLayout>
+          <ServiceComparison showStandards showMatrix={false} />
+        </main>
+      </UserLayout>
+    </div>
   )
 }
-

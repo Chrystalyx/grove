@@ -2,6 +2,7 @@ import React from 'react'
 import {
   HeroContent,
   ClientBrandContent,
+  TestimonialsContent,
   ContentLegal,
   FaqContent,
 } from '@/components/admin/websitecontent'
@@ -14,6 +15,9 @@ export default function WebsiteContentPage({ contentKey = 'content-hero' }) {
   switch (contentKey) {
     case 'content-client-brand':
       return <ClientBrandContent />
+
+    case 'content-testimonials':
+      return <TestimonialsContent />
 
     case 'content-faq':
       return <FaqContent />

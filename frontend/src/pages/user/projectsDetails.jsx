@@ -8,8 +8,6 @@ import {
   ProjectsHeader,
   ProjectsGallery,
   ProjectsOverview,
-  ProjectsMedia,
-  ProjectsResults,
   ProjectsFooterNav,
 } from '@/components/user/project/projectsDetails'
 import { Container, PillButton } from '@/components/user/shared'
@@ -90,6 +88,10 @@ export default function ProjectsDetailsPage() {
   const project = useMemo(() => {
     const p = apiData?.data || apiData
     if (!p || !p.title) return null
+    const rawGallery = Array.isArray(p.galleryImages) ? p.galleryImages : []
+    const deduplicatedImages = Array.from(
+      new Set([p.coverImage, ...rawGallery].filter(Boolean))
+    )
     return {
       order: p.orderIndex || 1,
       slug: p.slug,
@@ -102,22 +104,13 @@ export default function ProjectsDetailsPage() {
         services: p.services || 'Engineering',
         client: p.client || 'Enterprise Partner',
       },
-      images: [
-        p.coverImage || '/hero-building.png',
-        ...(Array.isArray(p.galleryImages) ? p.galleryImages : []),
-      ],
+      images: deduplicatedImages.length > 0 ? deduplicatedImages : ['/hero-building.png'],
       about: {
         challenge: p.challenge || 'Client required a modernized, high-performance digital platform.',
         solution: p.solution || 'Grove delivered a scalable high-performance architecture.',
         process: Array.isArray(p.process) && p.process.length > 0 ? p.process : ['Discovery', 'Architecture', 'Build', 'Deployment'],
         features: Array.isArray(p.features) && p.features.length > 0 ? p.features : ['Realtime telemetry', 'Automated workflows'],
       },
-      gallery: Array.isArray(p.galleryImages) && p.galleryImages.length >= 2
-        ? p.galleryImages.slice(0, 2)
-        : p.coverImage
-          ? [p.coverImage]
-          : [],
-      results: Array.isArray(p.results) ? p.results : [],
       tags: Array.isArray(p.tags) ? p.tags : [],
     }
   }, [apiData])
@@ -237,15 +230,13 @@ export default function ProjectsDetailsPage() {
               />
             </div>
 
-            {/* Veltro Editorial Body Sections (max-w-7xl) */}
-            <Container className="max-w-7xl px-4 sm:px-8 lg:px-10 space-y-20 sm:space-y-24 lg:space-y-28">
+            {/* Veltro Editorial Body Sections (max-w-[1320px] matching Veltro 1296px inner width) */}
+            <Container className="max-w-[1320px] px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-24 lg:space-y-28">
               <ProjectsOverview
                 title={project.title}
                 category={project.category}
                 about={project.about}
               />
-              <ProjectsMedia title={project.title} images={project.gallery} />
-              <ProjectsResults results={project.results} />
               <ProjectsFooterNav
                 prev={adjacentProjects.prev}
                 next={adjacentProjects.next}

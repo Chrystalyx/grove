@@ -43,7 +43,7 @@ const Project = db.define(
       allowNull: true,
     },
     coverImage: {
-      type: DataTypes.TEXT,
+      type: DataTypes.TEXT("long"),
       allowNull: true,
       field: "cover_image",
     },
@@ -65,10 +65,6 @@ const Project = db.define(
       allowNull: true,
     },
     features: {
-      type: DataTypes.JSON,
-      allowNull: true,
-    },
-    results: {
       type: DataTypes.JSON,
       allowNull: true,
     },

@@ -133,7 +133,7 @@ export const services = [
       },
     ],
     techStack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'Figma'],
-    mockupImage: unsplash('photo-1551288049-bebda4e38f71', 1200),
+    mockupImage: '/assets/service/Dashboard.webp',
     metric: { value: '99.9%', label: 'Uptime & Reliability', labelId: 'Uptime & Keandalan' },
   },
   {
@@ -304,24 +304,39 @@ export const processSteps = [
 export const testimonials = [
   {
     quote:
-      'Grove rebuilt our entire onboarding platform in under four months. Conversion went up 38% and support tickets dropped by half. They felt like an extension of our own team.',
+      'Grove rebuilt our entire onboarding platform in under four months. Conversion jumped 38% and support tickets dropped by half.',
+    quoteId:
+      'Grove membangun ulang seluruh platform onboarding kami kurang dari empat bulan. Konversi naik 38% dan tiket dukungan turun separuhnya.',
     name: 'Amanda Rhodes',
     role: 'VP of Product, Finora',
-    image: unsplash('photo-1573496359142-b8d87734a5a2', 900),
+    roleId: 'VP of Product, Finora',
   },
   {
     quote:
-      'Their engineers raised the bar for how we ship software. Reliable releases, honest communication and zero drama — exactly what we needed to scale.',
+      'Their engineers raised the bar for how we ship software. Reliable releases, honest communication, and zero friction.',
+    quoteId:
+      'Tim engineer mereka menaikkan standar rilis produk kami. Stabil, komunikatif, dan tepat waktu di setiap tahap.',
     name: 'Daniel Kusuma',
     role: 'CTO, RouteIQ',
-    image: unsplash('photo-1560250097-0b93528c311a', 900),
+    roleId: 'CTO, RouteIQ',
   },
   {
     quote:
-      'From the first workshop to launch day the process was transparent and fast. The design system they built still powers every product we release.',
+      'From the first workshop to launch day, the process was transparent and fast. Their design system still powers every release.',
+    quoteId:
+      'Sejak diskusi awal hingga peluncuran, prosesnya transparan dan cepat. Design system yang mereka bangun terus menjadi fondasi produk kami.',
     name: 'Sophia Lim',
     role: 'Head of Design, Shoplane',
-    image: unsplash('photo-1580489944761-15a19d654956', 900),
+    roleId: 'Head of Design, Shoplane',
+  },
+  {
+    quote:
+      'Our website redesign felt effortless. Page speed doubled on mobile and inbound inquiries grew within the first month.',
+    quoteId:
+      'Redesign website kami berjalan sangat mulus. Kecepatan di HP meningkat dua kali lipat dan prospek masuk langsung naik di bulan pertama.',
+    name: 'Reza Pratama',
+    role: 'Founder, Archline Studio',
+    roleId: 'Founder, Archline Studio',
   },
 ]
 

@@ -83,7 +83,7 @@ export function PhoneCarousel({
   const currentImage = images[currentIndex];
 
   return (
-    <div className={cn('flex flex-col items-center justify-center gap-6 py-4', className)}>
+    <div className={cn('flex w-full flex-col items-center justify-center gap-6 py-4', className)}>
       {/* iPhone Mockup Frame */}
       <IphoneFrame>
         {total > 0 && currentImage && (
