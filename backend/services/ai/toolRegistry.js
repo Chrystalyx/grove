@@ -16,6 +16,12 @@ const webSearchService = require("./webSearchService");
 const blogTranslationService = require("./blogTranslationService");
 const videoRenderService = require("./videoRenderService");
 const ttsService = require("./ttsService");
+const sdlcService = require("../sdlcService");
+const analyticsService = require("../analyticsService");
+const lighthouseService = require("../lighthouseService");
+const ga4Service = require("../ga4Service");
+const crmService = require("../crmService");
+const { CatalogueItem } = require("../../models");
 const { getOfficeBridge } = require("../../socket/socketServer");
 
 const VALID_BLOG_CATEGORIES = new Set(["Technology", "Marketing", "Design"]);
@@ -1026,6 +1032,146 @@ const TOOLS = {
       } catch (err) {
         return { ok: false, error: err.message };
       }
+    },
+  },
+
+  "workspace.overview": {
+    id: "workspace.overview",
+    name: "Workspace & SDLC Overview",
+    description:
+      "Read live cross-module progress across all workspaces, SDLC phases, blocked phases, active/on-hold tickets, overdue SLA alerts, pending 50/50 invoices, and upcoming milestones.",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      return sdlcService["read-GlobalSdlcOverview"]();
+    },
+  },
+
+  "sdlc.workspace_report": {
+    id: "sdlc.workspace_report",
+    name: "Workspace SDLC Report",
+    description:
+      "Read the detailed 8-phase SDLC report, artifact counts, 50/50 payment summary, and live ticket queue for a specific workspace (by workspaceId or workspaceName).",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {
+        workspaceId: { type: "string", description: "Workspace UUID (optional)" },
+        workspaceName: { type: "string", description: "Partial or exact workspace name (optional)" },
+      },
+    },
+    execute: async (args = {}) => {
+      let targetId = String(args.workspaceId || "").trim();
+      if (!targetId) {
+        const all = await Workspace.findAll({
+          attributes: ["id", "name"],
+          order: [["updatedAt", "DESC"]],
+        });
+        if (all.length === 0) return { error: "No workspaces exist yet." };
+        const needle = String(args.workspaceName || "").trim().toLowerCase();
+        const found = needle
+          ? all.find((w) => String(w.name || "").toLowerCase().includes(needle))
+          : all[0];
+        if (!found) {
+          return {
+            error: `Workspace matching '${args.workspaceName}' not found.`,
+            availableWorkspaces: all.map((w) => w.name),
+          };
+        }
+        targetId = found.id;
+      }
+      const data = await sdlcService["read-WorkspaceSdlc"](targetId);
+      return {
+        workspace: data.workspace,
+        initialized: data.initialized,
+        summary: data.summary,
+        invoicesSummary: data.invoicesSummary,
+        tasksTelemetry: data.tasksTelemetry,
+        phases: data.phases.map((p) => ({
+          phaseNumber: p.phaseNumber,
+          title: p.title,
+          status: p.status,
+          targetDate: p.targetDate,
+          signOffBy: p.signOffBy,
+          documentsCount: Array.isArray(p.documents) ? p.documents.length : 0,
+        })),
+      };
+    },
+  },
+
+  "analytics.summary": {
+    id: "analytics.summary",
+    name: "Analytics Summary",
+    description:
+      "Read Grove database analytics KPIs (visitors, page views, inquiries, top channel) and Google Analytics 4 status/metrics if configured.",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      const [dbOverview, ga4] = await Promise.all([
+        analyticsService["read-AnalyticsOverview"](),
+        ga4Service["read-Ga4Overview"]({ range: "7d" }).catch((err) => ({
+          configured: false,
+          reason: err.message,
+        })),
+      ]);
+      return { groveDbAnalytics: dbOverview.kpis, ga4 };
+    },
+  },
+
+  "lighthouse.latest": {
+    id: "lighthouse.latest",
+    name: "Latest Lighthouse Audit",
+    description:
+      "Read the latest persisted Google Lighthouse audit scores (Performance, Accessibility, Best Practices, SEO) and Core Web Vitals.",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      return lighthouseService["read-LighthouseHistory"]({ limit: 5 });
+    },
+  },
+
+  "catalogue.list": {
+    id: "catalogue.list",
+    name: "List Catalogue Pricelist",
+    description:
+      "Read active service packages and optional add-ons from Grove Catalogue Pricelist (IDR & USD pricing).",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      const items = await CatalogueItem.findAll({
+        where: { isActive: true },
+        attributes: ["code", "itemType", "category", "name", "price", "priceUsd", "durationLabel"],
+        order: [["itemType", "ASC"], ["sortOrder", "ASC"]],
+      });
+      return { count: items.length, items: items.map((i) => i.toJSON()) };
+    },
+  },
+
+  "crm.summary": {
+    id: "crm.summary",
+    name: "CRM & Leads Summary",
+    description:
+      "Read live CRM funnel metrics (total leads, audited, contacted, replied, won, reply rate) and What-Works performance by business category.",
+    access: "read",
+    parameters: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      const overview = await crmService["read-CrmOverview"]();
+      return { stats: overview.stats, whatWorks: overview.whatWorks };
     },
   },
 };

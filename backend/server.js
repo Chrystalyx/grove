@@ -25,6 +25,8 @@ const aiAgentRoutes = require("./routes/aiAgentRoutes");
 const contentRoutes = require("./routes/contentRoutes");
 const catalogueRoutes = require("./routes/catalogueRoutes");
 const sdlcRoutes = require("./routes/sdlcRoutes");
+const integrationsRoutes = require("./routes/integrationsRoutes");
+const crmRoutes = require("./routes/crmRoutes");
 const { registerOfficeMentionListener } = require("./services/ai/agentRuntime");
 const { startOfficeLifeSim, stopOfficeLifeSim } = require("./services/ai/officeLifeSim");
 const { startTelegramBridge, stopTelegramBridge } = require("./services/channels/telegramBridge");
@@ -86,6 +88,8 @@ app.use("/api/admin/content", contentRoutes);
 app.use("/api/admin/catalogue", catalogueRoutes);
 app.use("/api/catalogue", catalogueRoutes);
 app.use("/api/admin/sdlc", sdlcRoutes);
+app.use("/api/admin/integrations", integrationsRoutes);
+app.use("/api/admin/crm", crmRoutes);
 
 // Error Handling Middlewares (Must be registered last)
 app.use(errorMiddleware["handle-NotFound"]);

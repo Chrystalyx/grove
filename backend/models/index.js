@@ -24,6 +24,8 @@ const { AiAgent, AiAgentTask } = require("./aiAgentModel");
 const ContentItem = require("./contentItemModel");
 const CatalogueItem = require("./catalogueModel");
 const { SdlcPhase, SdlcDocument } = require("./sdlcModel");
+const LighthouseAudit = require("./lighthouseModel");
+const { CrmLead, CrmActivity } = require("./crmModel");
 
 // Workspace & Member Associations
 Workspace.hasMany(WorkspaceMember, {
@@ -280,6 +282,29 @@ SdlcDocument.belongsTo(User, {
   as: "owner",
 });
 
+// CRM Lead & Activity Associations
+CrmLead.hasMany(CrmActivity, {
+  foreignKey: "leadId",
+  as: "activities",
+  onDelete: "CASCADE",
+});
+CrmActivity.belongsTo(CrmLead, {
+  foreignKey: "leadId",
+  as: "lead",
+});
+CrmActivity.belongsTo(User, {
+  foreignKey: "actorId",
+  as: "actor",
+});
+CrmLead.belongsTo(User, {
+  foreignKey: "ownerId",
+  as: "owner",
+});
+CrmLead.belongsTo(Workspace, {
+  foreignKey: "workspaceId",
+  as: "workspace",
+});
+
 module.exports = {
   db,
   User,
@@ -309,4 +334,7 @@ module.exports = {
   CatalogueItem,
   SdlcPhase,
   SdlcDocument,
+  LighthouseAudit,
+  CrmLead,
+  CrmActivity,
 };

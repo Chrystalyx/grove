@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import AnalyticsTrendsChart from '@/components/admin/analytics/analyticsTrendsChart'
 import MapView from '@/components/admin/analytics/mapView'
+import LighthousePanel from '@/components/admin/dashboard/LighthousePanel'
+import Ga4OverviewPanel from '@/components/admin/dashboard/Ga4OverviewPanel'
 import { useAuth } from '@/context/authContext'
 import {
   workspaceService,
@@ -433,6 +435,12 @@ export default function DashboardPage({ onNavigate = () => {} }) {
 
       {/* Country Traffic Analytics (World Map) */}
       <MapView />
+
+      {/* Google Analytics 4 & Lighthouse Integrations */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <Ga4OverviewPanel />
+        <LighthousePanel />
+      </div>
     </div>
   )
 }

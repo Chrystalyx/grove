@@ -8,6 +8,10 @@ const {
   rejectPendingTask,
 } = require("../ai/agentRuntime");
 const { getOfficeBridge } = require("../../socket/socketServer");
+const sdlcService = require("../sdlcService");
+const lighthouseService = require("../lighthouseService");
+const ga4Service = require("../ga4Service");
+const crmService = require("../crmService");
 
 /**
  * Zero-dependency Telegram Bot Bridge for Grove Virtual Office.
@@ -179,7 +183,9 @@ async function handleAuthorizedMessage(msg) {
       ``,
       `Cara pakai:`,
       `• Langsung ketik pesan untuk ngobrol dengan ${active.name}`,
-      `• Pakai /nadia <tugas>, /aria <tugas>, /balmond <tugas>, /bima <tugas>`,
+      `• Pakai /nadia <tugas>, /aria <tugas>, /balmond <tugas>, /bima <tugas>, /reno <laporan>`,
+      `• /ops — beralih ke Reno (Admin & Executive Ops AI)`,
+      `• /report — laporan progres live Workspace, SDLC, Ticket, Invoice & Lighthouse`,
       `• /agents — pilih karyawan AI lain`,
       `• /status — cek status 9Router & Virtual Office`,
       `• /myid — lihat Chat ID Anda`,
@@ -205,6 +211,79 @@ async function handleAuthorizedMessage(msg) {
     await sendMessage(chatId, lines.join("\n"), {
       reply_markup: buildAgentsKeyboard(agents, currentAgentId),
     });
+    return;
+  }
+
+  // /ops — switch directly to Reno (Executive Operations Analyst)
+  if (/^\/ops(@\w+)?$/i.test(text)) {
+    const opsAgent = agents.find((a) => a.id === "ai-executive-ops") || agents[0];
+    selectedAgentByChat.set(chatId, opsAgent.id);
+    await sendMessage(
+      chatId,
+      `✅ Terhubung ke ${opsAgent.name} (${opsAgent.roleTitle}).\nTanyakan progres workspace, SDLC, tiket/SLA, invoice 50/50, finance, analytics, atau Lighthouse kapan saja — atau ketik /report untuk ringkasan instan.`
+    );
+    return;
+  }
+
+  // /report — instant live executive report straight from MySQL (works even if 9Router is offline)
+  if (/^\/report(@\w+)?$/i.test(text)) {
+    await sendTyping(chatId);
+    try {
+      const [overview, lh, ga4, crm] = await Promise.all([
+        sdlcService["read-GlobalSdlcOverview"](),
+        lighthouseService["read-LighthouseHistory"]({ limit: 1 }),
+        ga4Service["read-Ga4Overview"]({ range: "7d" }).catch(() => ({ configured: false })),
+        crmService["read-CrmOverview"]().catch(() => null),
+      ]);
+
+      const formatRp = (val) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(Number(val) || 0);
+
+      const lines = [
+        "📊 Grove Live Executive Report",
+        "",
+        `🗂 Workspaces: ${overview.totalWorkspaces} (${overview.activeSdlcWorkspaces} aktif SDLC)`,
+        `🧭 SDLC Phases: ${overview.completedPhases}/${overview.totalPhases} selesai · ${overview.blockedPhases} blocked`,
+        `🎫 Active Tickets: ${overview.activeTickets} (${overview.onHoldTickets} on hold · ${overview.overdueSlaTickets} overdue SLA)`,
+        `🧾 Pending 50/50 Invoices: ${overview.pendingInvoicesCount} (${formatRp(overview.pendingInvoicesAmount)})`,
+        ...(crm?.stats
+          ? [
+              `🎯 CRM Leads: ${crm.stats.total} total · ${crm.stats.audited} audited · ${crm.stats.totalContacted} contacted · ${crm.stats.totalReplied} replied (${crm.stats.replyRate}%) · ${crm.stats.won} won`,
+            ]
+          : []),
+      ];
+
+      if (lh.latest) {
+        lines.push(
+          `⚡ Lighthouse (${lh.latest.strategy}): Perf ${lh.latest.performanceScore ?? "-"} · A11y ${lh.latest.accessibilityScore ?? "-"} · BP ${lh.latest.bestPracticesScore ?? "-"} · SEO ${lh.latest.seoScore ?? "-"}`
+        );
+      } else {
+        lines.push("⚡ Lighthouse: Belum ada audit tersimpan.");
+      }
+
+      if (ga4.configured && ga4.kpis) {
+        lines.push(
+          `📈 GA4 (7d): ${ga4.kpis.activeUsers} users · ${ga4.kpis.sessions} sessions · ${ga4.kpis.pageViews} views`
+        );
+      } else {
+        lines.push("📈 GA4: Belum terhubung.");
+      }
+
+      if (Array.isArray(overview.upcomingMilestones) && overview.upcomingMilestones.length > 0) {
+        lines.push("", "📅 Upcoming SDLC Milestones:");
+        for (const m of overview.upcomingMilestones) {
+          lines.push(`• ${m.targetDate} — ${m.workspaceName} (P${m.phaseNumber}: ${m.title})`);
+        }
+      }
+
+      await sendMessage(chatId, lines.join("\n"));
+    } catch (err) {
+      await sendMessage(chatId, `⚠️ Gagal mengambil laporan live: ${err.message}`);
+    }
     return;
   }
 

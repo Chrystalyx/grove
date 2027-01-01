@@ -13,6 +13,7 @@ import {
   ProjectsPage,
   BlogPage,
   CataloguePage,
+  CrmPage,
 } from '@/pages/admin'
 import LegalViewer from '@/pages/legal/legalViewer'
 
@@ -22,6 +23,7 @@ const CONTENT_TITLES = {
   'projects': 'Portfolio & Case Studies',
   'blog': 'Blog & Engineering Notes',
   'catalogue': 'Catalogue Pricelist',
+  'crm': 'CRM & Lead Auditor',
   'content-hero': 'Website Content / Hero Banner',
   'content-about': 'Website Content / About Us',
   'content-excellence': 'Website Content / Excellence',
@@ -54,6 +56,7 @@ const VALID_ADMIN_MENUS = new Set([
   'projects',
   'blog',
   'catalogue',
+  'crm',
   'content-hero',
   'content-about',
   'content-excellence',
@@ -256,6 +259,10 @@ function AdminPageRenderer({
     case 'catalog':
     case 'pricelist':
       return <CataloguePage />
+
+    case 'crm':
+    case 'leads':
+      return <CrmPage onNavigate={handleNavigate} />
 
     case 'content-hero':
     case 'content-about':
