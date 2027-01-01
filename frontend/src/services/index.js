@@ -507,3 +507,85 @@ export const sdlcService = {
     return res.data
   },
 }
+
+export const integrationsService = {
+  getStatus: async () => {
+    const res = await apiClient.get('/admin/integrations/status')
+    return res.data
+  },
+  getLighthouseHistory: async (limit = 10) => {
+    const res = await apiClient.get('/admin/integrations/lighthouse', {
+      params: { limit },
+    })
+    return res.data
+  },
+  runLighthouseAudit: async (payload) => {
+    const res = await apiClient.post('/admin/integrations/lighthouse/run', payload)
+    return res.data
+  },
+  getGa4Overview: async (range = '7d') => {
+    const res = await apiClient.get('/admin/integrations/ga4/overview', {
+      params: { range },
+    })
+    return res.data
+  },
+}
+
+export const crmService = {
+  getOverview: async () => {
+    const res = await apiClient.get('/admin/crm/overview')
+    return res.data
+  },
+  getLeads: async (params = {}) => {
+    const res = await apiClient.get('/admin/crm/leads', { params })
+    return res.data
+  },
+  getLeadDetail: async (id) => {
+    const res = await apiClient.get(`/admin/crm/leads/${id}`)
+    return res.data
+  },
+  createLead: async (payload) => {
+    const res = await apiClient.post('/admin/crm/leads', payload)
+    return res.data
+  },
+  importLeads: async (rows) => {
+    const res = await apiClient.post('/admin/crm/leads/import', { rows })
+    return res.data
+  },
+  discoverOpenStreetMap: async (payload) => {
+    const res = await apiClient.post('/admin/crm/leads/discover-osm', payload)
+    return res.data
+  },
+  discoverWebSearch: async (payload) => {
+    const res = await apiClient.post('/admin/crm/leads/discover-web', payload)
+    return res.data
+  },
+  updateLead: async (id, payload) => {
+    const res = await apiClient.put(`/admin/crm/leads/${id}`, payload)
+    return res.data
+  },
+  deleteLead: async (id) => {
+    const res = await apiClient.delete(`/admin/crm/leads/${id}`)
+    return res.data
+  },
+  auditLead: async (id, language = 'id') => {
+    const res = await apiClient.post(`/admin/crm/leads/${id}/audit`, { language })
+    return res.data
+  },
+  buildOutreach: async (id, payload = {}) => {
+    const res = await apiClient.post(`/admin/crm/leads/${id}/outreach`, payload)
+    return res.data
+  },
+  sendOfficialWhatsApp: async (id, payload = {}) => {
+    const res = await apiClient.post(`/admin/crm/leads/${id}/whatsapp-send`, payload)
+    return res.data
+  },
+  addNote: async (id, note) => {
+    const res = await apiClient.post(`/admin/crm/leads/${id}/notes`, { note })
+    return res.data
+  },
+  convertToWorkspace: async (id, payload = {}) => {
+    const res = await apiClient.post(`/admin/crm/leads/${id}/convert`, payload)
+    return res.data
+  },
+}

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { RefreshCw, Loader2, AlertCircle } from 'lucide-react'
 import MapView from '@/components/admin/analytics/mapView'
+import Ga4OverviewPanel from '@/components/admin/dashboard/Ga4OverviewPanel'
 import AnalyticsKpiCards from '@/components/admin/analytics/analyticsKpiCards'
 import AnalyticsTrendsChart from '@/components/admin/analytics/analyticsTrendsChart'
 import AnalyticsChannels from '@/components/admin/analytics/analyticsChannels'
@@ -249,6 +250,9 @@ export default function Analytics() {
 
       {/* 2. Top 4 KPI Cards */}
       <AnalyticsKpiCards kpis={kpis} />
+
+      {/* Google Analytics 4 Live Panel */}
+      <Ga4OverviewPanel />
 
       {/* 3. Trends & Acquisition Channels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
