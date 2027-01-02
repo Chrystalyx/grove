@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, ImageOff } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export function Container({ className, ...props }) {
@@ -158,21 +158,21 @@ export function PillButton({
   icon: Icon = ArrowRight,
   showIcon = true,
   className,
+  href,
+  target,
+  rel,
   children,
   ...props
 }) {
   const styles = buttonTones[tone]
-
-  return (
-    <Button
-      className={cn(
-        'group h-12 gap-3 rounded-full text-sm font-semibold',
-        showIcon ? 'pl-6 pr-1.5' : 'px-6',
-        styles.button,
-        className,
-      )}
-      {...props}
-    >
+  const pillClasses = cn(
+    'group h-12 gap-3 rounded-full text-sm font-semibold',
+    showIcon ? 'pl-6 pr-1.5' : 'px-6',
+    styles.button,
+    className,
+  )
+  const content = (
+    <>
       {children}
       {showIcon && (
         <span
@@ -184,6 +184,27 @@ export function PillButton({
           <Icon className="size-4" />
         </span>
       )}
+    </>
+  )
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        target={target}
+        rel={rel}
+        data-slot="button"
+        className={cn(buttonVariants({ variant: 'default', size: 'default', className: pillClasses }))}
+        {...props}
+      >
+        {content}
+      </a>
+    )
+  }
+
+  return (
+    <Button className={pillClasses} {...props}>
+      {content}
     </Button>
   )
 }
