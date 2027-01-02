@@ -8,24 +8,11 @@ import { Button } from "@/components/ui/button"
 import { PillButton } from "@/components/user/shared"
 import UserLayout from '@/components/user/layouts/userLayouts'
 import { usePageSeo, SITE_URL } from '@/lib/seo'
+import { useStudioProfile } from '@/context/studioProfileContext'
 import * as d3 from "d3"
 import { feature } from "topojson-client"
 
 const smoothEase = [0.25, 0.1, 0.25, 1]
-
-const CONTACT_LINKS = [
-  {
-    icon: Mail,
-    label: "contact@grovelabs.id",
-    href: "mailto:contact@grovelabs.id",
-  },
-  { icon: Phone, label: "+62 858-6584-0194", href: "tel:+6285865840194" },
-  {
-    icon: Headphones,
-    label: "support@grovelabs.id",
-    href: "mailto:support@grovelabs.id",
-  },
-]
 
 const cityCoordinates = {
   "san francisco": [37.7749, -122.4194],
@@ -622,9 +609,27 @@ export function ContactWithGlobe({
   title,
   description,
   className,
-  contactLinks = CONTACT_LINKS,
+  contactLinks,
 }) {
   const { t } = useTranslation()
+  const { publicProfile, whatsappDisplay } = useStudioProfile()
+  const resolvedContactLinks = contactLinks || [
+    {
+      icon: Mail,
+      label: publicProfile.contactEmail,
+      href: `mailto:${publicProfile.contactEmail}`,
+    },
+    {
+      icon: Phone,
+      label: whatsappDisplay,
+      href: `tel:+${publicProfile.whatsappNumber}`,
+    },
+    {
+      icon: Headphones,
+      label: "support@grovelabs.id",
+      href: "mailto:support@grovelabs.id",
+    },
+  ]
   const displayTitle = title || t('contactPage.title')
   const displayDescription = description || t('contactPage.description')
   const [formData, setFormData] = useState({
@@ -693,7 +698,7 @@ export function ContactWithGlobe({
             </div>
 
             <div className="flex flex-col gap-3">
-              {contactLinks.map(({ icon: Icon, label, href }, i) => (
+              {resolvedContactLinks.map(({ icon: Icon, label, href }, i) => (
                 <motion.a
                   key={label}
                   href={href}

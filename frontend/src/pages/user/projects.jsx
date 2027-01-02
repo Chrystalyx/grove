@@ -19,7 +19,8 @@ const CATEGORIES = [
 const ITEMS_PER_PAGE = 6
 
 export default function ProjectsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const activeLang = String(i18n.language || 'id').toLowerCase().startsWith('en') ? 'en' : 'id'
   const [selectedCategory, setSelectedCategory] = useState('All Works')
   const [currentPage, setCurrentPage] = useState(1)
   const [hoveredProject, setHoveredProject] = useState(null)
@@ -35,20 +36,26 @@ export default function ProjectsPage() {
   const activeProjectsList = useMemo(() => {
     const list = apiData?.data?.projects || apiData?.projects
     if (Array.isArray(list) && list.length > 0) {
-      return list.map((p) => ({
-        id: p.id,
-        title: p.title,
-        category: p.category || 'Development',
-        slug: p.slug,
-        year: p.duration || '2026',
-        image:
-          p.coverImage ||
-          (Array.isArray(p.galleryImages) ? p.galleryImages[0] : null) ||
-          '/hero-building.png',
-      }))
+      return list.map((p) => {
+        const tr =
+          p.translations && typeof p.translations === 'object'
+            ? p.translations[activeLang] || {}
+            : {}
+        return {
+          id: p.id,
+          title: p.title,
+          category: p.category || 'Development',
+          slug: p.slug,
+          year: tr.duration || p.duration || '2026',
+          image:
+            p.coverImage ||
+            (Array.isArray(p.galleryImages) ? p.galleryImages[0] : null) ||
+            '/hero-building.png',
+        }
+      })
     }
     return []
-  }, [apiData])
+  }, [apiData, activeLang])
 
   const projectsSchema = useMemo(
     () => ({

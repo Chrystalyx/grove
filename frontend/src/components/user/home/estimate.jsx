@@ -17,8 +17,9 @@ import { Container, SectionHeading } from '@/components/user/shared'
 import PromptBox from '@/components/ui/promptBox'
 import { catalogueService } from '@/services/index'
 import { executeRecaptchaAction, preloadRecaptchaScript } from '@/helpers'
+import { useStudioProfile } from '@/context/studioProfileContext'
 
-const GROVE_WHATSAPP_NUMBER = (
+const FALLBACK_WHATSAPP_NUMBER = (
   import.meta.env.VITE_WHATSAPP_NUMBER || '6285865840194'
 ).replace(/[^\d]/g, '')
 
@@ -38,7 +39,7 @@ function formatEstimateMoney(amount, currency = 'IDR') {
   }).format(num)
 }
 
-function buildEstimateWhatsAppUrl(result, language = 'id') {
+function buildEstimateWhatsAppUrl(result, language = 'id', whatsappNumber = FALLBACK_WHATSAPP_NUMBER) {
   const isId = String(language).toLowerCase().startsWith('id')
   const items = Array.isArray(result?.items) ? result.items : []
 
@@ -124,7 +125,8 @@ function buildEstimateWhatsAppUrl(result, language = 'id') {
         'Please let me know the next steps and available time for a discussion. Thank you!',
       ]
 
-  return `https://wa.me/${GROVE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`
+  const targetNumber = String(whatsappNumber || FALLBACK_WHATSAPP_NUMBER).replace(/[^\d]/g, '')
+  return `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`
 }
 
 const DEFAULT_TYPING_PROMPTS = [
@@ -136,6 +138,7 @@ const DEFAULT_TYPING_PROMPTS = [
 
 export default function Estimate() {
   const { t, i18n } = useTranslation()
+  const { publicProfile } = useStudioProfile()
   const sectionRef = useRef(null)
   const [isLoading, setIsLoading] = useState(false)
   const [estimateResult, setEstimateResult] = useState(null)
@@ -685,7 +688,11 @@ export default function Estimate() {
                   </div>
 
                   <a
-                    href={buildEstimateWhatsAppUrl(computedEstimate, i18n.language)}
+                    href={buildEstimateWhatsAppUrl(
+                      computedEstimate,
+                      i18n.language,
+                      publicProfile.whatsappNumber
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors hover:bg-forest-soft"

@@ -5,6 +5,7 @@ import {
   calculatePaymentTerms,
   formatRupiah,
 } from '@/helpers'
+import { useStudioProfile } from '@/context/studioProfileContext'
 
 /**
  * Printable & exportable Grove Invoice Document component.
@@ -15,6 +16,7 @@ const GroveInvoiceDocument = forwardRef(function GroveInvoiceDocument(
   { invoice, className = '' },
   ref
 ) {
+  const { studioProfile } = useStudioProfile()
   if (!invoice) return null
 
   const items =
@@ -87,13 +89,13 @@ const GroveInvoiceDocument = forwardRef(function GroveInvoiceDocument(
             />
             <div>
               <h1 className="text-base sm:text-lg font-black tracking-tight text-zinc-900">
-                GROVE TECHNOLOGIES INC.
+                {studioProfile.studioName.toUpperCase()}
               </h1>
               <p className="text-xs text-zinc-500 font-medium">
                 Cloud & IT Workspace Studio Solutions
               </p>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                https://grove.dev • billing@grove.dev
+                https://grovelabs.id • {studioProfile.contactEmail}
               </p>
             </div>
           </div>
@@ -262,21 +264,27 @@ const GroveInvoiceDocument = forwardRef(function GroveInvoiceDocument(
               <tbody>
                 <tr>
                   <td className="w-24 py-0.5 text-zinc-500 font-medium">Bank</td>
-                  <td className="py-0.5 font-medium text-zinc-900">Bank Mandiri (IDR)</td>
+                  <td className="py-0.5 font-medium text-zinc-900">
+                    {studioProfile.bankName} (IDR)
+                  </td>
                 </tr>
                 <tr>
                   <td className="w-24 py-0.5 text-zinc-500 font-medium">No. Rekening</td>
                   <td className="py-0.5 font-mono font-semibold text-zinc-900">
-                    132-00-9842109-1
+                    {studioProfile.bankAccountNumber}
                   </td>
                 </tr>
                 <tr>
                   <td className="w-24 py-0.5 text-zinc-500 font-medium">Atas nama</td>
-                  <td className="py-0.5 text-zinc-800">PT Grove Technologies Indonesia</td>
+                  <td className="py-0.5 text-zinc-800">
+                    {studioProfile.bankAccountHolder}
+                  </td>
                 </tr>
                 <tr>
                   <td className="w-24 py-0.5 text-zinc-500 font-medium">Swift Code</td>
-                  <td className="py-0.5 font-mono text-zinc-800">BMRIIDJA</td>
+                  <td className="py-0.5 font-mono text-zinc-800">
+                    {studioProfile.swiftCode}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -315,7 +323,7 @@ const GroveInvoiceDocument = forwardRef(function GroveInvoiceDocument(
             CATATAN
           </h3>
           <p className="text-[11px] text-zinc-600 leading-relaxed">
-            Mohon lakukan pembayaran sebelum tanggal jatuh tempo dan kirim bukti transfer ke billing@grove.dev dengan menyebut nomor invoice. Terima kasih atas kepercayaan Anda.
+            Mohon lakukan pembayaran sebelum tanggal jatuh tempo dan kirim bukti transfer ke {studioProfile.contactEmail} dengan menyebut nomor invoice. Terima kasih atas kepercayaan Anda.
           </p>
         </div>
       </div>
@@ -323,7 +331,7 @@ const GroveInvoiceDocument = forwardRef(function GroveInvoiceDocument(
       {/* Document Footer */}
       <div className="relative z-10 pt-4 mt-6 border-t border-zinc-200 text-center">
         <p className="text-[11px] text-zinc-400 font-medium tracking-wide">
-          Grove Technologies Inc. • https://grove.dev • billing@grove.dev
+          {studioProfile.studioName} • https://grovelabs.id • {studioProfile.contactEmail}
         </p>
       </div>
     </div>

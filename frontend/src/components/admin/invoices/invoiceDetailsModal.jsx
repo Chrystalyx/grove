@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Printer, X, Loader2 } from 'lucide-react'
 import { formatRupiah } from '@/helpers'
+import { useStudioProfile } from '@/context/studioProfileContext'
 
 const STATUS_OPTIONS = [
   {
@@ -32,6 +33,8 @@ export default function InvoiceDetailsModal({
   onUpdateStatus,
   isUpdating = false,
 }) {
+  const { studioProfile } = useStudioProfile()
+
   // Close modal on Escape key press
   useEffect(() => {
     if (!invoice) return
@@ -76,7 +79,7 @@ export default function InvoiceDetailsModal({
                 id="invoice-details-title"
                 className="font-bold text-base text-zinc-900 dark:text-zinc-100"
               >
-                Grove Technologies Inc.
+                {studioProfile.studioName}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Cloud & IT Workspace Studio Solutions
@@ -226,9 +229,12 @@ export default function InvoiceDetailsModal({
           <div>
             <span className="text-zinc-400 block mb-0.5">Payment Wire Details:</span>
             <p className="font-mono text-zinc-700 dark:text-zinc-300">
-              Bank Mandiri • Acc: 132-00-9842109-1 (IDR)
+              {studioProfile.bankName} • Acc: {studioProfile.bankAccountNumber} (IDR)
             </p>
-            <p className="text-[11px] text-zinc-400">Swift Code: BMRIIDJA</p>
+            <p className="text-[11px] text-zinc-400">
+              {studioProfile.bankAccountHolder}
+              {studioProfile.swiftCode ? ` • Swift Code: ${studioProfile.swiftCode}` : ''}
+            </p>
           </div>
 
           <div className="text-right space-y-1">

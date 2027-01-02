@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react'
 import logoGrove from '@/assets/Logo_Grove.png'
 import { formatRupiah } from '@/helpers'
+import { useStudioProfile } from '@/context/studioProfileContext'
 
 const TRACK_LABELS = {
   technical: 'Technical',
@@ -224,6 +225,7 @@ const GroveSdlcDocument = forwardRef(function GroveSdlcDocument(
   },
   ref
 ) {
+  const { studioProfile } = useStudioProfile()
   const generatedLabel = new Date().toLocaleString('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -272,7 +274,7 @@ const GroveSdlcDocument = forwardRef(function GroveSdlcDocument(
             />
             <div>
               <h1 className="text-base font-black tracking-tight text-zinc-900">
-                GROVE TECHNOLOGIES INC.
+                {studioProfile.studioName.toUpperCase()}
               </h1>
               <p className="text-[11px] text-zinc-500">
                 Enterprise Workspace & Software Delivery Studio
@@ -388,7 +390,7 @@ const GroveSdlcDocument = forwardRef(function GroveSdlcDocument(
 
       {/* Footer */}
       <div className="relative z-10 mt-8 pt-3 border-t border-zinc-200 flex items-center justify-between text-[10px] text-zinc-400">
-        <span>Grove Technologies Inc. • {workspace?.name || 'Workspace'}</span>
+        <span>{studioProfile.studioName} • {workspace?.name || 'Workspace'}</span>
         <span>{scopeTitle}</span>
       </div>
     </div>

@@ -73,7 +73,8 @@ export function AuthProvider({ children }) {
       localStorage.removeItem('grove_user')
       setToken(null)
       setUser(null)
-      window.location.hash = '#login'
+      window.history.replaceState(null, '', '/grove-portal')
+      window.dispatchEvent(new PopStateEvent('popstate'))
     }
   }
 
