@@ -865,30 +865,101 @@ function formatPackagePrice(amount, lang) {
 }
 
 function buildPackageWhatsAppUrl({
+  serviceCategory,
   packageName,
-  formattedPrice,
-  selectedAddonNames = [],
+  basePrice,
+  selectedAddons = [],
   lang,
   whatsappNumber = FALLBACK_WHATSAPP_NUMBER,
+  studioName = 'Grove Technologies Inc.',
 }) {
-  const addonLine =
-    selectedAddonNames.length > 0
-      ? lang === 'en'
-        ? `\nOptional add-ons: ${selectedAddonNames.join(', ')}.`
-        : `\nTambahan add-ons: ${selectedAddonNames.join(', ')}.`
-      : ''
+  const isId = lang === 'id'
+  const lines = []
 
-  const message =
-    lang === 'en'
-      ? formattedPrice
-        ? `Hi GroveLabs! I'm interested in the *${packageName}* package (starting from ${formattedPrice}).${addonLine} Could we discuss the details and timeline?`
-        : `Hi GroveLabs! I'm interested in the *${packageName}* service.${addonLine} Could we discuss the details and timeline?`
-      : formattedPrice
-        ? `Halo GroveLabs! Saya tertarik dengan paket *${packageName}* (mulai dari ${formattedPrice}).${addonLine} Bisa diskusi lebih lanjut mengenai detail dan jadwal pengerjaannya?`
-        : `Halo GroveLabs! Saya tertarik dengan layanan *${packageName}*.${addonLine} Bisa diskusi lebih lanjut mengenai detail dan jadwal pengerjaannya?`
+  lines.push(
+    isId
+      ? `Halo ${studioName}, saya tertarik untuk mendiskusikan paket berikut:`
+      : `Hello ${studioName}, I would like to discuss the following package:`
+  )
+  lines.push('')
+  lines.push(`*${isId ? 'Layanan' : 'Service'}:* ${serviceCategory}`)
+  lines.push(`*${isId ? 'Paket' : 'Package'}:* ${packageName}`)
+
+  const numericBase = Number(basePrice) || 0
+  if (numericBase > 0) {
+    lines.push(
+      `*${isId ? 'Harga Paket' : 'Package Price'}:* ${formatPackagePrice(numericBase, lang)}`
+    )
+  }
+
+  let oneTimeAddonsTotal = 0
+  let monthlyAddonsTotal = 0
+
+  if (selectedAddons.length > 0) {
+    lines.push('')
+    lines.push(`*${isId ? 'Add-ons Dipilih' : 'Selected Add-ons'}:*`)
+    selectedAddons.forEach((addon) => {
+      const name = pickLocale(addon.name, lang)
+      const cycleText = pickLocale(addon.cycle, lang)
+      const cycleEn = String(addon.cycle?.en || '').toLowerCase()
+      const cycleId = String(addon.cycle?.id || '').toLowerCase()
+      const isMonthly = cycleEn.includes('month') || cycleId.includes('bulan')
+      const isPercent = typeof addon.percentDiscount === 'number'
+
+      if (isPercent) {
+        lines.push(`- ${name} (${addon.percentDiscount}% · ${cycleText})`)
+        return
+      }
+
+      const addonPrice = Number(lang === 'en' ? addon.usd : addon.idr) || 0
+      const formattedAddonPrice = formatPackagePrice(addonPrice, lang)
+      const cycleSuffix = cycleText.startsWith('/') ? cycleText : ` · ${cycleText}`
+      lines.push(`- ${name} (${formattedAddonPrice}${cycleSuffix})`)
+
+      if (isMonthly) {
+        monthlyAddonsTotal += addonPrice
+      } else {
+        oneTimeAddonsTotal += addonPrice
+      }
+    })
+  }
+
+  if (numericBase > 0 || oneTimeAddonsTotal > 0 || monthlyAddonsTotal > 0) {
+    const upfrontTotal = numericBase + oneTimeAddonsTotal
+    lines.push('')
+    lines.push(`*${isId ? 'Ringkasan Estimasi' : 'Cost Summary'}:*`)
+
+    if (upfrontTotal > 0) {
+      const dpAmount = Math.round(upfrontTotal * 0.5)
+      const finalAmount = upfrontTotal - dpAmount
+      lines.push(
+        `${isId ? 'Total Biaya Awal (Sekali Bayar)' : 'Total Upfront Estimate (One-Time)'}: ${formatPackagePrice(upfrontTotal, lang)}`
+      )
+      lines.push(
+        `- ${isId ? 'Tahap 1 (DP 50%)' : 'Stage 1 (DP 50%)'}: ${formatPackagePrice(dpAmount, lang)}`
+      )
+      lines.push(
+        `- ${isId ? 'Tahap 2 (Pelunasan 50%)' : 'Stage 2 (Final 50%)'}: ${formatPackagePrice(finalAmount, lang)}`
+      )
+    }
+
+    if (monthlyAddonsTotal > 0) {
+      const perMonth = isId ? '/bulan' : '/month'
+      lines.push(
+        `${isId ? 'Biaya Bulanan Berjalan' : 'Monthly Recurring'}: ${formatPackagePrice(monthlyAddonsTotal, lang)}${perMonth}`
+      )
+    }
+  }
+
+  lines.push('')
+  lines.push(
+    isId
+      ? 'Bisa dijadwalkan diskusi lebih lanjut mengenai detail kebutuhan dan timeline pengerjaannya? Terima kasih!'
+      : 'Could we schedule a quick discussion on the scope and timeline? Thank you!'
+  )
 
   const targetNumber = String(whatsappNumber || FALLBACK_WHATSAPP_NUMBER).replace(/\D/g, '')
-  return `https://wa.me/${targetNumber}?text=${encodeURIComponent(message)}`
+  return `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`
 }
 
 export default function ServiceCatalog({
@@ -1071,22 +1142,30 @@ export default function ServiceCatalog({
     activeCatalogMeta?.deliverables || activeSolution.deliverables || []
   const activeAddons = isWeb ? WEB_ADDONS : MOBILE_ADDONS
 
-  const selectedAddonNames = useMemo(
+  const selectedAddons = useMemo(
     () =>
       !isCustomPackage
-        ? activeAddons
-            .filter((addon) => selectedAddonCodes.includes(addon.code))
-            .map((addon) => pickLocale(addon.name, lang))
+        ? activeAddons.filter((addon) => selectedAddonCodes.includes(addon.code))
         : [],
-    [isCustomPackage, activeAddons, selectedAddonCodes, lang],
+    [isCustomPackage, activeAddons, selectedAddonCodes],
   )
 
+  const serviceCategoryLabel = isWeb
+    ? lang === 'id'
+      ? 'Web Development'
+      : 'Web Development'
+    : lang === 'id'
+      ? 'Mobile App Development (iOS & Android)'
+      : 'Mobile App Development (iOS & Android)'
+
   const whatsappUrl = buildPackageWhatsAppUrl({
+    serviceCategory: serviceCategoryLabel,
     packageName: pickLocale(activeSolution.name, lang),
-    formattedPrice: activeBasePrice ? formatPackagePrice(activeBasePrice, lang) : null,
-    selectedAddonNames,
+    basePrice: activeBasePrice,
+    selectedAddons,
     lang,
     whatsappNumber: publicProfile.whatsappNumber,
+    studioName: publicProfile.studioName,
   })
 
   return (
@@ -1486,10 +1565,10 @@ export default function ServiceCatalog({
                       ? lang === 'id'
                         ? 'Diskusi Proyek Anda'
                         : 'Talk With Us'
-                      : selectedAddonNames.length > 0
+                      : selectedAddons.length > 0
                         ? lang === 'id'
-                          ? `Tanyakan Paket + ${selectedAddonNames.length} Add-on`
-                          : `Ask About Package + ${selectedAddonNames.length} Add-on${selectedAddonNames.length > 1 ? 's' : ''}`
+                          ? `Tanyakan Paket + ${selectedAddons.length} Add-on`
+                          : `Ask About Package + ${selectedAddons.length} Add-on${selectedAddons.length > 1 ? 's' : ''}`
                         : t('servicePage.consultPackageCta')}
                   </PillButton>
                 </div>
