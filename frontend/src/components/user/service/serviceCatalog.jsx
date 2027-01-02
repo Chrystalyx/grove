@@ -10,8 +10,41 @@ import { MacVideoMockup } from '@/components/ui/MacVideoMockup'
 import { IphoneSwipper } from '@/components/ui/IphoneSwipper'
 import { SERVICE_MOCKUP_CONFIG, SERVICE_PILLARS } from './serviceData'
 import { pickLocale, resolveSolutionFromHash } from './serviceHelpers'
+import { catalogueService } from '@/services/index'
 
-const GROVE_WHATSAPP_NUMBER = (
+const CATALOG_CODE_MAP = {
+  'web-landing-static': 'landing-page-static',
+  'web-landing-cms': 'landing-page-cms',
+  'web-profile-static': 'company-profile-static',
+  'web-profile-cms': 'company-profile-cms',
+  'web-corporate-static': 'corporate-website-static',
+  'web-corporate-cms': 'corporate-website-cms',
+  'web-ecommerce-catalog': 'ecommerce-catalog',
+  'web-system-inventory': 'web-system-inventory',
+  'web-system-hris': 'web-system-hris',
+  'web-system-finance': 'web-system-finance',
+  'web-system-erp': 'web-system-erp',
+  'mobile-catalog-whatsapp': 'mobile-catalog-whatsapp',
+  'mobile-loyalty-member': 'mobile-loyalty-member',
+  'mobile-booking-appointment': 'mobile-booking-appointment',
+  'mobile-commerce-checkout': 'mobile-commerce-checkout',
+  'mobile-field-ops-hris': 'mobile-field-ops-hris',
+  'mobile-marketplace-tracking': 'mobile-marketplace-tracking',
+}
+
+function computeStrikeThrough(price, lang) {
+  const num = Number(price) || 0
+  if (num <= 0) return null
+  const raw = num * 1.25
+  if (lang === 'en') {
+    return Math.round(raw / 5) * 5
+  }
+  return Math.round(raw / 50000) * 50000
+}
+
+import { useStudioProfile } from '@/context/studioProfileContext'
+
+const FALLBACK_WHATSAPP_NUMBER = (
   import.meta.env.VITE_WHATSAPP_NUMBER || '6285865840194'
 ).replace(/\D/g, '')
 
@@ -22,7 +55,7 @@ const GROVE_WHATSAPP_NUMBER = (
 const WEB_CATALOG_PRICELIST = {
   'web-landing-static': {
     idr: 1500000,
-    usd: 245,
+    usd: 95,
     renewal: {
       en: 'Domain only (~$22/year)',
       id: 'Domain saja (~Rp 350.000/tahun)',
@@ -836,6 +869,7 @@ function buildPackageWhatsAppUrl({
   formattedPrice,
   selectedAddonNames = [],
   lang,
+  whatsappNumber = FALLBACK_WHATSAPP_NUMBER,
 }) {
   const addonLine =
     selectedAddonNames.length > 0
@@ -853,7 +887,8 @@ function buildPackageWhatsAppUrl({
         ? `Halo GroveLabs! Saya tertarik dengan paket *${packageName}* (mulai dari ${formattedPrice}).${addonLine} Bisa diskusi lebih lanjut mengenai detail dan jadwal pengerjaannya?`
         : `Halo GroveLabs! Saya tertarik dengan layanan *${packageName}*.${addonLine} Bisa diskusi lebih lanjut mengenai detail dan jadwal pengerjaannya?`
 
-  return `https://wa.me/${GROVE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+  const targetNumber = String(whatsappNumber || FALLBACK_WHATSAPP_NUMBER).replace(/\D/g, '')
+  return `https://wa.me/${targetNumber}?text=${encodeURIComponent(message)}`
 }
 
 export default function ServiceCatalog({
@@ -861,6 +896,7 @@ export default function ServiceCatalog({
   activePillar = 'web',
 }) {
   const { t, i18n } = useTranslation()
+  const { publicProfile } = useStudioProfile()
   const lang = i18n.language?.startsWith('en') ? 'en' : 'id'
   const pillar = propPillar || SERVICE_PILLARS[activePillar] || SERVICE_PILLARS.web
   const isWeb = pillar.id === 'web'
@@ -880,6 +916,30 @@ export default function ServiceCatalog({
   )
   const [videoIndex, setVideoIndex] = useState(0)
   const [selectedAddonCodes, setSelectedAddonCodes] = useState([])
+  const [liveCatalogueByCode, setLiveCatalogueByCode] = useState({})
+
+  useEffect(() => {
+    let active = true
+    catalogueService
+      .getCatalogue({ isActive: 'true' })
+      .then((res) => {
+        if (!active) return
+        const rows = Array.isArray(res?.data?.items)
+          ? res.data.items
+          : Array.isArray(res?.data)
+            ? res.data
+            : []
+        const map = {}
+        for (const item of rows) {
+          if (item?.code) map[item.code] = item
+        }
+        setLiveCatalogueByCode(map)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const toggleAddon = (code) => {
     setSelectedAddonCodes((prev) =>
@@ -996,12 +1056,17 @@ export default function ServiceCatalog({
   const activeCatalogMeta = isWeb
     ? WEB_CATALOG_PRICELIST[activeSolution.id]
     : MOBILE_CATALOG_PRICELIST[activeSolution.id]
-  const activeBasePrice = activeCatalogMeta
+  const liveItem = liveCatalogueByCode[CATALOG_CODE_MAP[activeSolution.id]]
+  const activeBasePrice = liveItem
     ? lang === 'en'
-      ? activeCatalogMeta.usd
-      : activeCatalogMeta.idr
-    : null
-  const activeStrikePrice = activeBasePrice ? activeBasePrice * 1.25 : null
+      ? Number(liveItem.priceUsd) || activeCatalogMeta?.usd || null
+      : Number(liveItem.price) || activeCatalogMeta?.idr || null
+    : activeCatalogMeta
+      ? lang === 'en'
+        ? activeCatalogMeta.usd
+        : activeCatalogMeta.idr
+      : null
+  const activeStrikePrice = computeStrikeThrough(activeBasePrice, lang)
   const activeDeliverables =
     activeCatalogMeta?.deliverables || activeSolution.deliverables || []
   const activeAddons = isWeb ? WEB_ADDONS : MOBILE_ADDONS
@@ -1021,6 +1086,7 @@ export default function ServiceCatalog({
     formattedPrice: activeBasePrice ? formatPackagePrice(activeBasePrice, lang) : null,
     selectedAddonNames,
     lang,
+    whatsappNumber: publicProfile.whatsappNumber,
   })
 
   return (

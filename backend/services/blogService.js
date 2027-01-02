@@ -186,10 +186,18 @@ const blogService = {
     const updateData = { ...payload };
     delete updateData.editLang;
 
-    if (updateData.slug && updateData.slug !== blog.slug) {
+    const explicitSlugChanged =
+      updateData.slug && updateData.slug.trim() && slugify(updateData.slug) !== blog.slug;
+    const titleChanged =
+      updateData.title !== undefined &&
+      String(updateData.title || "").trim() &&
+      String(updateData.title).trim() !== blog.title;
+
+    if (explicitSlugChanged) {
       const slugCandidate = slugify(updateData.slug);
       const collision = await Blog.findOne({
         where: { slug: slugCandidate, id: { [Op.ne]: id } },
+        paranoid: false,
       });
       if (collision) {
         const error = new Error(`Article slug '${slugCandidate}' is already in use`);
@@ -197,6 +205,19 @@ const blogService = {
         throw error;
       }
       updateData.slug = slugCandidate;
+    } else if (titleChanged) {
+      let baseSlug = slugify(updateData.title) || `article-${Date.now()}`;
+      let candidate = baseSlug;
+      let suffix = 2;
+      while (
+        await Blog.findOne({
+          where: { slug: candidate, id: { [Op.ne]: id } },
+          paranoid: false,
+        })
+      ) {
+        candidate = `${baseSlug}-${suffix++}`;
+      }
+      updateData.slug = candidate;
     }
 
     const hasTextChanges =

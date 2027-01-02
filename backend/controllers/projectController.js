@@ -81,6 +81,31 @@ const projectController = {
     }
   },
 
+  "translate-Project": async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const result = await projectService["translate-Project"](id, {
+        targetLang: req.body?.targetLang,
+        force: Boolean(req.body?.force),
+      });
+
+      res
+        .status(200)
+        .json(
+          responseHelper["format-SuccessResponse"](
+            result,
+            result.translated
+              ? "Project translated successfully"
+              : result.cached
+                ? "Loaded cached project translation"
+                : result.skippedReason || "Translation skipped"
+          )
+        );
+    } catch (err) {
+      next(err);
+    }
+  },
+
   "delete-Project": async (req, res, next) => {
     try {
       const { id } = req.params;

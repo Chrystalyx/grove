@@ -13,6 +13,7 @@ import {
 import LegalViewer from '@/pages/legal/legalViewer'
 import { ToastProvider } from '@/context/toastContext'
 import { AuthProvider, useAuth } from '@/context/authContext'
+import { StudioProfileProvider } from '@/context/studioProfileContext'
 import LiquidWaveSpinner from '@/context/liquidWaveSpinner'
 
 const AdminLayout = lazy(() => import('@/components/admin/layouts/adminLayouts'))
@@ -29,7 +30,8 @@ function resolveRoute() {
   if (hash) {
     if (hash === '#privacy' || hash.startsWith('#privacy?') || hash.startsWith('#privacy/') || hash.startsWith('#privacy-')) return 'privacy'
     if (hash === '#terms' || hash.startsWith('#terms?') || hash.startsWith('#terms/') || hash.startsWith('#terms-')) return 'terms'
-    if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'login'
+    if (hash === '#grove-portal' || hash.startsWith('#grove-portal?') || hash.startsWith('#grove-portal/')) return 'login'
+    if (hash === '#login' || hash.startsWith('#login?') || hash.startsWith('#login/')) return 'hidden-login'
     if (hash === '#contact' || hash === '#contact-us' || hash.startsWith('#contact?') || hash.startsWith('#contact-us?') || hash.startsWith('#contact/') || hash.startsWith('#contact-us/')) return 'contact'
     if (
       hash === '#service-web' ||
@@ -82,7 +84,8 @@ function resolveRoute() {
   // 2. Support clean SEO URLs (/projects, /project/:slug, /blog, /blog/:slug, /contact, /privacy, /terms)
   if (pathname === '/privacy') return 'privacy'
   if (pathname === '/terms') return 'terms'
-  if (pathname === '/login') return 'login'
+  if (pathname === '/grove-portal') return 'login'
+  if (pathname === '/login') return 'hidden-login'
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin'
   if (pathname === '/contact' || pathname === '/contact-us') return 'contact'
   if (pathname === '/services/web-development' || pathname === '/service/web-development') {
@@ -140,16 +143,22 @@ function AppContent() {
   }, [])
 
   const activeRoute =
-    !isLoading && currentRoute === 'admin' && !isAuthenticated
-      ? 'login'
-      : !isLoading && currentRoute === 'login' && isAuthenticated
-        ? 'admin'
-        : currentRoute
+    currentRoute === 'hidden-login'
+      ? 'home'
+      : !isLoading && currentRoute === 'admin' && !isAuthenticated
+        ? 'login'
+        : !isLoading && currentRoute === 'login' && isAuthenticated
+          ? 'admin'
+          : currentRoute
 
   useEffect(() => {
+    if (currentRoute === 'hidden-login') {
+      window.history.replaceState(null, '', '/')
+      return
+    }
     if (isLoading) return
     if (currentRoute === 'admin' && !isAuthenticated) {
-      window.history.replaceState(null, '', '/login')
+      window.history.replaceState(null, '', '/grove-portal')
     } else if (currentRoute === 'login' && isAuthenticated) {
       window.history.replaceState(null, '', '/admin/dashboard')
     }
@@ -252,9 +261,11 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <ToastProvider>
-        <AppContent />
-      </ToastProvider>
+      <StudioProfileProvider>
+        <ToastProvider>
+          <AppContent />
+        </ToastProvider>
+      </StudioProfileProvider>
     </AuthProvider>
   )
 }

@@ -1,13 +1,16 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "source": "https://andikadevs.space/id/jasa/",
   "currency": "IDR",
   "currencies": {
     "default": "IDR",
-    "supported": ["IDR", "USD"],
+    "supported": [
+      "IDR",
+      "USD"
+    ],
     "idrToUsdRate": 16000
   },
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2027-01-02",
   "terms": {
     "paymentScheme": "50/50",
     "dpPercent": 50,
@@ -318,6 +321,350 @@
       ],
       "isActive": true,
       "sortOrder": 7
+    },
+    {
+      "code": "web-system-inventory",
+      "name": "Inventory & Warehouse Management System",
+      "category": "Web System",
+      "summary": "Web-based inventory and warehouse platform with SKU catalog, stock ledger, PO, stock opname, and Excel/PDF exports.",
+      "price": 12000000,
+      "priceUsd": 750,
+      "billingCycle": "one-time",
+      "durationLabel": "4-6 weeks",
+      "durationDaysMin": 28,
+      "durationDaysMax": 42,
+      "renewalPrice": 1500000,
+      "renewalPriceUsd": 95,
+      "renewalLabel": "Domain + cloud hosting (Rp 1,500,000/year)",
+      "renewalLabelUsd": "Domain + cloud hosting (/year)",
+      "deliverables": [
+        "Overview dashboard with SKU summary, stock value & low-stock alerts",
+        "Product, category, variant & unit master catalog",
+        "Stock-in, stock-out & digital stock ledger tracking",
+        "Supplier directory, Purchase Orders (PO) & stock opname",
+        "Daily/monthly inventory reports with Excel & PDF export",
+        "Role-based user access (Warehouse, Supervisor, Owner) & 3-month bug warranty"
+      ],
+      "keywords": [
+        "inventory",
+        "gudang",
+        "warehouse",
+        "stok",
+        "stock",
+        "sku",
+        "purchase order",
+        "opname",
+        "web system",
+        "sistem gudang"
+      ],
+      "isActive": true,
+      "sortOrder": 8
+    },
+    {
+      "code": "web-system-hris",
+      "name": "HRIS & Attendance Web System",
+      "category": "Web System",
+      "summary": "Human resource web platform covering employee directory, attendance, shifts, leave approvals, payroll, and digital payslips.",
+      "price": 15000000,
+      "priceUsd": 950,
+      "billingCycle": "one-time",
+      "durationLabel": "5-8 weeks",
+      "durationDaysMin": 35,
+      "durationDaysMax": 56,
+      "renewalPrice": 1500000,
+      "renewalPriceUsd": 95,
+      "renewalLabel": "Domain + cloud hosting (Rp 1,500,000/year)",
+      "renewalLabelUsd": "Domain + cloud hosting (/year)",
+      "deliverables": [
+        "HR dashboard with active headcount, daily attendance & pending approvals",
+        "Employee directory, contract records & department hierarchy",
+        "Online attendance check-in/out & flexible shift schedules",
+        "Leave, permit & overtime requests with manager approval flow",
+        "Monthly payroll calculation & downloadable PDF digital payslips",
+        "Excel/PDF HR reports, role-based access & 3-month bug warranty"
+      ],
+      "keywords": [
+        "hris",
+        "hr",
+        "karyawan",
+        "payroll",
+        "gaji",
+        "slip gaji",
+        "absensi",
+        "cuti",
+        "shift",
+        "human resource"
+      ],
+      "isActive": true,
+      "sortOrder": 9
+    },
+    {
+      "code": "web-system-finance",
+      "name": "Finance, Invoicing & Cashflow System",
+      "category": "Web System",
+      "summary": "Financial web dashboard with automated PDF invoicing, AR/AP ledgers, expense reimbursements, cashflow, and P&L reporting.",
+      "price": 15000000,
+      "priceUsd": 950,
+      "billingCycle": "one-time",
+      "durationLabel": "5-8 weeks",
+      "durationDaysMin": 35,
+      "durationDaysMax": 56,
+      "renewalPrice": 1500000,
+      "renewalPriceUsd": 95,
+      "renewalLabel": "Domain + cloud hosting (Rp 1,500,000/year)",
+      "renewalLabelUsd": "Domain + cloud hosting (/year)",
+      "deliverables": [
+        "Finance dashboard with income, expenses, net cashflow & overdue invoices",
+        "Automated PDF invoicing with Unpaid/Partial/Paid status tracking",
+        "Client receivables & vendor payables ledger",
+        "Income, operational expense & staff reimbursement tracker with receipt uploads",
+        "Cashflow and Profit & Loss reports per period (Excel & PDF export)",
+        "Multi-account cash/bank tracking, audit trail & 3-month bug warranty"
+      ],
+      "keywords": [
+        "finance",
+        "keuangan",
+        "invoice",
+        "akuntansi",
+        "accounting",
+        "cashflow",
+        "arus kas",
+        "laba rugi",
+        "reimbursement",
+        "piutang"
+      ],
+      "isActive": true,
+      "sortOrder": 10
+    },
+    {
+      "code": "web-system-erp",
+      "name": "Custom Mini-ERP & Operations Suite",
+      "category": "Web System",
+      "summary": "Integrated operations suite uniting executive KPIs, inventory, purchasing, sales orders, finance ledger, and core HR.",
+      "price": 35000000,
+      "priceUsd": 2200,
+      "billingCycle": "one-time",
+      "durationLabel": "8-12 weeks",
+      "durationDaysMin": 56,
+      "durationDaysMax": 84,
+      "renewalPrice": 3000000,
+      "renewalPriceUsd": 190,
+      "renewalLabel": "Domain + dedicated cloud server (from Rp 3,000,000/year)",
+      "renewalLabelUsd": "Domain + dedicated cloud server (from /year)",
+      "deliverables": [
+        "Executive dashboard unifying Sales, Inventory, Cashflow & Team KPIs",
+        "Integrated Inventory & Purchasing module synced with transactions",
+        "Sales Orders, Quotations, Delivery Notes & automated Invoicing",
+        "Connected Finance & Cashflow ledger linked directly to invoices & POs",
+        "Core HR module (employee directory, attendance, leave & basic payroll)",
+        "Multi-role RBAC approvals, full audit trail & 3-month bug warranty"
+      ],
+      "keywords": [
+        "erp",
+        "mini erp",
+        "enterprise",
+        "sales order",
+        "surat jalan",
+        "operasional",
+        "multi divisi",
+        "custom system"
+      ],
+      "isActive": true,
+      "sortOrder": 11
+    },
+    {
+      "code": "mobile-catalog-whatsapp",
+      "name": "Catalog & Order App (WhatsApp Flow)",
+      "category": "Mobile App",
+      "summary": "Mobile app for UMKM, bakeries, or retail brands to browse catalogs, manage carts, and send structured orders to WhatsApp.",
+      "price": 18000000,
+      "priceUsd": 1125,
+      "billingCycle": "one-time",
+      "durationLabel": "4-6 weeks",
+      "durationDaysMin": 28,
+      "durationDaysMax": 42,
+      "renewalPrice": 4800000,
+      "renewalPriceUsd": 300,
+      "renewalLabel": "Cloud backend + store/maintenance (~Rp 4,800,000/year)",
+      "renewalLabelUsd": "Cloud backend + Apple Dev renewal (~$300/year)",
+      "deliverables": [
+        "Android & iOS build (Flutter/React Native)",
+        "Product catalog, categories, variants, and cart",
+        "Direct WhatsApp checkout payload & basic admin panel",
+        "Push notification setup & 3-month bug warranty"
+      ],
+      "keywords": [
+        "mobile app",
+        "katalog",
+        "umkm",
+        "order",
+        "whatsapp",
+        "android",
+        "ios"
+      ],
+      "isActive": true,
+      "sortOrder": 12
+    },
+    {
+      "code": "mobile-loyalty-member",
+      "name": "Loyalty & Digital Member App",
+      "category": "Mobile App",
+      "summary": "Customer retention app for F&B chains, clinics, or retail outlets with QR member cards, points, vouchers, and promo feeds.",
+      "price": 28000000,
+      "priceUsd": 1750,
+      "billingCycle": "one-time",
+      "durationLabel": "6-8 weeks",
+      "durationDaysMin": 42,
+      "durationDaysMax": 56,
+      "renewalPrice": 6500000,
+      "renewalPriceUsd": 406,
+      "renewalLabel": "Cloud DB + push service + maintenance (~Rp 6,500,000/year)",
+      "renewalLabelUsd": "Cloud DB + Apple Dev renewal (~$406/year)",
+      "deliverables": [
+        "Auth (OTP/email), digital member QR/barcode, and points ledger",
+        "Voucher redemption & promo banner CMS",
+        "Admin dashboard for member & campaign management",
+        "Store submission support & 3-month bug warranty"
+      ],
+      "keywords": [
+        "loyalty",
+        "member",
+        "poin",
+        "voucher",
+        "qr",
+        "retensi",
+        "mobile app"
+      ],
+      "isActive": true,
+      "sortOrder": 13
+    },
+    {
+      "code": "mobile-booking-appointment",
+      "name": "Booking & Queue App",
+      "category": "Mobile App",
+      "summary": "Appointment and slot-booking app for clinics, salons, workshops, or sports courts with automated reminders and DP payments.",
+      "price": 38000000,
+      "priceUsd": 2375,
+      "billingCycle": "one-time",
+      "durationLabel": "6-10 weeks",
+      "durationDaysMin": 42,
+      "durationDaysMax": 70,
+      "renewalPrice": 8000000,
+      "renewalPriceUsd": 500,
+      "renewalLabel": "Cloud hosting + queue/notification infra (~Rp 8,000,000/year)",
+      "renewalLabelUsd": "Cloud hosting + Apple Dev renewal (~$500/year)",
+      "deliverables": [
+        "Service catalog, staff/court availability slots, and booking flow",
+        "Payment gateway integration (QRIS, VA, e-Wallet)",
+        "Automated booking reminders & staff/admin schedule panel",
+        "3-month bug warranty after launch"
+      ],
+      "keywords": [
+        "booking",
+        "reservasi",
+        "jadwal",
+        "klinik",
+        "salon",
+        "payment gateway"
+      ],
+      "isActive": true,
+      "sortOrder": 14
+    },
+    {
+      "code": "mobile-commerce-checkout",
+      "name": "Full Mobile Commerce App",
+      "category": "Mobile App",
+      "summary": "End-to-end mobile storefront with automated checkout, shipping calculation, order tracking, and inventory admin.",
+      "price": 55000000,
+      "priceUsd": 3438,
+      "billingCycle": "one-time",
+      "durationLabel": "8-12 weeks",
+      "durationDaysMin": 56,
+      "durationDaysMax": 84,
+      "renewalPrice": 11000000,
+      "renewalPriceUsd": 688,
+      "renewalLabel": "Managed cloud + backups + maintenance (~Rp 11,000,000/year)",
+      "renewalLabelUsd": "Managed cloud + Apple Dev renewal (~$688/year)",
+      "deliverables": [
+        "Search, filters, wishlist, cart, and automated payment callbacks",
+        "Shipping rate/resi integration & in-app order status",
+        "Inventory, promo, and order management dashboard",
+        "3-month bug warranty after launch"
+      ],
+      "keywords": [
+        "ecommerce",
+        "toko online",
+        "checkout",
+        "ongkir",
+        "inventory",
+        "mobile app"
+      ],
+      "isActive": true,
+      "sortOrder": 15
+    },
+    {
+      "code": "mobile-field-ops-hris",
+      "name": "Field Operations & Attendance App",
+      "category": "Mobile App",
+      "summary": "Internal workforce app for sales visits, inspections, or field technicians with GPS check-in, photo proof, and offline sync.",
+      "price": 65000000,
+      "priceUsd": 4063,
+      "billingCycle": "one-time",
+      "durationLabel": "8-14 weeks",
+      "durationDaysMin": 56,
+      "durationDaysMax": 98,
+      "renewalPrice": 12000000,
+      "renewalPriceUsd": 750,
+      "renewalLabel": "Private cloud + storage + security patches (~Rp 12,000,000/year)",
+      "renewalLabelUsd": "Private cloud + Apple Dev renewal (~$750/year)",
+      "deliverables": [
+        "GPS attendance, photo evidence upload, and offline-first queue",
+        "Role-based access (staff, supervisor, admin) & approval flow",
+        "Exportable reports (CSV/PDF) & audit logs",
+        "3-month bug warranty after launch"
+      ],
+      "keywords": [
+        "field ops",
+        "sales",
+        "absensi",
+        "gps",
+        "offline",
+        "internal app"
+      ],
+      "isActive": true,
+      "sortOrder": 16
+    },
+    {
+      "code": "mobile-marketplace-tracking",
+      "name": "Multi-Role Marketplace & Tracking Suite",
+      "category": "Mobile App",
+      "summary": "Scalable multi-role app ecosystem (customer, partner/driver, admin) with real-time order/location tracking and payouts.",
+      "price": 120000000,
+      "priceUsd": 7500,
+      "billingCycle": "one-time",
+      "durationLabel": "16-24 weeks",
+      "durationDaysMin": 112,
+      "durationDaysMax": 168,
+      "renewalPrice": 24000000,
+      "renewalPriceUsd": 1500,
+      "renewalLabel": "Scalable cloud + maps/realtime quota + SLA (~Rp 24,000,000/year)",
+      "renewalLabelUsd": "Scalable cloud + Apple Dev renewal (~$1,500/year)",
+      "deliverables": [
+        "Customer & partner/driver app flows plus web admin console",
+        "Live map/status tracking, chat/notifications, and escrow/payout logic",
+        "API documentation, QA staging, and store release support",
+        "3-month bug warranty after launch"
+      ],
+      "keywords": [
+        "marketplace",
+        "multi-vendor",
+        "tracking",
+        "driver",
+        "realtime",
+        "enterprise"
+      ],
+      "isActive": true,
+      "sortOrder": 17
     }
   ],
   "addons": [
@@ -329,7 +676,11 @@
       "price": 350000,
       "priceUsd": 22,
       "billingCycle": "yearly",
-      "keywords": ["domain", ".com", "dns"],
+      "keywords": [
+        "domain",
+        ".com",
+        "dns"
+      ],
       "isActive": true,
       "sortOrder": 1
     },
@@ -341,7 +692,14 @@
       "price": 1500000,
       "priceUsd": 95,
       "billingCycle": "yearly",
-      "keywords": ["hosting", "cloud", "server", "vps", "domain + hosting", "cms hosting"],
+      "keywords": [
+        "hosting",
+        "cloud",
+        "server",
+        "vps",
+        "domain + hosting",
+        "cms hosting"
+      ],
       "isActive": true,
       "sortOrder": 2
     },
@@ -353,7 +711,12 @@
       "price": 300000,
       "priceUsd": 19,
       "billingCycle": "per-unit",
-      "keywords": ["halaman tambahan", "extra page", "additional page", "tambah halaman"],
+      "keywords": [
+        "halaman tambahan",
+        "extra page",
+        "additional page",
+        "tambah halaman"
+      ],
       "isActive": true,
       "sortOrder": 3
     },
@@ -365,7 +728,12 @@
       "price": 300000,
       "priceUsd": 19,
       "billingCycle": "per-request",
-      "keywords": ["update", "revisi tambahan", "ganti konten", "edit konten"],
+      "keywords": [
+        "update",
+        "revisi tambahan",
+        "ganti konten",
+        "edit konten"
+      ],
       "isActive": true,
       "sortOrder": 4
     },
@@ -377,7 +745,12 @@
       "price": 350000,
       "priceUsd": 22,
       "billingCycle": "monthly",
-      "keywords": ["maintenance", "perawatan", "rawat", "monitoring"],
+      "keywords": [
+        "maintenance",
+        "perawatan",
+        "rawat",
+        "monitoring"
+      ],
       "isActive": true,
       "sortOrder": 5
     },
@@ -389,7 +762,14 @@
       "price": 750000,
       "priceUsd": 47,
       "billingCycle": "monthly",
-      "keywords": ["maintenance cms", "backup", "security", "keamanan", "support bulanan", "perawatan cms"],
+      "keywords": [
+        "maintenance cms",
+        "backup",
+        "security",
+        "keamanan",
+        "support bulanan",
+        "perawatan cms"
+      ],
       "isActive": true,
       "sortOrder": 6
     },
@@ -401,9 +781,131 @@
       "price": 1500000,
       "priceUsd": 95,
       "billingCycle": "one-time",
-      "keywords": ["payment gateway", "payment", "bayar", "pembayaran", "qris", "midtrans", "xendit", "stripe", "virtual account", "transfer otomatis"],
+      "keywords": [
+        "payment gateway",
+        "payment",
+        "bayar",
+        "pembayaran",
+        "qris",
+        "midtrans",
+        "xendit",
+        "stripe",
+        "virtual account",
+        "transfer otomatis"
+      ],
       "isActive": true,
       "sortOrder": 7
+    },
+    {
+      "code": "addon-mobile-store-publish",
+      "name": "Store Publishing & Review Setup",
+      "category": "Deployment",
+      "summary": "Assisted submission, store listing assets, privacy policy setup, and review-rejection handling for Google Play and/or App Store.",
+      "price": 1500000,
+      "priceUsd": 94,
+      "billingCycle": "one-time",
+      "keywords": [
+        "play store",
+        "app store",
+        "publish",
+        "submit",
+        "review",
+        "release"
+      ],
+      "isActive": true,
+      "sortOrder": 8
+    },
+    {
+      "code": "addon-mobile-push-otp",
+      "name": "Push Notification & OTP Auth Setup",
+      "category": "Integration",
+      "summary": "Firebase Cloud Messaging / APNs configuration plus SMS or WhatsApp OTP verification flow.",
+      "price": 1800000,
+      "priceUsd": 113,
+      "billingCycle": "one-time",
+      "keywords": [
+        "push notification",
+        "fcm",
+        "apns",
+        "otp",
+        "login",
+        "notifikasi"
+      ],
+      "isActive": true,
+      "sortOrder": 9
+    },
+    {
+      "code": "addon-mobile-maps-shipping",
+      "name": "Maps, Ongkir & Tracking Integration",
+      "category": "Integration",
+      "summary": "Address autocomplete, courier rate calculation, airbill/resi lookup, and live delivery status integration.",
+      "price": 2500000,
+      "priceUsd": 156,
+      "billingCycle": "one-time",
+      "keywords": [
+        "maps",
+        "ongkir",
+        "resi",
+        "kurir",
+        "tracking",
+        "lokasi"
+      ],
+      "isActive": true,
+      "sortOrder": 10
+    },
+    {
+      "code": "addon-mobile-analytics-crash",
+      "name": "Analytics, Crashlytics & ASO Pack",
+      "category": "Optimization",
+      "summary": "Event tracking, crash monitoring setup, and basic App Store Optimization (keywords, screenshots, title framing).",
+      "price": 1200000,
+      "priceUsd": 75,
+      "billingCycle": "one-time",
+      "keywords": [
+        "analytics",
+        "crashlytics",
+        "aso",
+        "tracking event",
+        "monitoring"
+      ],
+      "isActive": true,
+      "sortOrder": 11
+    },
+    {
+      "code": "addon-mobile-maintenance-lite",
+      "name": "Mobile App Maintenance (Lite)",
+      "category": "Maintenance",
+      "summary": "Monthly uptime/crash checks, OS SDK compatibility patches, and minor UI/copy adjustments.",
+      "price": 1200000,
+      "priceUsd": 75,
+      "billingCycle": "monthly",
+      "keywords": [
+        "maintenance",
+        "perawatan",
+        "patch",
+        "sdk",
+        "support bulanan"
+      ],
+      "isActive": true,
+      "sortOrder": 12
+    },
+    {
+      "code": "addon-mobile-maintenance-pro",
+      "name": "Mobile App Maintenance & SLA (Pro)",
+      "category": "Maintenance",
+      "summary": "Priority bug triage, backend/database backups, store release coordination, and monthly feature buffer.",
+      "price": 2500000,
+      "priceUsd": 156,
+      "billingCycle": "monthly",
+      "keywords": [
+        "sla",
+        "maintenance pro",
+        "prioritas",
+        "backup",
+        "support"
+      ],
+      "isActive": true,
+      "sortOrder": 13
     }
   ]
 }

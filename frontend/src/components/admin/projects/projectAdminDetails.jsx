@@ -15,9 +15,12 @@ import {
   ChevronRight,
   Sparkles,
   Save,
+  Languages,
+  RefreshCw,
 } from 'lucide-react'
 import { RemoteImage } from '@/components/user/shared'
 import { useToast } from '@/context/toastContext'
+import { projectService } from '@/services/index'
 
 /** Helper for **bold** text in results */
 function RichText({ text }) {
@@ -161,8 +164,62 @@ export default function ProjectAdminDetails({
   const fileInputRef = useRef(null)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isUploading, setIsUploading] = useState(false)
+  const [editLang, setEditLang] = useState('id')
+  const [isTranslating, setIsTranslating] = useState(false)
+  const [localTranslations, setLocalTranslations] = useState(null)
 
   if (!project) return null
+
+  const activeTranslations =
+    localTranslations && localTranslations.projectId === project.id
+      ? localTranslations.data
+      : project.translations && typeof project.translations === 'object'
+        ? project.translations
+        : {}
+
+  const langBlock = activeTranslations[editLang] || {}
+  const saveField = (partial) => onUpdateProject({ ...partial, editLang })
+  const localized = (key) =>
+    editLang === 'en' && langBlock[key] !== undefined && langBlock[key] !== null && langBlock[key] !== ''
+      ? langBlock[key]
+      : editLang === 'id' && langBlock[key] !== undefined && langBlock[key] !== null && langBlock[key] !== ''
+        ? langBlock[key]
+        : project[key]
+
+  const triggerAutoTranslate = async (nextLang, force = false) => {
+    const block = activeTranslations[nextLang] || {}
+    const hasContent = ['description', 'challenge', 'solution', 'services'].some((k) => {
+      const v = block[k]
+      return typeof v === 'string' && v.trim().length > 0
+    })
+    if (hasContent && !force) return
+
+    setIsTranslating(true)
+    try {
+      const res = await projectService.translateProject(project.id, nextLang, force)
+      const payload = res?.data || res
+      const updatedProj = payload?.project
+      if (updatedProj?.translations) {
+        setLocalTranslations({ projectId: project.id, data: updatedProj.translations })
+      }
+      if (payload?.translated) {
+        toast.success?.(`Translated to ${nextLang.toUpperCase()} (title kept shared)`)
+      } else if (payload?.skippedReason) {
+        toast.error?.(payload.skippedReason)
+      }
+    } catch (err) {
+      toast.error?.(err?.response?.data?.message || 'Auto-translate failed')
+    } finally {
+      setIsTranslating(false)
+    }
+  }
+
+  const handleSwitchLang = (nextLang) => {
+    setEditLang(nextLang)
+    if (nextLang !== editLang) {
+      triggerAutoTranslate(nextLang, false)
+    }
+  }
 
   // Ensure normalized gallery images array
   const gallery = Array.isArray(project.galleryImages) ? project.galleryImages : []
@@ -171,8 +228,8 @@ export default function ProjectAdminDetails({
     ...gallery.filter((img) => img !== project.coverImage),
   ]
 
-  const processList = Array.isArray(project.process) ? project.process : []
-  const featuresList = Array.isArray(project.features) ? project.features : []
+  const processList = Array.isArray(localized('process')) ? localized('process') : []
+  const featuresList = Array.isArray(localized('features')) ? localized('features') : []
 
   // Handler for uploading new project image(s)
   const handleImageFileChange = async (e) => {
@@ -286,7 +343,49 @@ export default function ProjectAdminDetails({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[11px] font-bold">
+            <Languages className="w-3.5 h-3.5 text-zinc-400 ml-1" />
+            <button
+              type="button"
+              onClick={() => handleSwitchLang('id')}
+              disabled={isTranslating}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors disabled:opacity-60 ${
+                editLang === 'id'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-2xs'
+                  : 'text-zinc-500'
+              }`}
+              title="Edit/view Indonesian content (Title stays shared)"
+            >
+              ID
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchLang('en')}
+              disabled={isTranslating}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors disabled:opacity-60 ${
+                editLang === 'en'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-2xs'
+                  : 'text-zinc-500'
+              }`}
+              title="Edit/view English content (Title stays shared)"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              disabled={isTranslating}
+              onClick={() => triggerAutoTranslate(editLang, true)}
+              title={`Re-translate ${editLang.toUpperCase()} via 9Router`}
+              className="p-1 rounded-lg text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer disabled:opacity-50"
+            >
+              {isTranslating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
           {project.slug && (
             <a
               href={`#project/${project.slug}`}
@@ -346,7 +445,7 @@ export default function ProjectAdminDetails({
           </div>
 
           <InlineEditableField
-            label="Project Title"
+            label="Project Title (Shared ID / EN)"
             value={project.title}
             onSave={(val) => onUpdateProject({ title: val })}
             type="text"
@@ -354,9 +453,9 @@ export default function ProjectAdminDetails({
           />
 
           <InlineEditableField
-            label="Overview Description"
-            value={project.description}
-            onSave={(val) => onUpdateProject({ description: val })}
+            label={`Overview Description (${editLang.toUpperCase()})`}
+            value={localized('description')}
+            onSave={(val) => saveField({ description: val })}
             type="textarea"
             rows={3}
             displayClassName="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed"
@@ -443,25 +542,25 @@ export default function ProjectAdminDetails({
                 />
 
                 <InlineEditableField
-                  label="Industry"
-                  value={project.industry}
-                  onSave={(val) => onUpdateProject({ industry: val })}
+                  label={`Industry (${editLang.toUpperCase()})`}
+                  value={localized('industry')}
+                  onSave={(val) => saveField({ industry: val })}
                   type="text"
                   displayClassName="font-semibold text-zinc-900 dark:text-zinc-100"
                 />
 
                 <InlineEditableField
-                  label="Duration"
-                  value={project.duration}
-                  onSave={(val) => onUpdateProject({ duration: val })}
+                  label={`Duration (${editLang.toUpperCase()})`}
+                  value={localized('duration')}
+                  onSave={(val) => saveField({ duration: val })}
                   type="text"
                   displayClassName="font-semibold text-zinc-900 dark:text-zinc-100"
                 />
 
                 <InlineEditableField
-                  label="Services"
-                  value={project.services}
-                  onSave={(val) => onUpdateProject({ services: val })}
+                  label={`Services (${editLang.toUpperCase()})`}
+                  value={localized('services')}
+                  onSave={(val) => saveField({ services: val })}
                   type="text"
                   displayClassName="font-semibold text-zinc-900 dark:text-zinc-100"
                 />
@@ -546,8 +645,8 @@ export default function ProjectAdminDetails({
               The Challenge:
             </h3>
             <InlineEditableField
-              value={project.challenge}
-              onSave={(val) => onUpdateProject({ challenge: val })}
+              value={localized('challenge')}
+              onSave={(val) => saveField({ challenge: val })}
               type="textarea"
               rows={4}
               placeholder="Describe the challenges faced..."
@@ -561,8 +660,8 @@ export default function ProjectAdminDetails({
               The Solution:
             </h3>
             <InlineEditableField
-              value={project.solution}
-              onSave={(val) => onUpdateProject({ solution: val })}
+              value={localized('solution')}
+              onSave={(val) => saveField({ solution: val })}
               type="textarea"
               rows={4}
               placeholder="Describe the solution engineered..."
@@ -585,7 +684,7 @@ export default function ProjectAdminDetails({
               value={processList.join('\n')}
               onSave={(val) => {
                 const nextProcess = val.split('\n').map((p) => p.trim()).filter(Boolean)
-                return onUpdateProject({ process: nextProcess })
+                return saveField({ process: nextProcess })
               }}
               type="textarea"
               rows={4}
@@ -606,7 +705,7 @@ export default function ProjectAdminDetails({
               value={featuresList.join('\n')}
               onSave={(val) => {
                 const nextFeatures = val.split('\n').map((f) => f.trim()).filter(Boolean)
-                return onUpdateProject({ features: nextFeatures })
+                return saveField({ features: nextFeatures })
               }}
               type="textarea"
               rows={4}

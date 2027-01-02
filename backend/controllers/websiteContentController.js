@@ -1,7 +1,32 @@
 const websiteContentService = require("../services/websiteContentService");
 const { responseHelper } = require("../helpers");
 
+const STUDIO_PROFILE_SECTION = "studio-profile";
+const PUBLIC_STUDIO_KEYS = ["studioName", "whatsappNumber", "contactEmail"];
+
 const websiteContentController = {
+  "read-PublicStudioProfile": async (req, res, next) => {
+    try {
+      const { sections } = await websiteContentService["read-WebsiteContent"](
+        STUDIO_PROFILE_SECTION
+      );
+      const sectionData = sections?.[STUDIO_PROFILE_SECTION] || {};
+      const publicProfile = {};
+      for (const key of PUBLIC_STUDIO_KEYS) {
+        publicProfile[key] = sectionData[key]?.value || "";
+      }
+
+      return res.status(200).json(
+        responseHelper["format-SuccessResponse"](
+          publicProfile,
+          "Public studio profile retrieved successfully"
+        )
+      );
+    } catch (err) {
+      return next(err);
+    }
+  },
+
   "read-WebsiteContent": async (req, res, next) => {
     try {
       const { section } = req.query;

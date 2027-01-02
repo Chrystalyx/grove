@@ -66,6 +66,8 @@ function ProjectNotFound() {
 }
 
 export default function ProjectsDetailsPage() {
+  const { i18n } = useTranslation()
+  const activeLang = String(i18n.language || 'id').toLowerCase().startsWith('en') ? 'en' : 'id'
   const rawSlug = useProjectSlug()
 
   const { data: listApiData } = useApi(
@@ -88,32 +90,57 @@ export default function ProjectsDetailsPage() {
   const project = useMemo(() => {
     const p = apiData?.data || apiData
     if (!p || !p.title) return null
+    const tr =
+      p.translations && typeof p.translations === 'object'
+        ? p.translations[activeLang] || {}
+        : {}
+    const pick = (key, fallback) => {
+      const val = tr[key]
+      if (Array.isArray(val) && val.length > 0) return val
+      if (typeof val === 'string' && val.trim()) return val
+      return p[key] ?? fallback
+    }
     const rawGallery = Array.isArray(p.galleryImages) ? p.galleryImages : []
     const deduplicatedImages = Array.from(
       new Set([p.coverImage, ...rawGallery].filter(Boolean))
     )
+    const proc = pick('process', [])
+    const feats = pick('features', [])
+    const tgs = pick('tags', [])
     return {
       order: p.orderIndex || 1,
       slug: p.slug,
       title: p.title,
       category: p.category,
-      description: p.description || '',
+      description: pick('description', ''),
       info: {
-        industry: p.industry || 'Technology',
-        duration: p.duration || '3 Months',
-        services: p.services || 'Engineering',
+        industry: pick('industry', 'Technology'),
+        duration: pick('duration', '3 Months'),
+        services: pick('services', 'Engineering'),
         client: p.client || 'Enterprise Partner',
       },
       images: deduplicatedImages.length > 0 ? deduplicatedImages : ['/hero-building.png'],
       about: {
-        challenge: p.challenge || 'Client required a modernized, high-performance digital platform.',
-        solution: p.solution || 'Grove delivered a scalable high-performance architecture.',
-        process: Array.isArray(p.process) && p.process.length > 0 ? p.process : ['Discovery', 'Architecture', 'Build', 'Deployment'],
-        features: Array.isArray(p.features) && p.features.length > 0 ? p.features : ['Realtime telemetry', 'Automated workflows'],
+        challenge: pick(
+          'challenge',
+          'Client required a modernized, high-performance digital platform.'
+        ),
+        solution: pick(
+          'solution',
+          'Grove delivered a scalable high-performance architecture.'
+        ),
+        process:
+          Array.isArray(proc) && proc.length > 0
+            ? proc
+            : ['Discovery', 'Architecture', 'Build', 'Deployment'],
+        features:
+          Array.isArray(feats) && feats.length > 0
+            ? feats
+            : ['Realtime telemetry', 'Automated workflows'],
       },
-      tags: Array.isArray(p.tags) ? p.tags : [],
+      tags: Array.isArray(tgs) ? tgs : [],
     }
-  }, [apiData])
+  }, [apiData, activeLang])
 
   const adjacentProjects = useMemo(() => {
     if (!project?.slug || allProjects.length === 0) return { prev: null, next: null }

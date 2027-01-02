@@ -731,17 +731,32 @@ const catalogueService = {
 
     if (!matchedPackage) {
       const normalized = cleanBrief.toLowerCase();
+      const wantsWebOnly = /\b(website|landing page|landingpage|compro|company profile|web app|situs)\b/i.test(normalized);
+      const wantsMobile =
+        /\b(mobile app|mobile|android|ios|iphone|ipad|flutter|react native|play store|app store|aplikasi mobile|aplikasi hp)\b/i.test(
+          normalized
+        ) || (/\baplikasi\b/i.test(normalized) && !wantsWebOnly);
+      const wantsBooking = /\b(booking|reservasi|appointment|jadwal|antrean|queue|slot)\b/i.test(normalized);
+      const wantsLoyalty = /\b(loyalty|member|membership|poin|point|voucher|qr member)\b/i.test(normalized);
+      const wantsFieldOps = /\b(absensi|gps|field|teknisi|sales visit|offline)\b/i.test(normalized);
+      const wantsMarketplace = /\b(marketplace|multi-vendor|multi vendor|driver|kurir|tracking)\b/i.test(normalized);
+      const wantsInventory = /\b(inventory|gudang|warehouse|stok|stock|sku|opname|purchase order)\b/i.test(normalized);
+      const wantsHris = /\b(hris|hr|payroll|gaji|slip gaji|cuti|shift|karyawan)\b/i.test(normalized);
+      const wantsFinance = /\b(finance|keuangan|invoice|cashflow|arus kas|laba rugi|reimbursement|akuntansi)\b/i.test(normalized);
+      const wantsErp = /\b(erp|mini erp|sales order|surat jalan|multi divisi)\b/i.test(normalized);
       const wantsCms = /\b(cms|admin|panel admin|dinamis|dynamic|kelola sendiri|edit sendiri|dashboard|blog|artikel|berita)\b/i.test(normalized);
-      const wantsEcommerce = /\b(toko online|online store|ecommerce|e-commerce|katalog|catalog|keranjang|cart|checkout|jualan|shop|store|inventory|stok)\b/i.test(normalized);
+      const wantsEcommerce = /\b(toko online|online store|ecommerce|e-commerce|katalog|catalog|keranjang|cart|checkout|jualan|shop|store)\b/i.test(normalized);
       const wantsCorporate = /\b(korporat|corporate|enterprise|divisi|division|karier|career|lowongan|multi page|6-10)\b/i.test(normalized);
       const wantsCompanyProfile = /\b(company profile|compro|profil perusahaan|perusahaan|umkm|klinik|kontraktor|agency|studio|portfolio|portofolio)\b/i.test(normalized);
 
       let bestPackage = null;
-      let bestScore = -1;
+      let bestScore = -999;
 
       for (const pkg of activePackages) {
         let score = 0;
         const keywords = Array.isArray(pkg.keywords) ? pkg.keywords : [];
+        const isMobilePkg = String(pkg.category || "").toLowerCase() === "mobile app" || pkg.code.startsWith("mobile-");
+        const isWebSystemPkg = String(pkg.category || "").toLowerCase() === "web system" || pkg.code.startsWith("web-system-");
 
         for (const kw of keywords) {
           const lowerKw = String(kw).toLowerCase().trim();
@@ -754,12 +769,28 @@ const catalogueService = {
           score += 6;
         }
 
-        const pkgIsCms = pkg.code.includes("cms") || pkg.name.toLowerCase().includes("cms");
-        if (wantsCms && pkgIsCms) score += 4;
-        if (!wantsCms && !pkgIsCms && !wantsEcommerce) score += 1;
-        if (wantsEcommerce && pkg.code.includes("ecommerce")) score += 6;
-        if (wantsCorporate && pkg.code.includes("corporate")) score += 4;
-        if (wantsCompanyProfile && pkg.code.includes("company-profile")) score += 3;
+        if (wantsMobile) {
+          score += isMobilePkg ? 12 : -6;
+          if (isMobilePkg && wantsBooking && pkg.code.includes("booking")) score += 12;
+          if (isMobilePkg && wantsLoyalty && pkg.code.includes("loyalty")) score += 12;
+          if (isMobilePkg && wantsFieldOps && pkg.code.includes("field-ops")) score += 12;
+          if (isMobilePkg && wantsEcommerce && pkg.code.includes("commerce")) score += 10;
+          if (isMobilePkg && wantsMarketplace && pkg.code.includes("marketplace")) score += 12;
+        } else {
+          if (isMobilePkg) score -= 4;
+          if (wantsErp && pkg.code.includes("erp")) score += 14;
+          if (wantsInventory && pkg.code.includes("inventory")) score += 12;
+          if (wantsHris && pkg.code.includes("hris")) score += 12;
+          if (wantsFinance && pkg.code.includes("finance")) score += 12;
+          if (!isWebSystemPkg) {
+            const pkgIsCms = pkg.code.includes("cms") || pkg.name.toLowerCase().includes("cms");
+            if (wantsCms && pkgIsCms) score += 4;
+            if (!wantsCms && !pkgIsCms && !wantsEcommerce) score += 1;
+            if (wantsEcommerce && pkg.code.includes("ecommerce")) score += 6;
+            if (wantsCorporate && pkg.code.includes("corporate")) score += 4;
+            if (wantsCompanyProfile && pkg.code.includes("company-profile")) score += 3;
+          }
+        }
 
         if (score > bestScore) {
           bestScore = score;

@@ -53,6 +53,8 @@ const estimateAiService = {
       code: p.code,
       name: p.name,
       category: p.category,
+      summary: p.summary ? String(p.summary).slice(0, 140) : '',
+      keywords: Array.isArray(p.keywords) ? p.keywords.slice(0, 8) : [],
     }));
     const addonList = compactAddons.map((a) => ({
       code: a.code,
@@ -61,10 +63,13 @@ const estimateAiService = {
     }));
 
     const systemPrompt = [
-      "You are Grove's project scope selector.",
+      "You are Reno, Grove's Executive Operations & Project Scope Analyst.",
       `Reply STRICTLY as a JSON object in ${responseLang} with keys: packageCode, addonCodes, rationale, followUpQuestions.`,
-      "Rules:",
+      "STRICT MATCHING RULES:",
       "- packageCode MUST be exactly one code from the provided packages list.",
+      "- If the brief mentions iOS, Android, Flutter, React Native, Play Store, App Store, or mobile app (or 'aplikasi' for phone/booking/queue/GPS), you MUST pick a package with category 'Mobile App'.",
+      "- If the brief mentions HRIS, payroll, attendance, inventory, warehouse, finance, invoicing, or ERP web dashboards, pick a package with category 'Web System'.",
+      "- Only choose Landing Page / Company Profile / Corporate Website for websites.",
       "- addonCodes MUST be an array of 0-4 codes strictly from the provided addons list (only add-ons clearly relevant to the brief).",
       "- NEVER invent prices, totals, currencies, or timelines.",
       "- rationale: 1-2 concise sentences explaining why this package fits the brief.",
@@ -132,6 +137,7 @@ const estimateAiService = {
         : [];
 
       return {
+        responder: "Reno",
         packageCode,
         addonCodes,
         rationale,

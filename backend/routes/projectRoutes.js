@@ -23,6 +23,13 @@ router.put(
   projectController["update-Project"]
 );
 
+router.post(
+  "/:id/translate",
+  authMiddleware["authenticate-JwtToken"],
+  authMiddleware["authorize-UserRole"]("Super Admin", "Lead Developer"),
+  projectController["translate-Project"]
+);
+
 router.delete(
   "/:id",
   authMiddleware["authenticate-JwtToken"],

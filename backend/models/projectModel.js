@@ -72,6 +72,11 @@ const Project = db.define(
       type: DataTypes.JSON,
       allowNull: true,
     },
+    translations: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: {},
+    },
     orderIndex: {
       type: DataTypes.INTEGER,
       allowNull: false,

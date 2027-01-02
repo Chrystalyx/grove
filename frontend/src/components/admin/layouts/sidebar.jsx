@@ -358,24 +358,62 @@ export default function Sidebar({
 
               <button
                 type="button"
-                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors ${
-                  isCollapsed ? 'justify-center px-0' : ''
-                }`}
+                onClick={() => {
+                  onSelectMenu('settings')
+                  if (window.innerWidth < 1024) onClose()
+                }}
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  activeMenu === 'settings'
+                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                } ${isCollapsed ? 'justify-center px-0' : ''}`}
                 title={isCollapsed ? 'Settings' : undefined}
               >
-                <Settings className="w-5 h-5 shrink-0 transition-transform group-hover:rotate-45" />
-                {!isCollapsed && <span className="truncate">Settings</span>}
+                <Settings
+                  className={`w-5 h-5 shrink-0 transition-transform group-hover:rotate-45 ${
+                    activeMenu === 'settings'
+                      ? 'text-emerald-400 dark:text-emerald-600'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
+                  }`}
+                />
+                {!isCollapsed && (
+                  <>
+                    <span className="truncate flex-1 text-left">Settings</span>
+                    {activeMenu === 'settings' && (
+                      <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                    )}
+                  </>
+                )}
               </button>
 
               <button
                 type="button"
-                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 transition-colors ${
-                  isCollapsed ? 'justify-center px-0' : ''
-                }`}
+                onClick={() => {
+                  onSelectMenu('support')
+                  if (window.innerWidth < 1024) onClose()
+                }}
+                className={`group flex items-center w-full gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  activeMenu === 'support'
+                    ? 'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60'
+                } ${isCollapsed ? 'justify-center px-0' : ''}`}
                 title={isCollapsed ? 'Support & Help' : undefined}
               >
-                <HelpCircle className="w-5 h-5 shrink-0" />
-                {!isCollapsed && <span className="truncate">Support & Help</span>}
+                <HelpCircle
+                  className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                    activeMenu === 'support'
+                      ? 'text-emerald-400 dark:text-emerald-600'
+                      : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white'
+                  }`}
+                />
+                {!isCollapsed && (
+                  <>
+                    <span className="truncate flex-1 text-left">Support & Help</span>
+                    {activeMenu === 'support' && (
+                      <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                    )}
+                  </>
+                )}
               </button>
             </nav>
           </div>

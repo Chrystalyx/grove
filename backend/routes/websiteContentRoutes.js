@@ -8,6 +8,10 @@ const authMiddleware = require("../middleware/authMiddleware");
 router.get("/sitemap.xml", websiteContentController["read-SitemapXml"]);
 router.get("/robots.txt", websiteContentController["read-RobotsTxt"]);
 router.get("/seo", websiteContentController["read-SeoMetadata"]);
+router.get(
+  "/studio-profile",
+  websiteContentController["read-PublicStudioProfile"]
+);
 router.get("/", websiteContentController["read-WebsiteContent"]);
 
 // Administrative mutation endpoints (Super Admin only)

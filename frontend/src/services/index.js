@@ -285,6 +285,10 @@ export const analyticsService = {
 }
 
 export const websiteContentService = {
+  getPublicStudioProfile: async () => {
+    const res = await apiClient.get('/website-content/studio-profile')
+    return res.data
+  },
   getContent: async (params = {}) => {
     const res = await apiClient.get('/admin/website-content', { params })
     return res.data
@@ -332,6 +336,13 @@ export const projectService = {
   },
   updateProject: async (id, payload) => {
     const res = await apiClient.put(`/admin/projects/${id}`, payload)
+    return res.data
+  },
+  translateProject: async (id, targetLang = 'en', force = false) => {
+    const res = await apiClient.post(`/admin/projects/${id}/translate`, {
+      targetLang,
+      force,
+    })
     return res.data
   },
   deleteProject: async (id) => {
@@ -511,6 +522,22 @@ export const sdlcService = {
 export const integrationsService = {
   getStatus: async () => {
     const res = await apiClient.get('/admin/integrations/status')
+    return res.data
+  },
+  getDiagnostics: async () => {
+    const res = await apiClient.get('/admin/integrations/diagnostics')
+    return res.data
+  },
+  exportBackupJson: async () => {
+    const res = await apiClient.get('/admin/integrations/backup')
+    return res.data
+  },
+  getStudioProfile: async () => {
+    const res = await apiClient.get('/admin/integrations/studio-profile')
+    return res.data
+  },
+  updateStudioProfile: async (payload) => {
+    const res = await apiClient.put('/admin/integrations/studio-profile', payload)
     return res.data
   },
   getLighthouseHistory: async (limit = 10) => {
